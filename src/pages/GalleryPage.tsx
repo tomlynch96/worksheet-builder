@@ -193,7 +193,7 @@ function groupEntries(entries: WorksheetEntry[]): { groups: Group[]; unassigned:
 export function GalleryPage() {
   const { profile } = useProfileContext()
   const navigate = useNavigate()
-  const { entries, loading, remove } = useSupabaseWorksheets(profile?.id ?? null)
+  const { entries, loading, remove , fetchFullWorksheet } = useSupabaseWorksheets(profile?.id ?? null, { summary: true })
   const { getByWorksheetId } = useMCQuiz(profile?.id ?? null)
   const [showWizard, setShowWizard] = useState(false)
   const [courseTab, setCourseTab] = useState<string>('all')
@@ -203,7 +203,11 @@ export function GalleryPage() {
 
   const toReview = entries.filter(e => e.needs_review)
 
-  function handleOpen(worksheet: Worksheet) {
+  // List entries are summaries (figure images stripped), so load the full
+  // sheet before opening — otherwise autosave would drop its images.
+  async function handleOpen(summary: Worksheet) {
+    const worksheet = await fetchFullWorksheet(summary.id)
+    if (!worksheet) { alert('Could not open this worksheet — please try again.'); return }
     navigate('/editor', { state: { worksheet } })
   }
 
