@@ -157,8 +157,8 @@ export function Home() {
         />
       )}
 
-      {/* Wrapped is admin-only while it's trialled; never stack it on the welcome tour */}
-      {profile?.is_admin && !showWelcome && !welcomeLoading && !showWizard && (
+      {/* Never stack Wrapped on the welcome tour */}
+      {profile && !showWelcome && !welcomeLoading && !showWizard && (
         <WrappedLoginPopup profileId={profile.id} name={profile.name} />
       )}
 
