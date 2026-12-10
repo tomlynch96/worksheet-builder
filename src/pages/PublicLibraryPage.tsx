@@ -27,6 +27,7 @@ export function PublicLibraryPage() {
   const search = useCallback(async () => {
     setLoading(true)
     const res = await fetchPublic({
+      summary: true,
       qualification_id: selectedQual || undefined,
       exam_board: selectedBoard || undefined,
       spec_point: selectedSpec || undefined,
@@ -111,7 +112,7 @@ export function PublicLibraryPage() {
               <div
                 key={entry.id}
                 className="lib-card"
-                onClick={() => navigate(`/library/${entry.id}`, { state: { entry } })}
+                onClick={() => navigate(`/library/${entry.id}`)}
               >
                 <div className="lib-card-meta">
                   {entry.spec_point && <span className="lib-card-spec">{entry.spec_point}</span>}

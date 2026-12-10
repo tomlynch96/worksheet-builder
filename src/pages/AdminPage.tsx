@@ -140,6 +140,7 @@ export function AdminPage() {
   const load = useCallback(async () => {
     setLoading(true)
     const res = await fetchPublic({
+      summary: true,
       qualification_id: selectedQual || undefined,
       query: query.trim() || undefined,
     })

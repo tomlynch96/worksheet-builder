@@ -184,8 +184,24 @@ export function useSupabaseWorksheets(profileId: string | null, opts?: { summary
     exam_board?: string
     spec_point?: string
     query?: string
+    /** Skip figure images (list pages). Entries are then not safe to open/preview — fetch by id. */
+    summary?: boolean
   }): Promise<WorksheetEntry[]> => {
     if (!isConfigured) return []
+    if (opts.summary) {
+      let sq = supabase
+        .from('public_worksheet_summaries')
+        .select('*')
+        .order('published_at', { ascending: false })
+        .limit(100)
+      if (opts.qualification_id) sq = sq.eq('qualification_id', opts.qualification_id)
+      if (opts.exam_board) sq = sq.eq('exam_board', opts.exam_board)
+      if (opts.spec_point) sq = sq.eq('spec_point', opts.spec_point)
+      if (opts.query) sq = sq.or(`title.ilike.%${opts.query}%,topic.ilike.%${opts.query}%,spec_point.ilike.%${opts.query}%`)
+      const { data, error } = await sq
+      // Fall through to the full query if the view isn't deployed yet
+      if (!error && data) return (data as Record<string, unknown>[]).map(rowToEntry)
+    }
     let q = supabase
       .from('worksheets')
       .select('*, profiles(name)')
