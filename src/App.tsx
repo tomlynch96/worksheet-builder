@@ -21,6 +21,7 @@ import { MCQuizPage } from './pages/MCQuizPage'
 import { MarkingPage } from './pages/MarkingPage'
 import { ExamBuilderPage } from './pages/ExamBuilderPage'
 import { OAuthAuthorizePage } from './pages/OAuthAuthorizePage'
+import { WrappedPage } from './pages/WrappedPage'
 import { SpecRefNotice } from './components/SpecRefNotice'
 import './App.css'
 
@@ -65,6 +66,7 @@ export default function App() {
           <Route path="/share/:id" element={<SharePreviewPage />} />
           <Route path="/oauth/authorize" element={<OAuthAuthorizePage />} />
           <Route path="/admin" element={<AuthGate><AdminPage /></AuthGate>} />
+          <Route path="/wrapped" element={<AuthGate adminOnly><WrappedPage /></AuthGate>} />
           <Route path="/follow-ups" element={<AuthGate><FollowUpsPage /></AuthGate>} />
           <Route path="/schemes" element={<AuthGate><SchemesPage /></AuthGate>} />
           <Route path="/schemes/:id" element={<AuthGate><SchemeEditorPage /></AuthGate>} />

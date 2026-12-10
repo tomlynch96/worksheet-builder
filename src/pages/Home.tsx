@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Topbar } from '../components/layout/Topbar'
 import { NewSheetWizard } from '../components/NewSheetWizard'
 import { WelcomeModal } from '../components/WelcomeModal'
+import { WrappedLoginPopup } from '../components/wrapped/WrappedLoginPopup'
 import { useProfileContext } from '../context/ProfileContext'
 import { useSupabaseWorksheets, type WorksheetEntry } from '../hooks/useSupabaseWorksheets'
 import { useMCQuiz } from '../hooks/useMCQuiz'
@@ -154,6 +155,11 @@ export function Home() {
           onGenerated={handleWizardGenerated}
           onCancel={() => setShowWizard(false)}
         />
+      )}
+
+      {/* Wrapped is admin-only while it's trialled; never stack it on the welcome tour */}
+      {profile?.is_admin && !showWelcome && !welcomeLoading && !showWizard && (
+        <WrappedLoginPopup profileId={profile.id} name={profile.name} />
       )}
 
       {showWelcome && (

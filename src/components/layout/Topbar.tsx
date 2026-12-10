@@ -42,6 +42,11 @@ export function Topbar({ actions }: TopbarProps) {
             Follow ups
           </Link>
           {profile?.is_admin && (
+            <Link className={`topbar-nav-link topbar-nav-link--wrapped${pathname === '/wrapped' ? ' topbar-nav-link--active' : ''}`} to="/wrapped">
+              Wrapped
+            </Link>
+          )}
+          {profile?.is_admin && (
             <Link className={`topbar-nav-link${pathname === '/oak' ? ' topbar-nav-link--active' : ''}`} to="/oak">
               Oak
             </Link>
