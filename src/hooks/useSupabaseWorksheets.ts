@@ -61,23 +61,38 @@ function rowToEntry(row: Record<string, unknown>): WorksheetEntry {
   }
 }
 
-export function useSupabaseWorksheets(profileId: string | null) {
+/**
+ * Pass `{ summary: true }` for list pages: entries then come without figure
+ * images or original_blocks (which can run to MBs per sheet), so
+ * `entry.worksheet` is NOT safe to open in the editor — use fetchFullWorksheet.
+ */
+export function useSupabaseWorksheets(profileId: string | null, opts?: { summary?: boolean }) {
+  const summary = opts?.summary ?? false
   const [entries, setEntries] = useState<WorksheetEntry[]>([])
   const [loading, setLoading] = useState(false)
 
   const load = useCallback(async () => {
     if (!profileId || !isConfigured) return
     setLoading(true)
-    const { data } = await supabase
-      .from('worksheets')
-      .select('*')
-      .eq('profile_id', profileId)
-      .neq('is_recall', true)
-      .order('updated_at', { ascending: false })
+    let rows: Record<string, unknown>[] | null = null
+    if (summary) {
+      const { data, error } = await supabase.rpc('my_worksheet_summaries', { p_profile_id: profileId })
+      if (!error) rows = data as Record<string, unknown>[]
+    }
+    if (!rows) {
+      // Full load (or fallback if the summary function isn't deployed yet)
+      const { data } = await supabase
+        .from('worksheets')
+        .select('*')
+        .eq('profile_id', profileId)
+        .neq('is_recall', true)
+        .order('updated_at', { ascending: false })
+      rows = data as Record<string, unknown>[] | null
+    }
 
-    if (data) setEntries(data.map(r => rowToEntry(r as Record<string, unknown>)))
+    if (rows) setEntries(rows.map(r => rowToEntry(r)))
     setLoading(false)
-  }, [profileId])
+  }, [profileId, summary])
 
   useEffect(() => { load() }, [load])
 
@@ -276,5 +291,11 @@ export function useSupabaseWorksheets(profileId: string | null) {
     return rowToEntry(data as Record<string, unknown>)
   }
 
-  return { entries, loading, save, annotate, publish, unpublish, enableShare, fetchPublic, fetchPublicById, fetchByShareId, copyToMyLibrary, remove, reload: load, fetchById }
+  /** Full worksheet (images included) for opening in the editor. */
+  async function fetchFullWorksheet(id: string): Promise<Worksheet | null> {
+    const entry = await fetchById(id)
+    return entry?.worksheet ?? null
+  }
+
+  return { entries, loading, fetchFullWorksheet, save, annotate, publish, unpublish, enableShare, fetchPublic, fetchPublicById, fetchByShareId, copyToMyLibrary, remove, reload: load, fetchById }
 }

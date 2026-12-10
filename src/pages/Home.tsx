@@ -65,7 +65,7 @@ function RecentCard({
 export function Home() {
   const { profile, acceptWelcome } = useProfileContext()
   const navigate = useNavigate()
-  const { entries, loading } = useSupabaseWorksheets(profile?.id ?? null)
+  const { entries, loading , fetchFullWorksheet } = useSupabaseWorksheets(profile?.id ?? null, { summary: true })
   const { getByWorksheetId } = useMCQuiz(profile?.id ?? null)
   const { config: welcomeConfig, loading: welcomeLoading } = useWelcomeConfig()
   const [showWizard, setShowWizard] = useState(false)
@@ -77,7 +77,11 @@ export function Home() {
     navigate('/editor', { state: { worksheet, aiGenerated: worksheetType !== 'blank', worksheetType } })
   }
 
-  function handleOpenSheet(worksheet: Worksheet) {
+  // List entries are summaries (figure images stripped), so load the full
+  // sheet before opening — otherwise autosave would drop its images.
+  async function handleOpenSheet(summary: Worksheet) {
+    const worksheet = await fetchFullWorksheet(summary.id)
+    if (!worksheet) { alert('Could not open this worksheet — please try again.'); return }
     navigate('/editor', { state: { worksheet } })
   }
 
