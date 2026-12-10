@@ -164,3 +164,13 @@
 
 .topbar-nav-link--admin { color: #fbbf24; }
 .topbar-nav-link--admin:hover { color: #fde68a; }
+
+.topbar-nav-link--wrapped {
+  background: linear-gradient(90deg, #a78bfa, #f472b6, #facc15);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: 700;
+}
+.topbar-nav-link--wrapped:hover,
+.topbar-nav-link--wrapped.topbar-nav-link--active { color: transparent; background-color: rgba(255,255,255,0.08); }
