@@ -124,6 +124,7 @@ export function BookletPage() {
   const [bookletTitle, setBookletTitle] = useState(preload?.title ?? 'Revision Booklet')
   const [bookletSubtitle, setBookletSubtitle] = useState('')
   const [bookletEntries, setBookletEntries] = useState<BookletEntry[]>([])
+  const [hideLines, setHideLines] = useState(false)
   const preloaded = useRef(false)
 
   // Pre-populate booklet when navigated from scheme with worksheet IDs
@@ -344,6 +345,24 @@ export function BookletPage() {
               )}
             </section>
 
+            {/* Options */}
+            <section className="booklet-section">
+              <h3 className="booklet-section-heading">Options</h3>
+              <label className="booklet-checkbox">
+                <input
+                  type="checkbox"
+                  checked={hideLines}
+                  onChange={e => setHideLines(e.target.checked)}
+                />
+                <span>
+                  Hide answer lines on all worksheets
+                  <span className="booklet-checkbox-hint">
+                    Students write in their exercise books instead. Your saved worksheets aren't changed.
+                  </span>
+                </span>
+              </label>
+            </section>
+
             {/* Print */}
             <div className="booklet-download-bar">
               <button
@@ -370,6 +389,7 @@ export function BookletPage() {
           bookletTitle={bookletTitle}
           bookletSubtitle={bookletSubtitle || undefined}
           entries={bookletEntries}
+          hideLines={hideLines}
         />
       </div>
     </div>

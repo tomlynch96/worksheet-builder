@@ -1,4 +1,4 @@
-import { forwardRef, useState, useCallback } from 'react'
+import { forwardRef, useState, useCallback, useMemo } from 'react'
 import { WorksheetPreview } from './preview/WorksheetPreview'
 import { splitIntoPages } from '../utils/pagination'
 import { getPDFRenderableBlocks } from './pdf/WorksheetPDF'
@@ -9,18 +9,27 @@ interface Props {
   bookletTitle: string
   bookletSubtitle?: string
   entries: BookletEntry[]
+  /** When true, answer lines are hidden on every worksheet in the booklet (saved sheets are untouched). */
+  hideLines?: boolean
 }
 
 function estimatePageCount(entry: BookletEntry): number {
   const blocks = getPDFRenderableBlocks(entry.worksheet)
-  const pages = splitIntoPages(blocks)
+  const pages = splitIntoPages(blocks, undefined, entry.worksheet.showLines !== false)
   return Math.max(1, pages.length)
 }
 
 export const BookletPrintView = forwardRef<HTMLDivElement, Props>(function BookletPrintView(
-  { bookletTitle, bookletSubtitle, entries },
+  { bookletTitle, bookletSubtitle, entries: rawEntries, hideLines = false },
   ref,
 ) {
+  const entries = useMemo(
+    () => hideLines
+      ? rawEntries.map(e => ({ ...e, worksheet: { ...e.worksheet, showLines: false } }))
+      : rawEntries,
+    [rawEntries, hideLines],
+  )
+
   // Track actual page counts as WorksheetPreview reports them after measurement.
   // Falls back to estimates until measured values arrive.
   const [actualPageCounts, setActualPageCounts] = useState<(number | null)[]>(
