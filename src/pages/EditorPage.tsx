@@ -42,7 +42,7 @@ const printPageStyle = `
 export function EditorPage() {
   const { profile } = useProfileContext()
   const { worksheet, dispatch } = useWorksheet()
-  const { save, publish, enableShare, entries } = useSupabaseWorksheets(profile?.id ?? null)
+  const { save, publish, enableShare, entries } = useSupabaseWorksheets(profile?.id ?? null, { summary: true })
   const { save: saveQuiz, getByWorksheetId } = useMCQuiz(profile?.id ?? null)
   const { trackEdit } = useEditTracking(profile?.id ?? null)
   const nudge = useAnnotateNudge(worksheet.id ?? null)

@@ -30,7 +30,7 @@ interface BreakdownRow { label: string; count: number }
 export function AdminPage() {
   const { profile } = useProfileContext()
   const navigate = useNavigate()
-  const { fetchPublic, unpublish } = useSupabaseWorksheets(profile?.id ?? null)
+  const { fetchPublic, unpublish } = useSupabaseWorksheets(profile?.id ?? null, { list: false })
   const { config: welcomeConfig, saving: savingWelcome, save: saveWelcome } = useWelcomeConfig()
 
   const [results, setResults] = useState<WorksheetEntry[]>([])

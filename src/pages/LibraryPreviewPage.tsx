@@ -57,7 +57,7 @@ export function LibraryPreviewPage() {
   const location = useLocation()
   const navigate = useNavigate()
   const { profile } = useProfileContext()
-  const { fetchPublicById, copyToMyLibrary } = useSupabaseWorksheets(profile?.id ?? null)
+  const { fetchPublicById, copyToMyLibrary } = useSupabaseWorksheets(profile?.id ?? null, { list: false })
 
   const [entry, setEntry] = useState<WorksheetEntry | null>(
     (location.state as { entry?: WorksheetEntry } | null)?.entry ?? null,

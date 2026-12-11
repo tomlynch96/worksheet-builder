@@ -229,11 +229,9 @@ export function useWrappedStats(profileId: string | null) {
     let cancelled = false
     ;(async () => {
       const [sheetRes, editRes] = await Promise.all([
-        supabase
-          .from('worksheets')
-          .select('id, qualification_id, exam_board, topic, blocks, is_public, publish_opt_out, ai_generated, source, created_at')
-          .eq('profile_id', profileId)
-          .neq('is_recall', true),
+        // Summaries strip inline figure images and original_blocks, which can
+        // run to MBs per sheet; Wrapped only needs block types and metadata.
+        supabase.rpc('my_worksheet_summaries', { p_profile_id: profileId }),
         supabase
           .from('worksheet_edits')
           .select('worksheet_id, blocks_added, blocks_removed, blocks_modified, stems_edited')

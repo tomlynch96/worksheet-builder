@@ -10,7 +10,7 @@ import './PublicLibraryPage.css'
 
 export function PublicLibraryPage() {
   const { profile } = useProfileContext()
-  const { fetchPublic } = useSupabaseWorksheets(profile?.id ?? null)
+  const { fetchPublic } = useSupabaseWorksheets(profile?.id ?? null, { list: false })
   const navigate = useNavigate()
 
   const [results, setResults] = useState<WorksheetEntry[]>([])

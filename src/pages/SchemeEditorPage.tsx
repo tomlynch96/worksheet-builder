@@ -224,8 +224,17 @@ function RecallModal({ schemeId, profileId, atWeek, topics, allEntries, previous
       await supabase.from('recall_checkins').delete().eq('id', existingCheckin.id)
     }
 
+    // allEntries are summaries (figure images stripped), so fetch the full
+    // blocks for just the sheets this check-in draws from.
+    const { data: fullRows } = await supabase
+      .from('worksheets')
+      .select('id, blocks')
+      .in('id', scored.map(ws => ws.wsId))
+    const fullBlocks = new Map((fullRows ?? []).map(r => [r.id as string, r.blocks as Worksheet['blocks']]))
+
     const pools = scored.map(ws => {
-      const items = extractItems(ws.wsId, ws.entry!.worksheet)
+      const full = fullBlocks.get(ws.wsId)
+      const items = extractItems(ws.wsId, full ? { ...ws.entry!.worksheet, blocks: full } : ws.entry!.worksheet)
       const offset = recallCount(ws.wsId) % Math.max(items.length, 1)
       const rotated = [...items.slice(offset), ...items.slice(0, offset)]
       return { wsId: ws.wsId, items: rotated }
@@ -360,7 +369,7 @@ export function SchemeEditorPage() {
   const { profile } = useProfileContext()
   const { schemes } = useSchemes(profile?.id ?? null)
   const { topics, checkins, loading, addTopic, moveTopic, resizeTopic, removeTopic, addWorksheet, removeWorksheet, reorderWorksheets, saveCheckin, reload } = useSchemeDetail(schemeId ?? null)
-  const { entries: allEntries } = useSupabaseWorksheets(profile?.id ?? null)
+  const { entries: allEntries } = useSupabaseWorksheets(profile?.id ?? null, { summary: true })
   const navigate = useNavigate()
 
   if (profile && !profile.is_admin) { navigate('/', { replace: true }); return null }
