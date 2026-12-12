@@ -511,3 +511,234 @@
   color: #6b7280;
   margin-top: 2px;
 }
+
+/* Topic filter */
+
+.booklet-topic-select {
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #111827;
+  background: #f9fafb;
+  box-sizing: border-box;
+  outline: none;
+}
+
+.booklet-topic-select:focus {
+  border-color: #6366f1;
+  background: #fff;
+}
+
+.booklet-add-all {
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px dashed #6366f1;
+  border-radius: 8px;
+  background: #eef2ff;
+  color: #4338ca;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.booklet-add-all:hover {
+  background: #e0e7ff;
+}
+
+/* Worksheet load status */
+
+.booklet-item-status {
+  font-size: 11px;
+  color: #6b7280;
+  margin-top: 2px;
+}
+
+.booklet-item-status--error {
+  color: #b91c1c;
+}
+
+.booklet-item-status button {
+  border: none;
+  background: none;
+  padding: 0;
+  color: #4f46e5;
+  font-size: 11px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Front cover */
+
+.booklet-cover-toggle {
+  margin-top: 16px;
+}
+
+.booklet-cover {
+  display: flex;
+  gap: 16px;
+  margin-top: 12px;
+  align-items: flex-start;
+}
+
+.booklet-cover-preview {
+  flex-shrink: 0;
+}
+
+.booklet-cover-mini {
+  width: 150px;
+  height: 212px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 4px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  padding: 12px 12px 14px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  font-family: Arial, 'Helvetica Neue', sans-serif;
+}
+
+.booklet-cover-mini--empty {
+  align-items: center;
+  justify-content: center;
+  color: #9ca3af;
+  font-size: 12px;
+  background: #f9fafb;
+}
+
+.booklet-cover-mini-title {
+  font-size: 9px;
+  font-weight: 800;
+  text-align: center;
+  color: #111827;
+  border-bottom: 1px solid #111827;
+  padding-bottom: 4px;
+  line-height: 1.2;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.booklet-cover-mini .booklet-cover-mini-art {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  margin: 6px 0;
+  gap: 4px;
+}
+
+.booklet-cover-mini-art img {
+  /* Covers are black and white; this keeps any stray colour out of print */
+  filter: grayscale(1);
+}
+
+.booklet-cover-modes {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.booklet-figure-library {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 2px;
+}
+
+.booklet-figure-option {
+  position: relative;
+  aspect-ratio: 1;
+  padding: 6px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.booklet-figure-option img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.booklet-figure-option:hover:not(:disabled) {
+  border-color: #a5b4fc;
+}
+
+.booklet-figure-option--picked {
+  border: 2px solid #4f46e5;
+  padding: 5px;
+}
+
+.booklet-figure-option:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.booklet-figure-option-num {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #4f46e5;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+.booklet-cover-mini-name {
+  font-size: 7px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.booklet-cover-controls {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.booklet-cover-btn {
+  align-self: flex-start;
+  padding: 8px 16px;
+  background: #fff;
+  color: #4338ca;
+  border: 1px solid #6366f1;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.booklet-cover-btn:hover:not(:disabled) {
+  background: #eef2ff;
+}
+
+.booklet-cover-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.booklet-cover-hint {
+  font-size: 12px;
+  color: #6b7280;
+  margin: 0;
+}
+
+.booklet-cover-error {
+  font-size: 12px;
+  color: #b91c1c;
+  margin: 0;
+}

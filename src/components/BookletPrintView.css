@@ -183,3 +183,88 @@
   flex-shrink: 0;
   font-family: Arial, 'Helvetica Neue', sans-serif;
 }
+
+/* ── Designed front cover ───────────────────────────────── */
+
+.booklet-cover-page {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 64px 64px 72px !important;
+  box-sizing: border-box;
+  font-family: Arial, 'Helvetica Neue', sans-serif;
+}
+
+.booklet-cover-head {
+  text-align: center;
+  padding-bottom: 20px;
+  border-bottom: 3px solid #111827;
+}
+
+.booklet-cover-title {
+  font-size: 30pt;
+  font-weight: 800;
+  color: #111827;
+  line-height: 1.15;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.booklet-cover-subtitle {
+  font-size: 13pt;
+  color: #374151;
+  margin: 10px 0 0;
+}
+
+.booklet-cover-art {
+  flex: 1;
+  min-height: 0;
+  padding: 28px 0;
+}
+
+/* 1 image fills the panel, 2 stack, 3–4 sit in a 2×2 grid */
+.booklet-cover-grid {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: 1fr;
+  grid-auto-rows: minmax(0, 1fr);
+  box-sizing: border-box;
+}
+
+.booklet-cover-grid--3,
+.booklet-cover-grid--4 {
+  grid-template-columns: 1fr 1fr;
+}
+
+.booklet-cover-grid--3 > img:first-child {
+  grid-column: span 2;
+}
+
+.booklet-cover-grid img {
+  /* Covers are black and white; this keeps any stray colour out of print */
+  filter: grayscale(1);
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  display: block;
+}
+
+.booklet-cover-name {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  padding-top: 8px;
+}
+
+.booklet-cover-name-label {
+  font-size: 16pt;
+  font-weight: 700;
+  color: #111827;
+}
+
+.booklet-cover-name-line {
+  flex: 1;
+  border-bottom: 2px solid #111827;
+  height: 32px;
+}

@@ -3,6 +3,8 @@ import { WorksheetPreview } from './preview/WorksheetPreview'
 import { splitIntoPages } from '../utils/pagination'
 import { getPDFRenderableBlocks } from './pdf/WorksheetPDF'
 import type { BookletEntry } from './pdf/BookletPDF'
+
+export interface CoverArt { src: string; alt: string }
 import './BookletPrintView.css'
 
 interface Props {
@@ -11,6 +13,8 @@ interface Props {
   entries: BookletEntry[]
   /** When true, answer lines are hidden on every worksheet in the booklet (saved sheets are untouched). */
   hideLines?: boolean
+  /** Front-cover artwork (an AI design, or up to 4 of the booklet's figures). When set it replaces the plain title page. */
+  coverArt?: CoverArt[] | null
 }
 
 function estimatePageCount(entry: BookletEntry): number {
@@ -20,7 +24,7 @@ function estimatePageCount(entry: BookletEntry): number {
 }
 
 export const BookletPrintView = forwardRef<HTMLDivElement, Props>(function BookletPrintView(
-  { bookletTitle, bookletSubtitle, entries: rawEntries, hideLines = false },
+  { bookletTitle, bookletSubtitle, entries: rawEntries, hideLines = false, coverArt = null },
   ref,
 ) {
   const entries = useMemo(
@@ -58,18 +62,34 @@ export const BookletPrintView = forwardRef<HTMLDivElement, Props>(function Bookl
   return (
     <div ref={ref} className="booklet-print-root">
 
-      {/* ── Page 1: Title page ─────────────────────────── */}
-      <div className="a4-page booklet-title-page">
-        <div className="booklet-title-inner">
-          <div className="booklet-title-eyebrow">Worksheet Booklet</div>
-          <div className="booklet-title-divider" />
-          <h1 className="booklet-title-text">{bookletTitle}</h1>
-          {bookletSubtitle && (
-            <p className="booklet-subtitle-text">{bookletSubtitle}</p>
-          )}
+      {/* ── Page 1: Front cover or title page ──────────── */}
+      {coverArt && coverArt.length > 0 ? (
+        <div className="a4-page booklet-cover-page">
+          <div className="booklet-cover-head">
+            <h1 className="booklet-cover-title">{bookletTitle}</h1>
+            {bookletSubtitle && <p className="booklet-cover-subtitle">{bookletSubtitle}</p>}
+          </div>
+          <div className={`booklet-cover-art booklet-cover-grid booklet-cover-grid--${coverArt.length}`}>
+            {coverArt.map((a, i) => <img key={i} src={a.src} alt={a.alt} />)}
+          </div>
+          <div className="booklet-cover-name">
+            <span className="booklet-cover-name-label">Name</span>
+            <span className="booklet-cover-name-line" />
+          </div>
         </div>
-        <div className="booklet-title-footer">Worksheet Booklet</div>
-      </div>
+      ) : (
+        <div className="a4-page booklet-title-page">
+          <div className="booklet-title-inner">
+            <div className="booklet-title-eyebrow">Worksheet Booklet</div>
+            <div className="booklet-title-divider" />
+            <h1 className="booklet-title-text">{bookletTitle}</h1>
+            {bookletSubtitle && (
+              <p className="booklet-subtitle-text">{bookletSubtitle}</p>
+            )}
+          </div>
+          <div className="booklet-title-footer">Worksheet Booklet</div>
+        </div>
+      )}
 
       {/* ── Page 2: Contents page ──────────────────────── */}
       <div className="a4-page booklet-contents-page">
