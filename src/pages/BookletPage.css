@@ -623,6 +623,8 @@
 }
 
 .booklet-cover-mini-art {
+  /* Covers are black and white; this keeps any stray colour out of print */
+  filter: grayscale(1);
   flex: 1;
   min-height: 0;
   width: 100%;

@@ -226,6 +226,8 @@
 }
 
 .booklet-cover-art img {
+  /* Covers are black and white; this keeps any stray colour out of print */
+  filter: grayscale(1);
   width: 100%;
   height: 100%;
   object-fit: contain;

@@ -3,18 +3,26 @@ import type { VercelRequest, VercelResponse } from '@vercel/node'
 // Draws the artwork for a booklet's front cover. The app places the booklet
 // title above the artwork and a "Name" line below it, so the SVG is art only.
 
-const SYSTEM_COVER = `You design front-cover artwork for printed revision workbooks used by UK secondary science students (KS3, GCSE, A level). You output a single SVG as JSON.
+// Opus at high effort can take a couple of minutes on a detailed illustration
+export const config = { maxDuration: 300 }
+
+const SYSTEM_COVER = `You are an expert illustrator designing front-cover artwork for printed revision workbooks used by UK secondary science students (KS3, GCSE, A level). You output a single hand-written SVG as JSON.
 
 ## The page
 - The cover is an A4 portrait page. The app prints the booklet title ABOVE your artwork and a space for the student's name BELOW it. Your SVG fills the middle of the page.
-- Use viewBox="0 0 600 640" with width="600" height="640". Fill the whole viewBox so the art reads as a deliberate cover panel, not a small clip-art icon.
+- Use viewBox="0 0 600 640" with width="600" height="640". Fill the whole panel with one composed illustration, not a small icon floating in white space.
 
-## What a good cover looks like
-- Shows the science of the booklet's topics: recognisable, accurate subject imagery (e.g. wave diagrams and the EM spectrum for waves; atoms, shells and a periodic-table motif for atomic structure; cells, DNA and organelles for cell biology; circuits and field lines for electricity and magnetism). Combine 3–6 motifs drawn from the listed topics into one composed design. Scientific details you draw must be correct (correct circuit symbols, sensible wave shapes, plausible molecules).
-- Bold, clean, modern flat illustration with strong shapes and generous negative space. Think of a well-designed textbook cover.
-- It will usually be printed on a school laser printer, often in black and white. Use a restrained palette of at most 3 colours plus black and white, chosen so that every colour is clearly distinguishable when printed in greyscale (mix one dark, one mid and one light tone). Avoid large areas of solid dark fill that waste toner; prefer outlines, light tints and patterns.
+## Black and white only
+- It is printed on a school black-and-white laser printer, so draw in black and white only: stroke and fill colours may be #000, #fff and at most two greys (#bdbdbd and #e6e6e6). No other colours, no gradients, no opacity tricks.
+- Think of a high-quality black-ink textbook illustration or a linocut print: confident black outlines (stroke-width 2–5, varied for depth: heavier for near/main objects, lighter for detail), white space, and texture from hatching, cross-hatching or dot stipple made with <pattern> fills. Use light grey fills for a few shaded areas only. Keep large solid black areas small so it doesn't waste toner.
+
+## Content and composition
+- First decide on a single strong composition (e.g. a central hero object with supporting motifs arranged around it, a bold diagonal, or a framed scene). Then draw it carefully with many well-placed shapes: aim for a rich, detailed illustration (typically 80–250 elements), not a handful of primitives.
+- Show the science of the booklet's topics with recognisable, accurate imagery: e.g. transverse waves and the EM spectrum, ray diagrams and lenses for waves and light; Bohr atoms, electron shells, particle diagrams and lab glassware for chemistry; cells with organelles, DNA helices, leaves and microscopes for biology; circuits with correct UK circuit symbols, magnets with field lines, planets and orbits for physics. Combine 3–6 motifs from the listed topics. Scientific details must be correct (correct circuit symbols, sensible wave shapes, field lines from N to S, plausible molecules).
+- Objects must look like what they are: give them realistic proportions, details (rims and meniscus on a beaker, thread on a screw, lens curvature), and depth through overlap and line weight.
+- Keep a clean margin of about 20 units inside the viewBox; a simple border or frame is welcome.
 - No text, letters, words, numbers or equations anywhere in the SVG. The app adds the title and name line. (Chemical element symbols inside a periodic-table tile are the only exception, and keep those few.)
-- Do NOT use <script>, <foreignObject>, <image>, <style>, <a>, external fonts, links, filters or any href other than "#id" references. Use presentation attributes, not CSS. Gradients are allowed but keep them subtle.
+- Do NOT use <script>, <foreignObject>, <image>, <style>, <a>, <text> (except element symbols), external fonts, links, filters or any href other than "#id" references. Use presentation attributes, not CSS. Give ids a "cv-" prefix.
 
 ## Response format
 Reply with JSON only — no prose, no code fences:
@@ -71,8 +79,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       },
       body: JSON.stringify({
         model: 'claude-opus-5-5',
-        max_tokens: 16000,
-        output_config: { effort: 'low' },
+        max_tokens: 32000,
+        output_config: { effort: 'high' },
         fallbacks: 'default',
         system: SYSTEM_COVER,
         messages: [{ role: 'user', content: userMessage }],

@@ -494,7 +494,7 @@ export function BookletPage() {
                         className="booklet-input"
                         value={coverIdeas}
                         onChange={e => setCoverIdeas(e.target.value)}
-                        placeholder="e.g. space theme, keep it simple, mostly blue"
+                        placeholder="e.g. space theme, focus on circuits, hand-drawn look"
                       />
                     </div>
                     <button
@@ -509,11 +509,11 @@ export function BookletPage() {
                       <p className="booklet-cover-hint">Add worksheets first so the design can match their topics.</p>
                     )}
                     {coverBusy && (
-                      <p className="booklet-cover-hint">This usually takes under a minute.</p>
+                      <p className="booklet-cover-hint">This can take a minute or two.</p>
                     )}
                     {coverError && <p className="booklet-cover-error">{coverError}</p>}
                     {cover && !coverBusy && (
-                      <p className="booklet-cover-hint">Uses up to three colours that stay clear when printed in black and white.</p>
+                      <p className="booklet-cover-hint">Drawn in black and white so it prints cleanly on any printer.</p>
                     )}
                   </div>
                 </div>
