@@ -3,7 +3,8 @@ import { WorksheetPreview } from './preview/WorksheetPreview'
 import { splitIntoPages } from '../utils/pagination'
 import { getPDFRenderableBlocks } from './pdf/WorksheetPDF'
 import type { BookletEntry } from './pdf/BookletPDF'
-import { coverDataUrl, type BookletCover } from '../utils/generateBookletCover'
+
+export interface CoverArt { src: string; alt: string }
 import './BookletPrintView.css'
 
 interface Props {
@@ -12,8 +13,8 @@ interface Props {
   entries: BookletEntry[]
   /** When true, answer lines are hidden on every worksheet in the booklet (saved sheets are untouched). */
   hideLines?: boolean
-  /** Designed front cover. When set it replaces the plain title page. */
-  cover?: BookletCover | null
+  /** Front-cover artwork (an AI design, or up to 4 of the booklet's figures). When set it replaces the plain title page. */
+  coverArt?: CoverArt[] | null
 }
 
 function estimatePageCount(entry: BookletEntry): number {
@@ -23,7 +24,7 @@ function estimatePageCount(entry: BookletEntry): number {
 }
 
 export const BookletPrintView = forwardRef<HTMLDivElement, Props>(function BookletPrintView(
-  { bookletTitle, bookletSubtitle, entries: rawEntries, hideLines = false, cover = null },
+  { bookletTitle, bookletSubtitle, entries: rawEntries, hideLines = false, coverArt = null },
   ref,
 ) {
   const entries = useMemo(
@@ -62,14 +63,14 @@ export const BookletPrintView = forwardRef<HTMLDivElement, Props>(function Bookl
     <div ref={ref} className="booklet-print-root">
 
       {/* ── Page 1: Front cover or title page ──────────── */}
-      {cover ? (
+      {coverArt && coverArt.length > 0 ? (
         <div className="a4-page booklet-cover-page">
           <div className="booklet-cover-head">
             <h1 className="booklet-cover-title">{bookletTitle}</h1>
             {bookletSubtitle && <p className="booklet-cover-subtitle">{bookletSubtitle}</p>}
           </div>
-          <div className="booklet-cover-art">
-            <img src={coverDataUrl(cover.svg)} alt={cover.description || ''} />
+          <div className={`booklet-cover-art booklet-cover-grid booklet-cover-grid--${coverArt.length}`}>
+            {coverArt.map((a, i) => <img key={i} src={a.src} alt={a.alt} />)}
           </div>
           <div className="booklet-cover-name">
             <span className="booklet-cover-name-label">Name</span>

@@ -7,8 +7,10 @@ import { useSupabaseWorksheets, type WorksheetEntry } from '../hooks/useSupabase
 import { offeringLabel, getSpecTopics } from '../data/qualifications'
 import { type BookletEntry } from '../components/pdf/BookletPDF'
 import { BookletPrintView } from '../components/BookletPrintView'
-import type { Worksheet } from '../types/worksheet'
+import type { Worksheet, FigureBlock } from '../types/worksheet'
+import { renderDiagram, svgDataUrl } from '../utils/diagramSvg'
 import { generateBookletCover, coverDataUrl, type BookletCover } from '../utils/generateBookletCover'
+import type { CoverArt } from '../components/BookletPrintView'
 import './BookletPage.css'
 
 const bookletPrintStyle = `
@@ -38,6 +40,16 @@ const BLOCK_TYPE_COLORS: Record<string, string> = {
 }
 
 const UNTAGGED = '__untagged__'
+const MAX_COVER_FIGURES = 4
+
+interface CoverFigure extends CoverArt { key: string; sheet: string }
+
+function figureSrc(f: FigureBlock): string | undefined {
+  if (f.diagram) {
+    try { return svgDataUrl(renderDiagram(f.diagram.template, f.diagram.variables)) } catch { /* fall back to the stored image */ }
+  }
+  return f.imageData ?? f.imageUrl
+}
 
 interface SpecTopicInfo { key: string; ref: string; title: string; order: number }
 
@@ -197,6 +209,8 @@ export function BookletPage() {
 
   // Front cover
   const [useCover, setUseCover] = useState(false)
+  const [coverMode, setCoverMode] = useState<'figures' | 'ai'>('figures')
+  const [coverFigureKeys, setCoverFigureKeys] = useState<string[]>([])
   const [cover, setCover] = useState<BookletCover | null>(null)
   const [coverIdeas, setCoverIdeas] = useState('')
   const [coverBusy, setCoverBusy] = useState(false)
@@ -336,7 +350,34 @@ export function BookletPage() {
 
   const stillLoading = pendingIds.size > 0
   const canDownload = bookletEntries.length > 0 && !!bookletTitle.trim() && !stillLoading && loadErrors.size === 0
-  const showCover = useCover && !!cover
+  // Every figure in the booklet's worksheets (full sheets only: summaries have no images)
+  const bookletFigures = useMemo<CoverFigure[]>(() => bookletEntries.flatMap(b => {
+    if (pendingIds.has(b.id)) return []
+    return b.worksheet.blocks
+      .filter((blk): blk is FigureBlock => blk.type === 'figure')
+      .flatMap(f => {
+        const src = figureSrc(f)
+        return src ? [{ key: `${b.id}:${f.id}`, src, alt: f.caption || b.title, sheet: b.title }] : []
+      })
+  }), [bookletEntries, pendingIds])
+
+  const chosenFigures = coverFigureKeys
+    .map(k => bookletFigures.find(f => f.key === k))
+    .filter((f): f is CoverFigure => !!f)
+
+  function toggleCoverFigure(key: string) {
+    setCoverFigureKeys(prev => {
+      const live = prev.filter(k => bookletFigures.some(f => f.key === k))
+      if (live.includes(key)) return live.filter(k => k !== key)
+      return live.length >= MAX_COVER_FIGURES ? live : [...live, key]
+    })
+  }
+
+  const coverArt: CoverArt[] | null = !useCover ? null
+    : coverMode === 'ai'
+      ? (cover ? [{ src: coverDataUrl(cover.svg), alt: cover.description }] : null)
+      : (chosenFigures.length > 0 ? chosenFigures : null)
+  const showCover = !!coverArt
 
   return (
     <div className="booklet-layout">
@@ -467,7 +508,7 @@ export function BookletPage() {
                 <span>
                   Design a front cover
                   <span className="booklet-checkbox-hint">
-                    Artwork drawn from the topics in your booklet, with the title at the top and a space for the student's name at the bottom.
+                    Title at the top, artwork in the middle and a space for the student's name at the bottom.
                   </span>
                 </span>
               </label>
@@ -475,45 +516,99 @@ export function BookletPage() {
               {useCover && (
                 <div className="booklet-cover">
                   <div className="booklet-cover-preview">
-                    {cover ? (
+                    {coverArt ? (
                       <div className="booklet-cover-mini">
                         <div className="booklet-cover-mini-title">{bookletTitle || 'Booklet title'}</div>
-                        <img className="booklet-cover-mini-art" src={coverDataUrl(cover.svg)} alt={cover.description || 'Cover artwork'} />
+                        <div className={`booklet-cover-mini-art booklet-cover-grid booklet-cover-grid--${coverArt.length}`}>
+                          {coverArt.map((a, i) => <img key={i} src={a.src} alt={a.alt} />)}
+                        </div>
                         <div className="booklet-cover-mini-name">Name ______________</div>
                       </div>
                     ) : (
                       <div className="booklet-cover-mini booklet-cover-mini--empty">
-                        {coverBusy ? 'Designing…' : 'No design yet'}
+                        {coverBusy ? 'Designing…' : coverMode === 'figures' ? 'Pick a figure' : 'No design yet'}
                       </div>
                     )}
                   </div>
                   <div className="booklet-cover-controls">
-                    <div className="booklet-field">
-                      <label className="booklet-label">Ideas for the design <span className="booklet-optional">(optional)</span></label>
-                      <input
-                        className="booklet-input"
-                        value={coverIdeas}
-                        onChange={e => setCoverIdeas(e.target.value)}
-                        placeholder="e.g. space theme, focus on circuits, hand-drawn look"
-                      />
+                    <div className="booklet-cover-modes" role="radiogroup" aria-label="Cover artwork">
+                      <button
+                        type="button"
+                        role="radio"
+                        aria-checked={coverMode === 'figures'}
+                        className={`booklet-tab${coverMode === 'figures' ? ' booklet-tab--active' : ''}`}
+                        onClick={() => setCoverMode('figures')}
+                      >Use figures from the booklet</button>
+                      <button
+                        type="button"
+                        role="radio"
+                        aria-checked={coverMode === 'ai'}
+                        className={`booklet-tab${coverMode === 'ai' ? ' booklet-tab--active' : ''}`}
+                        onClick={() => setCoverMode('ai')}
+                      >Design with AI</button>
                     </div>
-                    <button
-                      type="button"
-                      className="booklet-cover-btn"
-                      disabled={coverBusy || bookletEntries.length === 0}
-                      onClick={designCover}
-                    >
-                      {coverBusy ? 'Designing…' : cover ? 'Try another design' : 'Design cover'}
-                    </button>
-                    {bookletEntries.length === 0 && (
-                      <p className="booklet-cover-hint">Add worksheets first so the design can match their topics.</p>
-                    )}
-                    {coverBusy && (
-                      <p className="booklet-cover-hint">This can take a minute or two.</p>
-                    )}
-                    {coverError && <p className="booklet-cover-error">{coverError}</p>}
-                    {cover && !coverBusy && (
-                      <p className="booklet-cover-hint">Drawn in black and white so it prints cleanly on any printer.</p>
+
+                    {coverMode === 'figures' ? (
+                      bookletFigures.length === 0 ? (
+                        <p className="booklet-cover-hint">
+                          {stillLoading
+                            ? 'Loading figures…'
+                            : bookletEntries.length === 0
+                              ? 'Add worksheets first. Their diagrams and images will appear here.'
+                              : 'None of the worksheets in this booklet have figures. Try Design with AI instead.'}
+                        </p>
+                      ) : (
+                        <>
+                          <p className="booklet-cover-hint">
+                            Pick up to {MAX_COVER_FIGURES} figures for the cover. Selected {chosenFigures.length} of {MAX_COVER_FIGURES}.
+                          </p>
+                          <div className="booklet-figure-library">
+                            {bookletFigures.map(f => {
+                              const picked = coverFigureKeys.includes(f.key)
+                              const full = !picked && chosenFigures.length >= MAX_COVER_FIGURES
+                              return (
+                                <button
+                                  key={f.key}
+                                  type="button"
+                                  className={`booklet-figure-option${picked ? ' booklet-figure-option--picked' : ''}`}
+                                  onClick={() => toggleCoverFigure(f.key)}
+                                  disabled={full}
+                                  title={`${f.alt} (${f.sheet})`}
+                                  aria-pressed={picked}
+                                >
+                                  <img src={f.src} alt={f.alt} />
+                                  {picked && <span className="booklet-figure-option-num">{coverFigureKeys.indexOf(f.key) + 1}</span>}
+                                </button>
+                              )
+                            })}
+                          </div>
+                        </>
+                      )
+                    ) : (
+                      <>
+                        <div className="booklet-field">
+                          <label className="booklet-label">Ideas for the design <span className="booklet-optional">(optional)</span></label>
+                          <input
+                            className="booklet-input"
+                            value={coverIdeas}
+                            onChange={e => setCoverIdeas(e.target.value)}
+                            placeholder="e.g. space theme, focus on circuits, hand-drawn look"
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          className="booklet-cover-btn"
+                          disabled={coverBusy || bookletEntries.length === 0}
+                          onClick={designCover}
+                        >
+                          {coverBusy ? 'Designing…' : cover ? 'Try another design' : 'Design cover'}
+                        </button>
+                        {bookletEntries.length === 0 && (
+                          <p className="booklet-cover-hint">Add worksheets first so the design can match their topics.</p>
+                        )}
+                        {coverError && <p className="booklet-cover-error">{coverError}</p>}
+                        <p className="booklet-cover-hint">Black-and-white artwork drawn from the booklet's topics.</p>
+                      </>
                     )}
                   </div>
                 </div>
@@ -614,7 +709,7 @@ export function BookletPage() {
           bookletSubtitle={bookletSubtitle || undefined}
           entries={bookletEntries}
           hideLines={hideLines}
-          cover={showCover ? cover : null}
+          coverArt={coverArt}
         />
       </div>
     </div>

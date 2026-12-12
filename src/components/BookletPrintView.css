@@ -219,17 +219,33 @@
 .booklet-cover-art {
   flex: 1;
   min-height: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   padding: 28px 0;
 }
 
-.booklet-cover-art img {
+/* 1 image fills the panel, 2 stack, 3–4 sit in a 2×2 grid */
+.booklet-cover-grid {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: 1fr;
+  grid-auto-rows: minmax(0, 1fr);
+  box-sizing: border-box;
+}
+
+.booklet-cover-grid--3,
+.booklet-cover-grid--4 {
+  grid-template-columns: 1fr 1fr;
+}
+
+.booklet-cover-grid--3 > img:first-child {
+  grid-column: span 2;
+}
+
+.booklet-cover-grid img {
   /* Covers are black and white; this keeps any stray colour out of print */
   filter: grayscale(1);
   width: 100%;
   height: 100%;
+  min-height: 0;
   object-fit: contain;
   display: block;
 }

@@ -3,7 +3,7 @@ import type { VercelRequest, VercelResponse } from '@vercel/node'
 // Draws the artwork for a booklet's front cover. The app places the booklet
 // title above the artwork and a "Name" line below it, so the SVG is art only.
 
-// Opus at high effort can take a couple of minutes on a detailed illustration
+// A detailed illustration is a long SVG to write
 export const config = { maxDuration: 300 }
 
 const SYSTEM_COVER = `You are an expert illustrator designing front-cover artwork for printed revision workbooks used by UK secondary science students (KS3, GCSE, A level). You output a single hand-written SVG as JSON.
@@ -80,7 +80,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       body: JSON.stringify({
         model: 'claude-opus-5-5',
         max_tokens: 32000,
-        output_config: { effort: 'high' },
+        output_config: { effort: 'low' },
         fallbacks: 'default',
         system: SYSTEM_COVER,
         messages: [{ role: 'user', content: userMessage }],
