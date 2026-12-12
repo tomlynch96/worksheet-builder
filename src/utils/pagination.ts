@@ -58,6 +58,11 @@ function estimateMSAnswerHeight(html?: string): number {
   return 28 + lines * 20
 }
 
+function attachedIds(b: { attachedDataId?: string | null; attachedDataIds?: string[] | null; attachedFigureId?: string | null }): string[] {
+  const ids = resolveAttachedDataIds(b)
+  return b.attachedFigureId ? [...ids, b.attachedFigureId] : ids
+}
+
 function estimatePartHeight(
   part: QuestionPart,
   showLines: boolean,
@@ -67,7 +72,7 @@ function estimatePartHeight(
   let h = 40
   if (showLines) h += part.lines * 28
   if (markScheme) h += estimateMSAnswerHeight(part.markScheme)
-  if (allBlocks) h += attachedDataHeight(resolveAttachedDataIds(part), allBlocks)
+  if (allBlocks) h += attachedDataHeight(attachedIds(part), allBlocks)
   return h
 }
 
@@ -79,7 +84,10 @@ export function splitIntoPages(
   heightOf?: (block: Block) => number,
   showLines = true,
   markScheme = false,
-  allBlocks?: Block[]
+  allBlocks?: Block[],
+  // Measured height of one question part, when the caller has rendered it.
+  // Falls back to an estimate, which can't know how tall an image will be.
+  partHeightOf?: (block: QuestionBlock, part: QuestionPart) => number | undefined
 ): PageBlock[][] {
   const h = heightOf ?? estimateBlockHeight
   const pages: PageBlock[][] = [[]]
@@ -91,20 +99,23 @@ export function splitIntoPages(
   for (const block of blocks) {
     if (block.type === 'question' && (block as QuestionBlock).parts.length > 0) {
       const q = block as QuestionBlock
+      const partH = (p: QuestionPart) =>
+        partHeightOf?.(q, p) ?? estimatePartHeight(p, showLines, allBlocks, markScheme)
 
       // Estimate part heights including any attached data blocks
-      const partsEstimate = q.parts.reduce(
-        (acc, p) => acc + estimatePartHeight(p, showLines, allBlocks, markScheme),
-        0
-      )
+      const partsEstimate = q.parts.reduce((acc, p) => acc + partH(p), 0)
 
       // Question-level attached data (rendered before the parts)
-      const qDataH = allBlocks ? attachedDataHeight(resolveAttachedDataIds(q), allBlocks) : 0
+      const qDataH = allBlocks ? attachedDataHeight(attachedIds(q), allBlocks) : 0
 
       // stemOverhead = question number + stem text + question-level inline data.
       // Use max(QUESTION_STEM_OVERHEAD, measured - partsEstimate) so we don't go
       // below the bare minimum when measurements aren't yet available.
-      const stemOverhead = Math.max(QUESTION_STEM_OVERHEAD + qDataH, h(block) - partsEstimate)
+      // When every part was measured, the remainder of the measured block is exact.
+      const allMeasured = !!partHeightOf && heightOf !== undefined && q.parts.every(p => partHeightOf(q, p) !== undefined)
+      const stemOverhead = allMeasured
+        ? h(block) - partsEstimate
+        : Math.max(QUESTION_STEM_OVERHEAD + qDataH, h(block) - partsEstimate)
 
       let partIdx = 0
       let isContinuation = false
@@ -113,8 +124,9 @@ export function splitIntoPages(
         // Continuation pages only need a small label (~20px); no stem/figure re-render.
         const overhead = isContinuation ? 20 : stemOverhead
 
-        // Start a new page if this batch won't fit and current page isn't empty
-        if (used + overhead > PAGE_CONTENT_HEIGHT && currentPage().length > 0) {
+        // Start a new page unless the stem and at least the first part fit,
+        // so a part (and its figure) is never pushed off the bottom of the page.
+        if (used + overhead + partH(q.parts[partIdx]) > PAGE_CONTENT_HEIGHT && currentPage().length > 0) {
           newPage()
         }
 
@@ -123,7 +135,7 @@ export function splitIntoPages(
         let batchEnd = partIdx
 
         while (batchEnd < q.parts.length) {
-          const ph = estimatePartHeight(q.parts[batchEnd], showLines, allBlocks, markScheme)
+          const ph = partH(q.parts[batchEnd])
           if (pageUsed + ph > PAGE_CONTENT_HEIGHT && batchEnd > partIdx) break
           pageUsed += ph
           batchEnd++

@@ -212,7 +212,7 @@ function PreviewQuestionParts({ parts, blocks, showLines }: { parts: QuestionBlo
   return (
     <div className="pr-parts">
       {parts.map(part => (
-        <div key={part.id} className="pr-part">
+        <div key={part.id} className="pr-part" data-part-id={part.id}>
           <div className="pr-part-stem">
             <span className="pr-part-label">({part.label})</span>
             <span className="pr-q-text">
@@ -687,7 +687,7 @@ function PreviewQuestionMSParts({ parts, blocks }: { parts: QuestionBlock['parts
   return (
     <div className="pr-parts">
       {parts.map(part => (
-        <div key={part.id} className="pr-part">
+        <div key={part.id} className="pr-part" data-part-id={part.id}>
           <div className="pr-part-stem">
             <span className="pr-part-label">({part.label})</span>
             <span className="pr-q-text">
@@ -1016,6 +1016,10 @@ function getAttachedBlockIds(blocks: Block[]): Set<string> {
 
 export function WorksheetPreview({ worksheet, selectedId, onSelect, onAttach, mode = 'worksheet', printRef, startPage, onPageCountChange }: WorksheetPreviewProps) {
   const [measuredHeights, setMeasuredHeights] = useState<Record<string, number>>({})
+  const [measuredPartHeights, setMeasuredPartHeights] = useState<Record<string, number>>({})
+  // Bumped when an image in the measuring container finishes loading, so
+  // figures are measured at their real height rather than as empty boxes.
+  const [, setImagesLoaded] = useState(0)
   const [draggingId, setDraggingId] = useState<string | null>(null)
   const containerRef = useRef<HTMLDivElement | null>(null)
   const reportedPageCountRef = useRef<number | null>(null)
@@ -1045,11 +1049,46 @@ export function WorksheetPreview({ worksheet, selectedId, onSelect, onAttach, mo
       const unchanged = renderableBlocks.every(b => prev[b.id] === next[b.id])
       return unchanged ? prev : next
     })
+
+    // Measure each question part on its own, so a part with a figure or graph
+    // is paginated at its real height rather than an estimate.
+    const nextParts: Record<string, number> = {}
+    renderableBlocks.forEach((block, i) => {
+      if (block.type !== 'question' || block.parts.length === 0) return
+      const el = children[i]
+      if (!el) return
+      const partEls = Array.from(el.querySelectorAll<HTMLElement>('[data-part-id]'))
+      partEls.forEach((partEl, j) => {
+        const top = partEl.getBoundingClientRect().top
+        const bottom = j < partEls.length - 1
+          ? partEls[j + 1].getBoundingClientRect().top
+          : partEl.getBoundingClientRect().bottom + parseFloat(getComputedStyle(partEl).marginBottom || '0')
+        nextParts[`${block.id}:${partEl.dataset.partId}`] = bottom - top
+      })
+    })
+    setMeasuredPartHeights(prev => {
+      const keys = Object.keys(nextParts)
+      const unchanged = keys.length === Object.keys(prev).length && keys.every(k => prev[k] === nextParts[k])
+      return unchanged ? prev : nextParts
+    })
   })
+
+  useEffect(() => {
+    const container = containerRef.current
+    if (!container) return
+    const onLoad = (e: Event) => { if (e.target instanceof HTMLImageElement) setImagesLoaded(n => n + 1) }
+    container.addEventListener('load', onLoad, true)
+    container.addEventListener('error', onLoad, true)
+    return () => {
+      container.removeEventListener('load', onLoad, true)
+      container.removeEventListener('error', onLoad, true)
+    }
+  }, [])
 
   const heightOf = (block: Block) => measuredHeights[block.id] ?? estimateBlockHeight(block)
   const showLines = worksheet.showLines !== false
-  const pages = splitIntoPages(renderableBlocks, heightOf, showLines, mode === 'markscheme', worksheet.blocks)
+  const partHeightOf = (block: QuestionBlock, part: QuestionBlock['parts'][number]) => measuredPartHeights[`${block.id}:${part.id}`]
+  const pages = splitIntoPages(renderableBlocks, heightOf, showLines, mode === 'markscheme', worksheet.blocks, partHeightOf)
 
   // Report actual page count once measurements have stabilised
   useEffect(() => {
