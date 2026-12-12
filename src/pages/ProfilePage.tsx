@@ -6,6 +6,7 @@ import { supabase } from '../lib/supabase'
 import { QUALIFICATION_OFFERINGS } from '../data/qualifications'
 import type { UserCourse } from '../types/profile'
 import { OPEN_SPEC_NOTICE_EVENT } from '../components/SpecRefNotice'
+import { LATEST_SPEC_REF_BATCH, SPEC_REF_BATCHES } from '../data/specRefBatches'
 import { ClaudeConnector } from '../components/ClaudeConnector'
 import '../components/SpecRefNotice.css'
 import './ProfilePage.css'
@@ -183,9 +184,9 @@ export function ProfilePage() {
 
             <div className="profile-field">
               <label className="profile-label">Courses you teach</label>
-              {[...selected].some(k => k.startsWith('alevel-physics:')) && (
+              {[...selected].some(k => SPEC_REF_BATCHES[LATEST_SPEC_REF_BATCH].quals.includes(k.split(':')[0])) && (
                 <p className="profile-field-hint">
-                  Your A Level specs were updated to match the official documents.{' '}
+                  Your {SPEC_REF_BATCHES[LATEST_SPEC_REF_BATCH].label} specs were updated to match the official documents.{' '}
                   <button type="button" className="sr-link" onClick={() => window.dispatchEvent(new Event(OPEN_SPEC_NOTICE_EVENT))}>
                     Review what changed
                   </button>

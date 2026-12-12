@@ -53,23 +53,23 @@ const courses = await call('list_my_courses')
 ok(courses.structuredContent.myCourses[0].qualification === 'gcse-physics', 'list_my_courses returns the teacher\'s course')
 
 const spec = await call('search_spec', { query: 'wave equation', qualification: 'gcse-physics', exam_board: 'AQA' })
-ok(spec.structuredContent.results[0].ref === 'P6.2', 'search_spec "wave equation" → P6.2', spec.structuredContent?.results?.[0])
-const byRef = await call('search_spec', { query: 'P6.4', qualification: 'gcse-physics', exam_board: 'AQA' })
-ok(byRef.structuredContent.results[0].ref === 'P6.4', 'search_spec by ref')
+ok(spec.structuredContent.results[0].ref === '4.6.1.2', 'search_spec "wave equation" → 4.6.1.2', spec.structuredContent?.results?.[0])
+const byRef = await call('search_spec', { query: '4.6.2.1', qualification: 'gcse-physics', exam_board: 'AQA' })
+ok(byRef.structuredContent.results[0].ref === '4.6.2.1', 'search_spec by ref')
 
-const topics = await call('get_spec_topics', { qualification: 'gcse-physics', exam_board: 'AQA', topic_ref: 'P6' })
-ok(topics.structuredContent.topic.points.length === 7, 'get_spec_topics P6 has 7 points')
+const topics = await call('get_spec_topics', { qualification: 'gcse-physics', exam_board: 'AQA', topic_ref: '4.6.1' })
+ok(topics.structuredContent.topic.points.length === 5, 'get_spec_topics 4.6.1 has 5 points')
 
-const lib = await call('search_library', { spec_point: 'P6.2' })
+const lib = await call('search_library', { spec_point: '4.6.1.2' })
 ok(lib.structuredContent.results.length === 1 && lib.structuredContent.results[0].totalMarks === 34, 'search_library finds the public sheet with its marks')
 
 const other = await call('get_worksheet', { id: '44444444-4444-4444-8444-444444444444' })
 ok(txt(other).includes('Save changes as a new worksheet'), 'get_worksheet on someone else\'s public sheet says save as new')
 
 // Save: errors first
-const bad = JSON.parse(JSON.stringify(wave)); delete bad.id; bad.blocks[0].specPoint = 'P6.9'
+const bad = JSON.parse(JSON.stringify(wave)); delete bad.id; bad.blocks[0].specPoint = '4.6.1.9'
 const badRes = await call('save_worksheet', { worksheet: bad })
-ok(badRes.isError && txt(badRes).includes('Closest: P6.2'), 'bad spec ref rejected with suggestions')
+ok(badRes.isError && txt(badRes).includes('4.6.1.2 ('), 'bad spec ref rejected with suggestions')
 ok(db.worksheets.length === 1, 'nothing saved on error')
 
 // Save a new sheet
@@ -80,7 +80,7 @@ const newId = saved.structuredContent.id
 const row = db.worksheets.find(w => w.id === newId)!
 ok(row.profile_id === ME && row.source === 'mcp' && row.needs_review === true && row.is_public === false && row.share_enabled === false, 'row is private, from MCP, needs review')
 ok(row.ai_generated === true && row.worksheet_type === 'maths' && JSON.stringify(row.original_blocks) === JSON.stringify(row.blocks), 'AI baseline recorded')
-ok(row.spec_point === 'P6.2' && row.qualification_id === 'gcse-physics' && row.exam_board === 'AQA', 'taxonomy columns filled from header')
+ok(row.spec_point === '4.6.1.2' && row.qualification_id === 'gcse-physics' && row.exam_board === 'AQA', 'taxonomy columns filled from header')
 ok(txt(saved).includes(`/share/${newId}`), 'link returned', txt(saved))
 
 // Revise the unreviewed draft
@@ -104,10 +104,10 @@ ok(mine.structuredContent.results.length === 1 && mine.structuredContent.results
 // Schemes
 const schemes = await call('list_schemes')
 const schemeId = schemes.structuredContent.schemes[0].id
-const pointNotTopic = await call('add_scheme_topic', { scheme_id: schemeId, topic_ref: 'P6.2', week_start: 12 })
-ok(pointNotTopic.isError && txt(pointNotTopic).includes('"P6"'), 'scheme rejects a point ref and suggests the topic')
-const added = await call('add_scheme_topic', { scheme_id: schemeId, topic_ref: 'P6', week_start: 12, week_end: 14 })
-ok(!added.isError, 'topic P6 added for weeks 12–14', txt(added))
+const pointNotTopic = await call('add_scheme_topic', { scheme_id: schemeId, topic_ref: '4.6.1.2', week_start: 12 })
+ok(pointNotTopic.isError && txt(pointNotTopic).includes('"4.6.1"'), 'scheme rejects a point ref and suggests the topic')
+const added = await call('add_scheme_topic', { scheme_id: schemeId, topic_ref: '4.6.1', week_start: 12, week_end: 14 })
+ok(!added.isError, 'topic 4.6.1 added for weeks 12–14', txt(added))
 const att = await call('add_worksheet_to_scheme', { scheme_topic_id: added.structuredContent.schemeTopicId, worksheet_id: newId })
 ok(!att.isError, 'worksheet attached to scheme topic', txt(att))
 const again = await call('add_worksheet_to_scheme', { scheme_topic_id: added.structuredContent.schemeTopicId, worksheet_id: newId })

@@ -310,6 +310,10 @@ do $$
 begin
   if exists (select 1 from public.spec_ref_migration_log where batch = '${BATCH}') then
     raise notice 'Some rows were edited after the migration and were not restored; spec_ref_map and spec_ref_migration_log have been kept.';
+  elsif exists (select 1 from public.spec_ref_migration_log)
+     or exists (select 1 from public.spec_ref_map where qualification_id <> '${QUAL}') then
+    -- A later batch (e.g. 033 GCSE) still uses the tables: remove only this batch's map rows.
+    delete from public.spec_ref_map where qualification_id = '${QUAL}';
   else
     drop table if exists public.spec_ref_migration_log;
     drop table if exists public.spec_ref_map;
