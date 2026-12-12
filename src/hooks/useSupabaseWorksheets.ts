@@ -320,8 +320,16 @@ export function useSupabaseWorksheets(profileId: string | null, opts?: { summary
 
   /** Full worksheet (images included) for opening in the editor. */
   async function fetchFullWorksheet(id: string): Promise<Worksheet | null> {
-    const entry = await fetchById(id)
-    return entry?.worksheet ?? null
+    if (!isConfigured) return null
+    // Only the columns the worksheet needs: skips original_blocks, which can be as heavy as blocks
+    const { data } = await supabase.from('worksheets').select('id, blocks, oak_context').eq('id', id).single()
+    if (!data) return null
+    const row = data as Record<string, unknown>
+    return {
+      id: row.id as string,
+      blocks: row.blocks as Worksheet['blocks'],
+      oakContext: (row.oak_context as OakContext) ?? undefined,
+    }
   }
 
   return { entries, loading, fetchFullWorksheet, save, annotate, publish, unpublish, enableShare, fetchPublic, fetchPublicById, fetchByShareId, copyToMyLibrary, remove, reload: load, fetchById }
