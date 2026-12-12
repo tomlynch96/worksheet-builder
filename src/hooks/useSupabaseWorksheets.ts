@@ -65,21 +65,32 @@ function rowToEntry(row: Record<string, unknown>): WorksheetEntry {
  * Pass `{ summary: true }` for list pages: entries then come without figure
  * images or original_blocks (which can run to MBs per sheet), so
  * `entry.worksheet` is NOT safe to open in the editor — use fetchFullWorksheet.
+ *
+ * Pass `{ list: false }` when the page only needs the fetch/save helpers: the
+ * teacher's worksheet list is then not loaded at all. A full list load pulls
+ * every sheet's inline images and is heavy enough to hit the database's
+ * statement timeout, so only pages that really need full blocks should use it.
  */
-export function useSupabaseWorksheets(profileId: string | null, opts?: { summary?: boolean }) {
+export function useSupabaseWorksheets(profileId: string | null, opts?: { summary?: boolean; list?: boolean }) {
   const summary = opts?.summary ?? false
+  const listEnabled = opts?.list ?? true
   const [entries, setEntries] = useState<WorksheetEntry[]>([])
   const [loading, setLoading] = useState(false)
 
   const load = useCallback(async () => {
-    if (!profileId || !isConfigured) return
+    if (!profileId || !isConfigured || !listEnabled) return
     setLoading(true)
     let rows: Record<string, unknown>[] | null = null
+    let fullLoad = !summary
     if (summary) {
       const { data, error } = await supabase.rpc('my_worksheet_summaries', { p_profile_id: profileId })
       if (!error) rows = data as Record<string, unknown>[]
+      // Only fall back to the full load if the function isn't deployed yet.
+      // Any other error (e.g. a statement timeout) must not trigger the much
+      // heavier select('*'), or a struggling database gets hit even harder.
+      else if (error.code === 'PGRST202') fullLoad = true
     }
-    if (!rows) {
+    if (fullLoad) {
       // Full load (or fallback if the summary function isn't deployed yet)
       const { data } = await supabase
         .from('worksheets')
@@ -92,7 +103,7 @@ export function useSupabaseWorksheets(profileId: string | null, opts?: { summary
 
     if (rows) setEntries(rows.map(r => rowToEntry(r)))
     setLoading(false)
-  }, [profileId, summary])
+  }, [profileId, summary, listEnabled])
 
   useEffect(() => { load() }, [load])
 

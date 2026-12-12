@@ -41,7 +41,7 @@ export function SharePreviewPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const { profile, loading: authLoading } = useProfileContext()
-  const { fetchByShareId, copyToMyLibrary } = useSupabaseWorksheets(profile?.id ?? null)
+  const { fetchByShareId, copyToMyLibrary } = useSupabaseWorksheets(profile?.id ?? null, { list: false })
 
   const [entry, setEntry] = useState<WorksheetEntry | null>(null)
   const [loadError, setLoadError] = useState(false)

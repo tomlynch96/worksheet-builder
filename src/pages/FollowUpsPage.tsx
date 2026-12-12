@@ -18,7 +18,7 @@ export function FollowUpsPage() {
   const { profile } = useProfileContext()
   const navigate = useNavigate()
   const { saveFollowUp, fetchFollowUps, remove } = useMCQuiz(profile?.id ?? null)
-  const { fetchById: fetchWorksheetById } = useSupabaseWorksheets(profile?.id ?? null)
+  const { fetchById: fetchWorksheetById } = useSupabaseWorksheets(profile?.id ?? null, { list: false })
 
   const [followUps, setFollowUps] = useState<MCQuiz[]>([])
   const [loading, setLoading] = useState(true)
