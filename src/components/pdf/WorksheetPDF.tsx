@@ -77,7 +77,7 @@ const s = StyleSheet.create({
 
   // Worked example
   workedExample: { borderWidth: 2, borderColor: '#1e3a5f', borderRadius: 3, padding: '8 11', marginBottom: 14, backgroundColor: '#f8faff' },
-  workedTitle: { fontFamily: 'Helvetica-Bold', fontSize: 9.5, color: '#1e3a5f', marginBottom: 6, textTransform: 'uppercase' },
+  workedTitle: { fontFamily: 'Helvetica-Bold', fontSize: 9.5, color: '#1e3a5f', marginBottom: 6 },
   workedStep: { fontSize: 10, marginBottom: 3, marginLeft: 8, flexDirection: 'row' },
 
   // Information
