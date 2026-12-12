@@ -32,7 +32,7 @@ export function createMemoryStore() {
     oauthCodes: [] as Row[],
   }
   const wave = JSON.parse(readFileSync(new URL('./fixtures/wave-equation.json', import.meta.url), 'utf8'))
-  db.worksheets.push({ ...wave, id: '44444444-4444-4444-8444-444444444444', profile_id: OTHER, title: 'Waves recap', topic: 'Waves', qualification_id: 'gcse-physics', exam_board: 'AQA', spec_point: 'P6.2', tier: 'higher', is_public: true, rating: 5, attribution: 'named', profiles: { name: 'Mr Other' } })
+  db.worksheets.push({ ...wave, id: '44444444-4444-4444-8444-444444444444', profile_id: OTHER, title: 'Waves recap', topic: 'Waves', qualification_id: 'gcse-physics', exam_board: 'AQA', spec_point: '4.6.1.2', tier: 'higher', is_public: true, rating: 5, attribution: 'named', profiles: { name: 'Mr Other' } })
 
   const match = (r: Row, f: { qualification?: string; examBoard?: string; specPoint?: string }) =>
     (!f.qualification || r.qualification_id === f.qualification) && (!f.examBoard || r.exam_board === f.examBoard) && (!f.specPoint || r.spec_point === f.specPoint)
