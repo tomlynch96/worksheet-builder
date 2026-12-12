@@ -183,3 +183,70 @@
   flex-shrink: 0;
   font-family: Arial, 'Helvetica Neue', sans-serif;
 }
+
+/* ── Designed front cover ───────────────────────────────── */
+
+.booklet-cover-page {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 64px 64px 72px !important;
+  box-sizing: border-box;
+  font-family: Arial, 'Helvetica Neue', sans-serif;
+}
+
+.booklet-cover-head {
+  text-align: center;
+  padding-bottom: 20px;
+  border-bottom: 3px solid #111827;
+}
+
+.booklet-cover-title {
+  font-size: 30pt;
+  font-weight: 800;
+  color: #111827;
+  line-height: 1.15;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.booklet-cover-subtitle {
+  font-size: 13pt;
+  color: #374151;
+  margin: 10px 0 0;
+}
+
+.booklet-cover-art {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 0;
+}
+
+.booklet-cover-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.booklet-cover-name {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  padding-top: 8px;
+}
+
+.booklet-cover-name-label {
+  font-size: 16pt;
+  font-weight: 700;
+  color: #111827;
+}
+
+.booklet-cover-name-line {
+  flex: 1;
+  border-bottom: 2px solid #111827;
+  height: 32px;
+}
