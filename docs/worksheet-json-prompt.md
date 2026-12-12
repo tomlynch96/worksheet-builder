@@ -541,12 +541,12 @@ Use these values **exactly**: `qualification` = the course id, `examBoard` = one
 - `P1.3b` Explain the relationship between the temperature of a gas and its pressure at constant volume (qualitative only)
 - `P1.3c` Recall that gases can be compressed or expanded by pressure changes and that the pressure produces a net force at right angles to any surface (physics only)
 - `P1.3d` Explain how increasing the volume in which a gas is contained, at constant temperature, can lead to a decrease in pressure (physics only)
-- `P1.3e` Explain how doing work on a gas can increase its temperature (e.g. a bicycle pump) (physics only)
+- `P1.3e` Explain how doing work on a gas can increase its temperature (e.g. a bicycle pump) (physics only) (HT only)
 - `P1.3f` Describe a simple model of the Earth’s atmosphere and of atmospheric pressure (assuming uniform density) (physics only)
 - `P1.3g` Explain why atmospheric pressure varies with height above the surface of the planet (physics only)
-- `P1.3h` Describe the factors which influence floating and sinking (physics only)
-- `P1.3i` Explain why pressure in a liquid varies with depth and density and how this leads to an upwards force on a partially submerged object (physics only)
-- `P1.3j` Calculate the differences in pressure at different depths in a liquid (g = 10 N/kg near the Earth’s surface) (physics only)
+- `P1.3h` Describe the factors which influence floating and sinking (physics only) (HT only)
+- `P1.3i` Explain why pressure in a liquid varies with depth and density and how this leads to an upwards force on a partially submerged object (physics only) (HT only)
+- `P1.3j` Calculate the differences in pressure at different depths in a liquid (g = 10 N/kg near the Earth’s surface) (physics only) (HT only)
 
 **P2.1 Forces · Motion**
 - `P2.1a` Describe how to measure distance and time in a range of scenarios
@@ -554,7 +554,7 @@ Use these values **exactly**: `qualification` = the course id, `examBoard` = one
 - `P2.1c` Make calculations using ratios and proportional reasoning to convert units and to compute rates, including non-SI to SI units
 - `P2.1d` Explain the vector–scalar distinction as it applies to displacement and distance, velocity and speed
 - `P2.1e` Relate changes and differences in motion to appropriate distance-time, and velocity-time graphs; interpret lines and slopes
-- `P2.1f` Interpret enclosed area in velocity-time graphs
+- `P2.1f` Interpret enclosed area in velocity-time graphs (HT only)
 - `P2.1g` Calculate average speed for non-uniform motion
 - `P2.1h` Apply formulae relating distance, time and speed, for uniform motion, and for motion with uniform acceleration
 
@@ -563,19 +563,19 @@ Use these values **exactly**: `qualification` = the course id, `examBoard` = one
 - `P2.2b` Describe how such examples involve interactions between pairs of objects which produce a force on each object
 - `P2.2c` Represent forces as vectors, drawing free body force diagrams
 - `P2.2d` Apply Newton’s first law to explain the motion of an object moving with uniform velocity and also an object where the speed and/or direction change (qualitative only)
-- `P2.2e` Use vector diagrams to illustrate resolution of forces, a net force (resultant force), and equilibrium situations (scale drawings of parallel and perpendicular vectors only)
-- `P2.2f` Describe examples of the forces acting on an isolated solid object or system, e.g. objects reaching terminal velocity
-- `P2.2g` Describe, using free body diagrams, examples where two or more forces lead to a resultant force on an object
-- `P2.2h` Describe, using free body diagrams, examples of the special case where forces balance to produce a resultant force of zero (qualitative only)
+- `P2.2e` Use vector diagrams to illustrate resolution of forces, a net force (resultant force), and equilibrium situations (scale drawings of parallel and perpendicular vectors only) (HT only)
+- `P2.2f` Describe examples of the forces acting on an isolated solid object or system, e.g. objects reaching terminal velocity (HT only)
+- `P2.2g` Describe, using free body diagrams, examples where two or more forces lead to a resultant force on an object (HT only)
+- `P2.2h` Describe, using free body diagrams, examples of the special case where forces balance to produce a resultant force of zero (qualitative only) (HT only)
 - `P2.2i` Apply Newton’s second law in calculations relating forces, masses and accelerations
-- `P2.2j` Explain that inertia is a measure of how difficult it is to change the velocity of an object and that the inertial mass is defined as the ratio of force over acceleration
-- `P2.2k` Define momentum and describe examples of momentum in collisions, including the idea of conservation of momentum
+- `P2.2j` Explain that inertia is a measure of how difficult it is to change the velocity of an object and that the inertial mass is defined as the ratio of force over acceleration (HT only)
+- `P2.2k` Define momentum and describe examples of momentum in collisions, including the idea of conservation of momentum (HT only)
 - `P2.2l` Apply formulae relating force, mass, velocity and acceleration to explain how the changes involved are inter-related (physics only)
 - `P2.2m` Use the relationship between work done, force, and distance moved along the line of action of the force and describe the energy transfer involved
 - `P2.2n` Calculate relevant values of stored energy and energy transfers; convert between newton-metres and joules
 - `P2.2o` Explain, with reference to examples, the definition of power as the rate at which energy is transferred
 - `P2.2p` Recall and apply Newton’s third law to situations of equilibrium and non-equilibrium
-- `P2.2q` Explain why an object moving in a circle with a constant speed has a changing velocity (qualitative only)
+- `P2.2q` Explain why an object moving in a circle with a constant speed has a changing velocity (qualitative only) (HT only)
 
 **P2.3 Forces · Forces in action**
 - `P2.3a` Explain that to stretch, bend or compress an object, more than one force has to be applied
@@ -628,16 +628,16 @@ Use these values **exactly**: `qualification` = the course id, `examBoard` = one
 - `P4.1g` Explain how solenoid arrangements can enhance the magnetic effect
 
 **P4.2 Magnetism and magnetic fields · Uses of magnetism**
-- `P4.2a` Describe how a magnet and a current-carrying conductor exert a force on one another
-- `P4.2b` Show that Fleming’s left-hand rule represents the relative orientations of the force, the current and the magnetic field
-- `P4.2c` Apply the equation that links the force on a conductor to the magnetic flux density, the current and the length of conductor to calculate the forces involved
-- `P4.2d` Explain how the force exerted from a magnet and a current-carrying conductor is used to cause rotation in electric motors
-- `P4.2e` Recall that a change in the magnetic field around a conductor can give rise to an induced potential difference across its ends, which could drive a current, generating a magnetic field that would oppose the original change (physics only)
-- `P4.2f` Explain how this effect is used in an alternator to generate a.c., and in a dynamo to generate d.c. (physics only)
-- `P4.2g` Explain how the effect of an alternating current in one circuit, in inducing a current in another, is used in transformers (physics only)
-- `P4.2h` Explain how the ratio of the potential differences across the two coils in a transformer depends on the ratio of the numbers of turns in each (physics only)
-- `P4.2i` Apply the equations linking the potential differences and numbers of turns in the two coils of a transformer (physics only)
-- `P4.2j` Explain the action of the microphone in converting the pressure variations in sound waves into variations in current in electrical circuits, and the reverse effect as used in loudspeakers and headphones (physics only)
+- `P4.2a` Describe how a magnet and a current-carrying conductor exert a force on one another (HT only)
+- `P4.2b` Show that Fleming’s left-hand rule represents the relative orientations of the force, the current and the magnetic field (HT only)
+- `P4.2c` Apply the equation that links the force on a conductor to the magnetic flux density, the current and the length of conductor to calculate the forces involved (HT only)
+- `P4.2d` Explain how the force exerted from a magnet and a current-carrying conductor is used to cause rotation in electric motors (HT only)
+- `P4.2e` Recall that a change in the magnetic field around a conductor can give rise to an induced potential difference across its ends, which could drive a current, generating a magnetic field that would oppose the original change (physics only) (HT only)
+- `P4.2f` Explain how this effect is used in an alternator to generate a.c., and in a dynamo to generate d.c. (physics only) (HT only)
+- `P4.2g` Explain how the effect of an alternating current in one circuit, in inducing a current in another, is used in transformers (physics only) (HT only)
+- `P4.2h` Explain how the ratio of the potential differences across the two coils in a transformer depends on the ratio of the numbers of turns in each (physics only) (HT only)
+- `P4.2i` Apply the equations linking the potential differences and numbers of turns in the two coils of a transformer (physics only) (HT only)
+- `P4.2j` Explain the action of the microphone in converting the pressure variations in sound waves into variations in current in electrical circuits, and the reverse effect as used in loudspeakers and headphones (physics only) (HT only)
 
 **P5.1 Waves in matter · Wave behaviour**
 - `P5.1a` Describe wave motion in terms of amplitude, wavelength, frequency and period
@@ -647,8 +647,8 @@ Use these values **exactly**: `qualification` = the course id, `examBoard` = one
 - `P5.1e` Describe differences between transverse and longitudinal waves (direction of travel and direction of vibration)
 - `P5.1f` Show how changes, in velocity, frequency and wavelength, in transmission of sound waves from one medium to another, are inter-related (physics only)
 - `P5.1g` Describe the effects of reflection, transmission, and absorption of waves at material interfaces (e.g. ultrasound and sonar) (physics only)
-- `P5.1h` Describe, with examples, processes which convert wave disturbances between sound waves and vibrations in solids, including the structure of the ear (physics only)
-- `P5.1i` Explain why such processes only work over a limited frequency range, and the relevance of this to human hearing (physics only)
+- `P5.1h` Describe, with examples, processes which convert wave disturbances between sound waves and vibrations in solids, including the structure of the ear (physics only) (HT only)
+- `P5.1i` Explain why such processes only work over a limited frequency range, and the relevance of this to human hearing (physics only) (HT only)
 - `P5.1j` Describe how ripples on water surfaces are used to model transverse waves whilst sound waves in air are longitudinal waves, and how the speed of each may be measured
 - `P5.1k` Describe evidence for the cases of ripples on water surfaces and for sound waves in air that it is the wave that travels and not the water or the air
 
@@ -661,12 +661,12 @@ Use these values **exactly**: `qualification` = the course id, `examBoard` = one
 - `P5.2f` Recall that light is an electromagnetic wave
 - `P5.2g` Give examples of some practical uses of electromagnetic waves in the radio, microwave, infrared, visible, ultraviolet, X-ray and gamma ray regions
 - `P5.2h` Describe how ultraviolet waves, X-rays and gamma rays can have hazardous effects, notably on human bodily tissues
-- `P5.2i` Explain, in qualitative terms, how the differences in velocity, absorption and reflection between different types of waves in solids and liquids can be used both for detection and for exploration of structures which are hidden… (physics only)
-- `P5.2j` Recall that radio waves can be produced by, or can themselves induce, oscillations in electrical circuits
+- `P5.2i` Explain, in qualitative terms, how the differences in velocity, absorption and reflection between different types of waves in solids and liquids can be used both for detection and for exploration of structures which are hidden… (physics only) (HT only)
+- `P5.2j` Recall that radio waves can be produced by, or can themselves induce, oscillations in electrical circuits (HT only)
 
 **P5.3 Waves in matter · Wave interactions**
-- `P5.3a` Recall that different substances may absorb, transmit, refract, or reflect electromagnetic waves in ways that vary with wavelength
-- `P5.3b` Explain how some effects are related to differences in the velocity of electromagnetic waves in different substances
+- `P5.3a` Recall that different substances may absorb, transmit, refract, or reflect electromagnetic waves in ways that vary with wavelength (HT only)
+- `P5.3b` Explain how some effects are related to differences in the velocity of electromagnetic waves in different substances (HT only)
 - `P5.3c` Use ray diagrams to illustrate reflection, refraction and the similarities and differences between convex and concave lenses (qualitative only) (physics only)
 - `P5.3d` Construct two-dimensional ray diagrams to illustrate reflection and refraction (qualitative only – equations not needed) (physics only)
 - `P5.3e` Explain how colour is related to differential absorption, transmission and reflection, including specular reflection and scattering (physics only)
@@ -682,7 +682,7 @@ Use these values **exactly**: `qualification` = the course id, `examBoard` = one
 - `P6.1h` Recall that in each atom its electrons are arranged at different distances from the nucleus, that such arrangements may change with absorption or emission of electromagnetic radiation and that atoms can become ions by loss of…
 - `P6.1i` Recall that changes in atoms and nuclei can also generate and absorb radiations over a wide frequency range
 - `P6.1j` Explain the concept of half-life and how this is related to the random nature of radioactive decay
-- `P6.1k` Calculate the net decline, expressed as a ratio, during radioactive emission after a given (integral) number of half-lives
+- `P6.1k` Calculate the net decline, expressed as a ratio, during radioactive emission after a given (integral) number of half-lives (HT only)
 - `P6.1l` Recall the differences in the penetration properties of alpha particles, beta particles and gamma rays
 
 **P6.2 Radioactivity · Uses and hazards**
@@ -704,7 +704,7 @@ Use these values **exactly**: `qualification` = the course id, `examBoard` = one
 - `P7.2b` Describe how, in different domestic devices, energy is transferred from batteries or the a.c. mains, and how energy may be wasted in motors and heating devices
 - `P7.2c` Describe, with examples, the relationship between the power ratings for domestic electrical appliances and how this is linked to the changes in stored energy when they are in use
 - `P7.2d` Calculate energy efficiency for any energy transfer
-- `P7.2e` Describe ways to increase efficiency
+- `P7.2e` Describe ways to increase efficiency (HT only)
 - `P7.2f` Explain ways of reducing unwanted energy transfer (lubrication and thermal insulation)
 - `P7.2g` Describe how the rate of cooling of a building is affected by the thickness and thermal conductivity of its walls (qualitative only)
 
@@ -716,7 +716,7 @@ Use these values **exactly**: `qualification` = the course id, `examBoard` = one
 - `P8.1e` Explain the factors which affect the distance required for road transport vehicles to come to rest in emergencies and the implications for safety (thinking, braking and overall stopping distance)
 - `P8.1f` Estimate how the distances required for road vehicles to stop in an emergency, varies over a range of typical speeds (physics only)
 - `P8.1g` Explain the dangers caused by large decelerations
-- `P8.1h` Estimate the forces involved in typical situations on a public road (physics only)
+- `P8.1h` Estimate the forces involved in typical situations on a public road (physics only) (HT only)
 - `P8.1i` Estimate, for everyday road transport, the speed, accelerations and forces involved in large accelerations (physics only)
 
 **P8.2 Global challenges · Powering Earth**
@@ -725,7 +725,7 @@ Use these values **exactly**: `qualification` = the course id, `examBoard` = one
 - `P8.2c` Recall that, in the national grid, electrical power is transferred at high voltages from power stations, and then transferred at lower voltages in each locality for domestic use
 - `P8.2d` Recall that step-up and step-down transformers are used to change the potential difference as power is transferred from power stations
 - `P8.2e` Explain how the national grid is an efficient way to transfer energy
-- `P8.2f` Link the potential differences and numbers of turns of a transformer to the power transfer involved; relate this to the advantages of power transmission at high voltages (physics only)
+- `P8.2f` Link the potential differences and numbers of turns of a transformer to the power transfer involved; relate this to the advantages of power transmission at high voltages (physics only) (HT only)
 - `P8.2g` Recall that the domestic supply in the UK is a.c. at 50 Hz and about 230 volts
 - `P8.2h` Explain the difference between direct and alternating voltage
 - `P8.2i` Recall the differences in function between the live, neutral and earth mains wires, and the potential differences between these wires
@@ -737,10 +737,10 @@ Use these values **exactly**: `qualification` = the course id, `examBoard` = one
 - `P8.3c` Recall that our Sun was formed from dust and gas drawn together by gravity and explain how this caused fusion reactions, leading to equilibrium between gravitational collapse and expansion due to the energy released during fusion (physics only)
 - `P8.3d` Explain that all bodies emit radiation, and that the intensity and wavelength distribution of any emission depends on their temperatures (physics only)
 - `P8.3e` Recall the main features of our solar system, including the similarities and distinctions between the planets, their moons, and artificial satellites (including geostationary and polar orbits) (physics only)
-- `P8.3f` Explain for circular orbits, how the force of gravity can lead to changing velocity of a planet but unchanged speed (qualitative only) (physics only)
-- `P8.3g` Explain how, for a stable orbit, the radius must change if this speed changes (qualitative only) (physics only)
-- `P8.3h` Explain how the temperature of a body is related to the balance between incoming radiation absorbed and radiation emitted, using everyday examples and the factors which determine the temperature of the Earth (physics only)
-- `P8.3i` Explain, in qualitative terms, how the differences in velocity, absorption and reflection between different types of waves in solids and liquids can be used both for detection and for exploration of structures which are hidden… (physics only)
+- `P8.3f` Explain for circular orbits, how the force of gravity can lead to changing velocity of a planet but unchanged speed (qualitative only) (physics only) (HT only)
+- `P8.3g` Explain how, for a stable orbit, the radius must change if this speed changes (qualitative only) (physics only) (HT only)
+- `P8.3h` Explain how the temperature of a body is related to the balance between incoming radiation absorbed and radiation emitted, using everyday examples and the factors which determine the temperature of the Earth (physics only) (HT only)
+- `P8.3i` Explain, in qualitative terms, how the differences in velocity, absorption and reflection between different types of waves in solids and liquids can be used both for detection and for exploration of structures which are hidden… (physics only) (HT only)
 
 ### GCSE Physics — Edexcel
 
