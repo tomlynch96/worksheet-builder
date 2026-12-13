@@ -104,6 +104,9 @@ function WorksheetCard({ entry, quizId, onOpen, onDelete }: {
   )
 }
 
+// Templates are hidden from the user's own library for now.
+const SHOW_TEMPLATES = false
+
 function TemplateCard({ idx, onLoad }: { idx: number; onLoad: (idx: number) => void }) {
   const preset = PRESETS[idx]
   const worksheet = preset.worksheet
@@ -269,7 +272,9 @@ export function GalleryPage() {
       } />
 
       <div className="gallery-page">
-        {/* Templates */}
+        {/* Templates — hidden from My Library for now; flip SHOW_TEMPLATES to restore */}
+        {SHOW_TEMPLATES && (
+          <>
         <section className="gallery-section">
           <button
             className="gallery-section-toggle"
@@ -288,6 +293,8 @@ export function GalleryPage() {
         </section>
 
         <hr className="gallery-divider" />
+          </>
+        )}
 
         {/* My worksheets */}
         <section className="gallery-section">
