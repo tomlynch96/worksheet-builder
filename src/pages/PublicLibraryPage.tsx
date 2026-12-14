@@ -82,7 +82,7 @@ export function PublicLibraryPage() {
           )}
           {specTopics.length > 0 && (
             <select
-              className="lib-select"
+              className="lib-select lib-select--spec"
               value={selectedSpec}
               onChange={e => setSelectedSpec(e.target.value)}
             >
