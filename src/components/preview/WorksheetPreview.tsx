@@ -1017,8 +1017,8 @@ function getAttachedBlockIds(blocks: Block[]): Set<string> {
 export function WorksheetPreview({ worksheet, selectedId, onSelect, onAttach, mode = 'worksheet', printRef, startPage, onPageCountChange }: WorksheetPreviewProps) {
   const [measuredHeights, setMeasuredHeights] = useState<Record<string, number>>({})
   const [measuredPartHeights, setMeasuredPartHeights] = useState<Record<string, number>>({})
-  // Bumped when an image in the measuring container finishes loading, so
-  // figures are measured at their real height rather than as empty boxes.
+  // Bumped when an image in the measuring container or a web font finishes
+  // loading, so blocks are measured at their real height.
   const [, setImagesLoaded] = useState(0)
   const [draggingId, setDraggingId] = useState<string | null>(null)
   const containerRef = useRef<HTMLDivElement | null>(null)
@@ -1085,6 +1085,20 @@ export function WorksheetPreview({ worksheet, selectedId, onSelect, onAttach, mo
     }
   }, [])
 
+  // The worksheet web font can finish loading after the first measurement, so
+  // measure again once it arrives rather than paginating on fallback metrics.
+  useEffect(() => {
+    if (!document.fonts) return
+    let cancelled = false
+    const remeasure = () => { if (!cancelled) setImagesLoaded(n => n + 1) }
+    document.fonts.ready.then(remeasure)
+    document.fonts.addEventListener('loadingdone', remeasure)
+    return () => {
+      cancelled = true
+      document.fonts.removeEventListener('loadingdone', remeasure)
+    }
+  }, [])
+
   const heightOf = (block: Block) => measuredHeights[block.id] ?? estimateBlockHeight(block)
   const showLines = worksheet.showLines !== false
   const partHeightOf = (block: QuestionBlock, part: QuestionBlock['parts'][number]) => measuredPartHeights[`${block.id}:${part.id}`]
@@ -1115,7 +1129,7 @@ export function WorksheetPreview({ worksheet, selectedId, onSelect, onAttach, mo
           width: 658,
           visibility: 'hidden',
           pointerEvents: 'none',
-          fontFamily: 'Arial, "Helvetica Neue", sans-serif',
+          fontFamily: 'var(--worksheet-font)',
           fontSize: '11pt',
           lineHeight: 1.45,
           color: '#000',

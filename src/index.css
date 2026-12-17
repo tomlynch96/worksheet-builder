@@ -3,6 +3,10 @@
 :root {
   --sans: system-ui, 'Segoe UI', Arial, sans-serif;
   --mono: ui-monospace, Consolas, monospace;
+  /* Printed worksheet font. Atkinson Hyperlegible Next has a serifed capital I
+     and a tailed lowercase l, and its letter widths are within 1% of Arial, so
+     lines wrap and pages break where they did before. */
+  --worksheet-font: 'Atkinson Hyperlegible Next', Arial, 'Helvetica Neue', sans-serif;
 
   /* Editor UI colours */
   --ui-bg: #f8f7fb;

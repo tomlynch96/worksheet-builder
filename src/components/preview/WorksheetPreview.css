@@ -80,7 +80,7 @@
   padding: 68px;
   box-shadow: 0 2px 12px rgba(0,0,0,0.2), 0 0 0 1px rgba(0,0,0,0.06);
   box-sizing: border-box;
-  font-family: Arial, 'Helvetica Neue', sans-serif;
+  font-family: var(--worksheet-font);
   font-size: 11pt;
   line-height: 1.45;
   color: #000;
@@ -99,7 +99,7 @@
   font-size: 8.5pt;
   color: #9ca3af;
   pointer-events: none;
-  font-family: Arial, 'Helvetica Neue', sans-serif;
+  font-family: var(--worksheet-font);
 }
 
 /* In a booklet, CSS counter fills the page number accurately */

@@ -597,7 +597,7 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  font-family: Arial, 'Helvetica Neue', sans-serif;
+  font-family: var(--worksheet-font);
 }
 
 .booklet-cover-mini--empty {
