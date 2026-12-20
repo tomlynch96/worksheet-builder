@@ -9,7 +9,7 @@
   padding: 48px 24px;
   gap: 12px;
 }
-.wrapped-kicker { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ui-text-muted); }
+.wrapped-kicker { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.14em; color: var(--ui-text-muted); }
 .wrapped-title {
   margin: 0;
   font-size: 56px;

@@ -96,7 +96,6 @@
   font-weight: 700;
   color: #9ca3af;
   text-align: center;
-  text-transform: uppercase;
   letter-spacing: 0.5px;
 }
 
@@ -241,7 +240,6 @@
   font-size: 11px;
   font-weight: 700;
   color: #9ca3af;
-  text-transform: uppercase;
   letter-spacing: 0.5px;
   padding-bottom: 6px;
   border-bottom: 1px solid #f3f4f6;
@@ -302,7 +300,6 @@
   display: inline-block;
   font-size: 10px;
   font-weight: 700;
-  text-transform: uppercase;
   letter-spacing: 0.5px;
   color: #16a34a;
   background: #dcfce7;
@@ -315,7 +312,6 @@
   margin-left: auto;
   font-size: 10px;
   font-weight: 700;
-  text-transform: uppercase;
   letter-spacing: 0.4px;
   color: #9ca3af;
   background: #f3f4f6;
@@ -354,7 +350,6 @@
   font-size: 12px;
   font-weight: 700;
   color: #9ca3af;
-  text-transform: uppercase;
   letter-spacing: 0.05em;
   margin: 0 0 12px;
 }

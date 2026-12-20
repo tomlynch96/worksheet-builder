@@ -31,7 +31,7 @@
 .bk-table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e5e7eb; font-size: 13px; }
 .bk-table th { text-align: left; background: #f3f4f6; padding: 6px 8px; font-size: 12px; color: #374151; }
 .bk-table td { border-top: 1px solid #f1f1f4; padding: 5px 8px; vertical-align: middle; }
-.bk-domain td { background: #fafafa; font-weight: 700; color: #4b5563; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; }
+.bk-domain td { background: #fafafa; font-weight: 700; color: #4b5563; font-size: 12px; letter-spacing: .03em; }
 .bk-concept { max-width: 380px; }
 .bk-note { color: #9ca3af; cursor: help; }
 .bk-cell { text-align: center; width: 54px; font-weight: 700; color: #9ca3af; }

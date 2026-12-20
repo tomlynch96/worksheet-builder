@@ -50,7 +50,6 @@
   font-weight: 700;
   padding: 2px 7px;
   border-radius: 4px;
-  text-transform: uppercase;
   letter-spacing: 0.03em;
 }
 .sp-badge--spec  { background: #ede9fe; color: #5b21b6; }
@@ -110,7 +109,6 @@
   font-weight: 600;
   color: #374151;
   margin: 0;
-  text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 
@@ -132,7 +130,6 @@
   font-weight: 700;
   color: #9ca3af;
   font-size: 11px;
-  text-transform: uppercase;
 }
 
 /* ── Preview area ── */

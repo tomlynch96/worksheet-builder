@@ -82,7 +82,7 @@ const s = StyleSheet.create({
 
   // Information
   information: { borderLeftWidth: 4, borderLeftColor: '#b45309', backgroundColor: '#fffbeb', padding: '6 9', marginBottom: 14 },
-  infoHeading: { fontFamily: 'Helvetica-Bold', fontSize: 9.5, color: '#b45309', marginBottom: 3, textTransform: 'uppercase' },
+  infoHeading: { fontFamily: 'Helvetica-Bold', fontSize: 9.5, color: '#b45309', marginBottom: 3 },
   infoContent: { fontSize: 10.5, lineHeight: 1.5 },
 
   // Activity heading
@@ -547,7 +547,7 @@ function PDFNumericalAnswers({ block, blocks }: { block: NumericalAnswersBlock; 
   const shuffled = seededShuffle(answers, block.id)
   return (
     <View style={{ borderWidth: 2, borderColor: '#374151', borderRadius: 4, padding: '8 11', marginBottom: 14, backgroundColor: '#f9fafb' }}>
-      <Text style={{ fontFamily: 'Helvetica-Bold', fontSize: 9, color: '#111827', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6 }}>
+      <Text style={{ fontFamily: 'Helvetica-Bold', fontSize: 9, color: '#111827', letterSpacing: 0.5, marginBottom: 6 }}>
         {block.heading || 'Numerical answers'}
       </Text>
       {shuffled.length === 0 ? (
