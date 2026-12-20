@@ -41,11 +41,15 @@ export function SharePreviewPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const { profile, loading: authLoading } = useProfileContext()
-  const { fetchByShareId, copyToMyLibrary } = useSupabaseWorksheets(profile?.id ?? null, { list: false })
+  const { fetchByShareId, copyToMyLibrary, myCopies, loadMyCopies, fetchFullWorksheet } = useSupabaseWorksheets(profile?.id ?? null, { list: false })
 
   const [entry, setEntry] = useState<WorksheetEntry | null>(null)
   const [loadError, setLoadError] = useState(false)
   const [copying, setCopying] = useState(false)
+  const [opening, setOpening] = useState(false)
+  const [copyAgain, setCopyAgain] = useState(false)
+
+  useEffect(() => { loadMyCopies() }, [loadMyCopies])
 
   // Reallocation state (only relevant when logged in + course mismatch)
   const [showReallocate, setShowReallocate] = useState(false)
@@ -122,6 +126,16 @@ export function SharePreviewPage() {
     if (copied) navigate('/editor', { state: { worksheet: copied.worksheet, aiGenerated: false } })
   }
 
+  const myCopyId = entry ? myCopies[entry.id] : undefined
+
+  async function openMyCopy() {
+    if (!myCopyId) return
+    setOpening(true)
+    const worksheet = await fetchFullWorksheet(myCopyId)
+    setOpening(false)
+    if (worksheet) navigate('/editor', { state: { worksheet } })
+  }
+
   const qualOffering = QUALIFICATION_OFFERINGS.find(q => q.id === reallocQual)
   const reallocBoards = qualOffering?.examBoards ?? []
   const reallocTopics = reallocQual && reallocBoard ? (getSpecTopics(reallocQual, reallocBoard) ?? []) : []
@@ -170,6 +184,16 @@ export function SharePreviewPage() {
             >
               Sign up to save &amp; edit this worksheet →
             </a>
+          ) : myCopyId && !copyAgain ? (
+            <div className="sp-owned">
+              <p className="sp-owned-text">✓ You already have a copy of this in your library.</p>
+              <button className="sp-copy-btn" onClick={openMyCopy} disabled={opening}>
+                {opening ? 'Opening…' : 'Open my copy →'}
+              </button>
+              <button className="sp-copy-again" onClick={() => setCopyAgain(true)}>
+                Make another copy
+              </button>
+            </div>
           ) : teachesThisCourse ? (
             <button className="sp-copy-btn" onClick={handleCopy} disabled={copying}>
               {copying ? 'Copying…' : 'Copy to my library →'}
