@@ -45,7 +45,7 @@ export function useSavedWorksheets() {
 
   function save(worksheet: Worksheet) {
     const meta = getTitle(worksheet)
-    const questionTypes = new Set(['question', 'multiple_choice', 'cloze', 'match_them_up', 'order_steps'])
+    const questionTypes = new Set(['question', 'multiple_choice', 'cloze', 'labelled_diagram', 'match_them_up', 'order_steps'])
     const entry: GalleryEntry = {
       id: worksheet.id,
       ...meta,

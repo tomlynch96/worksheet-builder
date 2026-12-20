@@ -23,6 +23,7 @@ const BLOCK_LABELS: Record<BlockType, string> = {
   information:        'Information',
   match_them_up:      'Match Them Up',
   cloze:              'Cloze Activity',
+  labelled_diagram:   'Labelled Diagram',
   order_steps:        'Order the Steps',
   figure:             'Figure',
   spacer:             'Spacer',
@@ -39,6 +40,7 @@ const BLOCK_COLORS: Record<BlockType, string> = {
   information:        '#b45309',
   match_them_up:      '#7c3aed',
   cloze:              '#db2777',
+  labelled_diagram:   '#a21caf',
   order_steps:        '#4338ca',
   figure:             '#475569',
   spacer:             '#9ca3af',
@@ -48,7 +50,7 @@ const BLOCK_COLORS: Record<BlockType, string> = {
 
 const ANNOTATABLE_TYPES = new Set([
   'question', 'multiple_choice', 'worked_example', 'information',
-  'cloze', 'match_them_up', 'order_steps', 'figure', 'data',
+  'cloze', 'labelled_diagram', 'match_them_up', 'order_steps', 'figure', 'data',
 ])
 
 interface Props {
@@ -241,15 +243,15 @@ export function Editor({ worksheet, dispatch, selectedId, onSelect, worksheetId,
               </button>
               <span className="editor-focused-type">{BLOCK_LABELS[selectedBlock.type]}</span>
               <div className="editor-focused-controls">
-                <button type="button" className="ctrl-btn ctrl-btn--ai" data-tutorial-id="ai-fill" onClick={openBlockAI} title={selectedBlock.type === 'figure' ? 'Generate a diagram with AI' : 'AI fill this block'} disabled={addingVariation || addingWorkedEx}>✦</button>
-                <button
+                {selectedBlock.type !== 'labelled_diagram' && <button type="button" className="ctrl-btn ctrl-btn--ai" data-tutorial-id="ai-fill" onClick={openBlockAI} title={selectedBlock.type === 'figure' ? 'Generate a diagram with AI' : 'AI fill this block'} disabled={addingVariation || addingWorkedEx}>✦</button>}
+                {selectedBlock.type !== 'labelled_diagram' && <button
                   type="button"
                   className="ctrl-btn ctrl-btn--vary"
                   data-tutorial-id="make-similar"
                   onClick={handleAddVariation}
                   disabled={addingVariation || addingWorkedEx || blockAI !== null}
                   title="Add another like this"
-                >{addingVariation ? <span className="ctrl-spinner" /> : '↳'}</button>
+                >{addingVariation ? <span className="ctrl-spinner" /> : '↳'}</button>}
                 {(selectedBlock.type === 'question' || selectedBlock.type === 'multiple_choice') && (
                   <button
                     type="button"

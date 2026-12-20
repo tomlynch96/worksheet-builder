@@ -8,7 +8,7 @@ import './RateAnnotateModal.css'
 
 const ANNOTATABLE_TYPES = new Set([
   'question', 'multiple_choice', 'worked_example', 'information',
-  'cloze', 'match_them_up', 'order_steps', 'figure', 'data',
+  'cloze', 'labelled_diagram', 'match_them_up', 'order_steps', 'figure', 'data',
 ])
 
 const BLOCK_LABELS: Record<string, { short: string; color: string }> = {
@@ -17,6 +17,7 @@ const BLOCK_LABELS: Record<string, { short: string; color: string }> = {
   worked_example:  { short: 'WE',    color: '#c2410c' },
   information:     { short: 'Info',  color: '#b45309' },
   cloze:           { short: 'Gap',   color: '#db2777' },
+  labelled_diagram: { short: 'Label', color: '#a21caf' },
   match_them_up:   { short: 'Match', color: '#7c3aed' },
   order_steps:     { short: 'Order', color: '#4338ca' },
   figure:          { short: 'Fig',   color: '#475569' },
@@ -30,6 +31,7 @@ function blockSummary(block: Block): string {
     case 'worked_example':  return (block as WorkedExampleBlock).title || 'Worked example'
     case 'information':     return (block as InformationBlock).heading || 'Information'
     case 'cloze':           return (block as ClozeBlock).heading || 'Gap fill'
+    case 'labelled_diagram': return block.heading || 'Label the diagram'
     case 'match_them_up':   return (block as MatchThemUpBlock).heading || 'Match-up'
     case 'order_steps':     return (block as OrderStepsBlock).heading || 'Order steps'
     case 'figure':          return (block as FigureBlock).caption || 'Figure'

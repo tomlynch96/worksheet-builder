@@ -389,3 +389,26 @@
   color: var(--ui-text);
   margin-top: 6px;
 }
+
+/* ── Labelled diagram editor ─────────────────────────────────────────────── */
+.ld-source { display: flex; flex-direction: column; gap: 6px; }
+.ld-source-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ld-source-actions select { font-size: 12px; max-width: 220px; }
+.ld-upload { cursor: pointer; }
+.ld-source-text { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
+.ld-error { color: var(--ui-danger); font-size: 12px; margin: 0; }
+.ld-canvas { display: flex; flex-direction: column; gap: 4px; }
+.ld-canvas-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--ui-border);
+  border-radius: 6px;
+  background: #fff;
+  cursor: crosshair;
+}
+.ld-canvas-img--placing { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
+.ld-label-row input { flex: 1; min-width: 0; }
+.ld-label-row select { font-size: 12px; width: auto; }
+.ld-label-row--placing { background: #ede9fe; border-radius: 5px; }
+.ld-move { margin-top: 0; }

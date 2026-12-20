@@ -19,7 +19,7 @@ export interface ServerContext {
 }
 
 const TOTAL_WEEKS = 39
-const QUESTION_TYPES = new Set(['question', 'multiple_choice', 'cloze', 'match_them_up', 'order_steps'])
+const QUESTION_TYPES = new Set(['question', 'multiple_choice', 'cloze', 'labelled_diagram', 'match_them_up', 'order_steps'])
 
 const INSTRUCTIONS = `The Worksheet Project is a UK science teacher's library of printable, paper-first worksheets, each filed under an exam-board spec point.
 Before writing a worksheet, call get_worksheet_guide once: it defines the exact JSON format, block types, data/graph and diagram rules, and the checklist.

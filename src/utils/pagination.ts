@@ -1,4 +1,4 @@
-import type { Block, FigureBlock, QuestionBlock, QuestionPart, SpacerBlock } from '../types/worksheet'
+import type { Block, FigureBlock, LabelledDiagramBlock, QuestionBlock, QuestionPart, SpacerBlock } from '../types/worksheet'
 
 // A4 at 96dpi = 1123px. Margins 68px top/bottom = 987px content area.
 export const PAGE_CONTENT_HEIGHT = 987
@@ -20,6 +20,8 @@ export function estimateBlockHeight(block: Block): number {
     case 'information': return 72
     case 'match_them_up': return 44 + block.items.length * 46
     case 'cloze': return 120
+    case 'labelled_diagram':
+      return 48 + (block.showLabelBank && block.labels.length ? 48 : 0) + ({ small: 200, medium: 300, large: 440 } as Record<LabelledDiagramBlock['size'], number>)[block.size] + 20
     case 'order_steps': return 44 + block.steps.length * 30
     case 'figure': return ({ small: 114, medium: 174, large: 234 } as Record<FigureBlock['size'], number>)[block.size]
     case 'spacer': return ({ small: 16, medium: 32, large: 56 } as Record<SpacerBlock['size'], number>)[block.size]

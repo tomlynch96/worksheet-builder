@@ -1,5 +1,6 @@
 import type { Block } from '../types/worksheet'
 import { extractClozeWords } from './shuffle'
+import { labelledDiagramMarks } from './labelledDiagram'
 
 export function computeBlockMarks(block: Block): number {
   switch (block.type) {
@@ -9,6 +10,7 @@ export function computeBlockMarks(block: Block): number {
     case 'multiple_choice': return block.marks ?? 0
     case 'match_them_up': return block.items.length
     case 'cloze': return extractClozeWords(block.text).length
+    case 'labelled_diagram': return labelledDiagramMarks(block)
     case 'order_steps': return block.steps.length
     default: return 0
   }
@@ -18,7 +20,7 @@ export function computeTotalMarks(blocks: Block[]): number {
   return blocks.reduce((sum, b) => sum + computeBlockMarks(b), 0)
 }
 
-const NUMBERED_TYPES = new Set(['question', 'multiple_choice', 'match_them_up', 'cloze', 'order_steps'])
+const NUMBERED_TYPES = new Set(['question', 'multiple_choice', 'match_them_up', 'cloze', 'labelled_diagram', 'order_steps'])
 
 export interface QuestionMarks { id: string; num: number; marks: number; type: Block['type'] }
 

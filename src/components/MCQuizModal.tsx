@@ -54,6 +54,12 @@ function extractWorksheetContent(worksheet: Worksheet): string {
         if (cl.text) lines.push(`Cloze: ${cl.text}`)
         break
       }
+      case 'labelled_diagram': {
+        const ld = block as unknown as { heading?: string; labels?: { text?: string }[] }
+        const labels = (ld.labels ?? []).map(l => l.text).filter(Boolean)
+        if (labels.length) lines.push(`Diagram labels${ld.heading ? ` (${ld.heading})` : ''}: ${labels.join(', ')}`)
+        break
+      }
       case 'match_them_up': {
         const mt = block as unknown as Record<string, unknown>
         if (mt.pairs && Array.isArray(mt.pairs))

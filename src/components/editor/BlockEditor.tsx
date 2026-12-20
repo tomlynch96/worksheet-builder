@@ -11,6 +11,7 @@ import { WorkedExampleEditor } from './blocks/WorkedExampleEditor'
 import { InformationEditor } from './blocks/InformationEditor'
 import { MatchThemUpEditor } from './blocks/MatchThemUpEditor'
 import { ClozeEditor } from './blocks/ClozeEditor'
+import { LabelledDiagramEditor } from './blocks/LabelledDiagramEditor'
 import { OrderStepsEditor } from './blocks/OrderStepsEditor'
 import { FigureEditor } from './blocks/FigureEditor'
 import { SpacerEditor } from './blocks/SpacerEditor'
@@ -34,6 +35,7 @@ export function BlockEditor({ block, blocks, dispatch, oakContext }: Props) {
     case 'information':     return <InformationEditor block={block} blocks={blocks} dispatch={dispatch} />
     case 'match_them_up':   return <MatchThemUpEditor block={block} blocks={blocks} dispatch={dispatch} />
     case 'cloze':           return <ClozeEditor block={block} blocks={blocks} dispatch={dispatch} />
+    case 'labelled_diagram': return <LabelledDiagramEditor block={block} blocks={blocks} dispatch={dispatch} />
     case 'order_steps':     return <OrderStepsEditor block={block} blocks={blocks} dispatch={dispatch} />
     case 'figure':             return <StandaloneFigureEditor block={block} blocks={blocks} dispatch={dispatch} oakImages={oakContext?.images} />
     case 'spacer':             return <SpacerEditor block={block} dispatch={dispatch} />

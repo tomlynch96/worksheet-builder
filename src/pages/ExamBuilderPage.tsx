@@ -16,7 +16,7 @@ import './ExamBuilderPage.css'
 type Step = 'setup' | 'source' | 'exemplar' | 'bank'
 
 const EXAM_BOARDS: ExamBoard[] = ['AQA', 'OCR', 'Edexcel', 'WJEC', 'Pearson', 'IB']
-const PICKABLE = new Set(['question', 'multiple_choice', 'cloze', 'match_them_up', 'order_steps'])
+const PICKABLE = new Set(['question', 'multiple_choice', 'cloze', 'labelled_diagram', 'match_them_up', 'order_steps'])
 
 function plain(html: string | undefined): string {
   if (!html) return ''
@@ -32,6 +32,7 @@ function blockPreview(b: Block): string {
     }
     case 'multiple_choice': return plain(b.stem) || 'Multiple choice question'
     case 'cloze': return plain(b.heading) || 'Fill in the blanks'
+    case 'labelled_diagram': return plain(b.heading) || 'Label the diagram'
     case 'match_them_up': return plain(b.heading) || 'Match them up'
     case 'order_steps': return plain(b.heading) || 'Put the steps in order'
     default: return ''
@@ -39,7 +40,7 @@ function blockPreview(b: Block): string {
 }
 
 const TYPE_LABEL: Record<string, string> = {
-  question: 'Written', multiple_choice: 'MCQ', cloze: 'Cloze', match_them_up: 'Match-up', order_steps: 'Ordering',
+  question: 'Written', multiple_choice: 'MCQ', cloze: 'Cloze', labelled_diagram: 'Labelling', match_them_up: 'Match-up', order_steps: 'Ordering',
 }
 
 interface Pick { key: string; block: Block; source: Block[]; from: string }

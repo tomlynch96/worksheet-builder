@@ -39,9 +39,9 @@ export interface CheckResult {
 
 const BLOCK_TYPES = new Set([
   'header', 'instructions', 'question', 'worked_example', 'figure', 'spacer', 'information',
-  'match_them_up', 'cloze', 'order_steps', 'multiple_choice', 'data', 'numerical_answers',
+  'match_them_up', 'cloze', 'labelled_diagram', 'order_steps', 'multiple_choice', 'data', 'numerical_answers',
 ])
-const NUMBERED = new Set(['question', 'multiple_choice', 'match_them_up', 'cloze', 'order_steps'])
+const NUMBERED = new Set(['question', 'multiple_choice', 'match_them_up', 'cloze', 'labelled_diagram', 'order_steps'])
 const FIGURE_HOSTS = new Set(['question', 'multiple_choice', 'information', 'worked_example', 'cloze', 'match_them_up', 'order_steps'])
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const PLACEHOLDER_RE = /\{\{\s*([A-Za-z][A-Za-z0-9_]*)\s*\}\}/g
@@ -62,6 +62,7 @@ export function blockMarks(b: Obj): number {
     case 'multiple_choice': return isNum(b.marks) ? b.marks : 0
     case 'match_them_up': return Array.isArray(b.items) ? b.items.length : 0
     case 'cloze': return isStr(b.text) ? clozeBlanks(b.text) : 0
+    case 'labelled_diagram': return Array.isArray(b.labels) ? b.labels.filter((l: Obj) => isObj(l) && isStr(l.text) && l.text.trim()).length : 0
     case 'order_steps': return Array.isArray(b.steps) ? b.steps.length : 0
     default: return 0
   }
@@ -223,6 +224,39 @@ export function checkWorksheet(input: unknown): CheckResult {
         else if (/<[a-z][^>]*>/i.test(b.text)) errors.push(`${where}: "text" must be plain text (no HTML).`)
         if (typeof b.showWordBank !== 'boolean') b.showWordBank = true
         break
+      case 'labelled_diagram': {
+        if (!isStr(b.heading)) b.heading = 'Label the diagram.'
+        lintText(b.heading, `${where} heading`, warnings)
+        if (typeof b.showLabelBank !== 'boolean') b.showLabelBank = true
+        if (!['small', 'medium', 'large'].includes(b.size)) b.size = 'medium'
+        if (b.caption !== undefined && !isStr(b.caption)) delete b.caption
+        if (!isStr(b.svg)) { errors.push(`${where}: "svg" must be the diagram as an SVG string, drawn without its labels.`); break }
+        for (const p of svgProblems(b.svg)) errors.push(`${where}: svg ${p}.`)
+        if (PLACEHOLDER_RE.test(b.svg)) errors.push(`${where}: svg can't use {{placeholders}}; write values directly.`)
+        PLACEHOLDER_RE.lastIndex = 0
+        const vb = /viewBox\s*=\s*["']\s*([-\d.]+)[\s,]+([-\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/.exec(b.svg)
+        if (!Array.isArray(b.labels) || b.labels.length < 2) { errors.push(`${where}: "labels" needs at least 2 labels.`); break }
+        if (b.labels.length > 12) warnings.push(`${where}: ${b.labels.length} labels is a lot for one diagram; 3–8 prints best.`)
+        const texts = new Set<string>()
+        b.labels.forEach((l: Obj, li: number) => {
+          const lw = `${where} labels[${li}]`
+          if (!isObj(l)) { errors.push(`${lw}: must be an object.`); return }
+          l.id = claimId(l.id, lw, () => genId('label'))
+          if (!isStr(l.text) || !l.text.trim()) errors.push(`${lw}: "text" is required.`)
+          else if (/<[a-z][^>]*>/i.test(l.text)) errors.push(`${lw}: "text" must be plain text (no HTML).`)
+          else if (texts.has(l.text.trim().toLowerCase())) warnings.push(`${lw}: "${l.text}" appears twice in the label bank.`)
+          else texts.add(l.text.trim().toLowerCase())
+          if (!isNum(l.x) || !isNum(l.y)) { errors.push(`${lw}: "x" and "y" must be numbers in the SVG's viewBox units.`); return }
+          if (l.anchor === undefined) l.anchor = 'middle'
+          else if (!['start', 'middle', 'end'].includes(l.anchor)) errors.push(`${lw}: "anchor" must be "start", "middle" or "end".`)
+          if (vb) {
+            const [x0, y0, w, h] = vb.slice(1).map(Number)
+            if (l.x < x0 || l.x > x0 + w || l.y < y0 || l.y > y0 + h) errors.push(`${lw}: (${l.x}, ${l.y}) is outside the viewBox (${x0} ${y0} ${w} ${h}).`)
+          }
+        })
+        if (/<text\b/i.test(b.svg)) warnings.push(`${where}: the svg has <text>; pupils will see it. Only the "labels" are hidden on the question, so the answers must not also be drawn in the svg.`)
+        break
+      }
       case 'match_them_up':
         if (!isStr(b.heading)) b.heading = 'Match each term to its definition.'
         if (!Array.isArray(b.items) || b.items.length < 2) { errors.push(`${where}: "items" needs at least 2 pairs.`); break }
