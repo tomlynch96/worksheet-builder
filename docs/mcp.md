@@ -86,8 +86,24 @@ It follows the MCP authorization spec (OAuth 2.1 with PKCE). It's a single Verce
 | `list_schemes`, `get_scheme` | The teacher's schemes of work, week by week |
 | `add_scheme_topic` | Put a spec topic into a scheme for a week or range of weeks |
 | `add_worksheet_to_scheme` | Attach a saved sheet to a scheme topic |
+| `get_book_plan` | Study-book progress: coverage per board and what to write next, or one board's book chapter by chapter with each concept's sheet or gap |
+| `get_concept` | One concept's spec refs and wording on every board, its master sheet, variants and candidate sheets |
+| `link_concept_sheet` | Make a sheet the master for a concept, a variant for named boards, or unlink it |
+| `list_open_comments` | Comments the teacher left on their sheets on the site |
+| `amend_worksheet` | Change, insert or delete single blocks on the teacher's own sheet (reviewed ones too), keep an undo copy, resolve comments |
+| `resolve_comment` | Reply to a comment and close it, or keep it open to ask a question |
 
-It also adds two slash commands: `/make-worksheet` and `/plan-unit`.
+It also adds four slash commands: `/make-worksheet`, `/plan-unit`, `/build-book` and `/work-through-comments`.
+
+### Study books and concepts
+
+Worksheets can be filed against board-neutral **concepts** (`src/data/concepts-alevel-physics.ts`, A Level Physics only so far). Each concept lists its spec refs on AQA, OCR, Edexcel and WJEC. A teacher's **master sheet** for a concept (`concept_sheets`) fills that concept's place in every board's book, so no idea is written twice; a **variant** replaces it for named boards that need different depth. Each board's book is its spec order with concepts placed at their first ref (`bookChapters`). The Books page (`/books`, admin only) shows the same data and can print a board's book through the booklet page, with each header relabelled to that board's ref.
+
+`npm run check:concepts` checks every ref against the spec data. `npm run gen:prompt` copies the concepts into `api/_lib/concepts.generated.ts` for the connector.
+
+### Comments and amendments
+
+Teachers leave comments on a sheet or one block in the editor (**Comments**, admin only while trialled; `worksheet_comments`). `amend_worksheet` changes only the blocks it names, re-checks the whole sheet, and first saves the old blocks and AI baseline to `worksheet_versions`. It moves `original_blocks` by the same change, so Claude's edits are not counted as the teacher's edits. It sets `claude_amended_at`; the editor then loads that version (once, even over an older copy in the browser) and shows a bar with **Undo change** and **Keep**.
 
 ### How `save_worksheet` protects the library
 

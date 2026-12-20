@@ -26,6 +26,11 @@ export function Topbar({ actions }: TopbarProps) {
               Schemes
             </Link>
           )}
+          {profile?.is_admin && (
+            <Link className={`topbar-nav-link${pathname === '/books' ? ' topbar-nav-link--active' : ''}`} to="/books">
+              Books
+            </Link>
+          )}
           <Link className={`topbar-nav-link${pathname === '/gallery' ? ' topbar-nav-link--active' : ''}`} to="/gallery">
             My Worksheets
           </Link>
