@@ -201,3 +201,18 @@
   transition: border-color 0.15s;
 }
 .lp-back-btn:hover { border-color: #4f46e5; color: #4f46e5; }
+
+/* ── Phone layout: details on top, the scaled-down pages below, one scroll ── */
+@media screen and (max-width: 760px) {
+  .lp-layout { height: auto; min-height: 100dvh; }
+  .lp-body { flex-direction: column; overflow: visible; }
+  .lp-sidebar {
+    width: auto;
+    border-right: none;
+    border-bottom: 1px solid #e5e7eb;
+    padding: 16px;
+    overflow: visible;
+  }
+  .lp-preview-area { overflow: visible; padding: 12px 8px 24px; }
+  .lp-main { padding: 24px 16px; }
+}

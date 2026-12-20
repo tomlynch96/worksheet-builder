@@ -269,3 +269,14 @@
 }
 .profile-btn--save:hover { background: #4338ca; }
 .profile-btn--save:disabled { background: #a5b4fc; cursor: not-allowed; }
+
+/* ── Phone layout ── */
+@media screen and (max-width: 760px) {
+  .profile-main { padding: 16px 12px 32px; }
+  .profile-card-header { flex-wrap: wrap; padding: 20px 18px; gap: 14px; }
+  .profile-header-info { min-width: 0; flex-basis: calc(100% - 70px); }
+  .profile-signout { margin-left: 66px; }
+  .profile-form { padding: 20px 18px; }
+  .profile-board-key,
+  .profile-qual-row { grid-template-columns: 1fr repeat(4, 40px); }
+}

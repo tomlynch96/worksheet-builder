@@ -478,3 +478,14 @@
   border-top: 1px solid #e5e7eb;
   margin: 4px 0 24px;
 }
+
+/* ── Phone layout ── */
+@media screen and (max-width: 760px) {
+  .insights-main { padding: 20px 16px 40px; }
+  .insights-section-row { grid-template-columns: 1fr; }
+  .insights-ai-header { flex-direction: column; align-items: stretch; gap: 12px; }
+  .insights-bar-label { width: 90px; }
+}
+@media screen and (max-width: 760px) {
+  .insights-table { display: block; overflow-x: auto; }
+}

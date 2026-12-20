@@ -54,6 +54,14 @@ export function EditorPage() {
   const [searchParams] = useSearchParams()
 
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  // Phone layout only: the page and the block editor take turns filling the screen.
+  // Desktop shows both side by side and ignores this.
+  const [mobilePane, setMobilePane] = useState<'page' | 'edit'>('page')
+  // Tapping a block on the page opens its editor (on a phone; desktop shows both anyway)
+  const selectFromPage = useCallback((id: string | null) => {
+    setSelectedId(id)
+    if (id) setMobilePane('edit')
+  }, [])
   const [mode, setMode] = useState<'worksheet' | 'markscheme'>('worksheet')
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
   const [showRateModal, setShowRateModal] = useState(false)
@@ -565,7 +573,7 @@ export function EditorPage() {
           />
         )
       })()}
-      <div className="editor-workspace">
+      <div className={`editor-workspace editor-workspace--mobile-${mobilePane}`}>
         {editorCollapsed && (
           <button
             type="button"
@@ -595,7 +603,7 @@ export function EditorPage() {
             <WorksheetPreview
               worksheet={worksheet}
               selectedId={selectedId}
-              onSelect={setSelectedId}
+              onSelect={selectFromPage}
               onAttach={handleAttach}
               mode={mode}
             />
@@ -614,6 +622,23 @@ export function EditorPage() {
           />
         )}
       </div>
+
+      <nav className="editor-mobile-tabs" aria-label="Switch view">
+        <button
+          type="button"
+          className={`editor-mobile-tab${mobilePane === 'page' ? ' editor-mobile-tab--active' : ''}`}
+          onClick={() => setMobilePane('page')}
+        >
+          Page
+        </button>
+        <button
+          type="button"
+          className={`editor-mobile-tab${mobilePane === 'edit' ? ' editor-mobile-tab--active' : ''}`}
+          onClick={() => setMobilePane('edit')}
+        >
+          Edit
+        </button>
+      </nav>
 
       {/* Off-screen on screen; visible in react-to-print iframe (screen media doesn't apply there) */}
       <div ref={printRef} className="print-only">

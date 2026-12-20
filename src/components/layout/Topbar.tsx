@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useProfileContext } from '../../context/ProfileContext'
 import './Topbar.css'
@@ -10,9 +11,16 @@ export function Topbar({ actions }: TopbarProps) {
   const { pathname } = useLocation()
   const { profile } = useProfileContext()
   const initial = (profile?.name ?? 'T').charAt(0).toUpperCase()
+  // Phone layout only: the nav and page actions fold into a menu behind this toggle.
+  // On desktop the toggle is hidden and the class has no styles, so nothing changes there.
+  // Remembers which page the menu was opened on, so it closes itself on navigation
+  const [menuOpenOn, setMenuOpenOn] = useState<string | null>(null)
+  const menuOpen = menuOpenOn === pathname
+  const setMenuOpen = (open: boolean) => setMenuOpenOn(open ? pathname : null)
+  const hasMenu = Boolean((profile && pathname !== '/editor') || actions)
 
   return (
-    <header className="topbar">
+    <header className={`topbar${menuOpen ? ' topbar--menu-open' : ''}`}>
       <Link to="/" className="topbar-brand">
         <span className="topbar-logo-clip">
           <img src="/logo.svg" className="topbar-logo" alt="The Worksheet Project" />
@@ -63,7 +71,18 @@ export function Topbar({ actions }: TopbarProps) {
       )}
 
       <div className="topbar-right">
-        {actions && <div className="topbar-actions">{actions}</div>}
+        {hasMenu && (
+          <button
+            type="button"
+            className="topbar-menu-toggle"
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
+            {menuOpen ? '✕' : '☰'}
+          </button>
+        )}
+        {actions && <div className="topbar-actions" onClick={() => setMenuOpen(false)}>{actions}</div>}
         {profile && (
           <Link
             to="/profile"

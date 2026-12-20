@@ -126,3 +126,15 @@
   .xb-choice, .xb-split { grid-template-columns: 1fr; }
   .xb-summary { position: static; }
 }
+
+/* ── Phone layout ── */
+@media screen and (max-width: 760px) {
+  .xb-card { padding: 18px; }
+  .xb-grid, .xb-qgrid { grid-template-columns: minmax(0, 1fr); }
+  .xb-steps { flex-wrap: wrap; gap: 4px 14px; }
+  .xb-exemplar-head { flex-direction: column; }
+  .xb-search { min-width: 0; }
+  .xb-pick { flex-wrap: wrap; }
+  .xb-pick-type { width: auto; }
+  .xb-pick-text { flex-basis: 100%; order: 5; white-space: normal; }
+}

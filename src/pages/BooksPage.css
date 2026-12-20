@@ -53,3 +53,19 @@
 .bk-chapter li { display: grid; grid-template-columns: 150px 1fr auto; gap: 10px; align-items: center; padding: 5px 0; border-top: 1px solid #f3f4f6; font-size: 13px; }
 .bk-chapter li.gap .bk-ctitle { color: #6b7280; }
 .bk-refs { color: #6b7280; font-size: 12px; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ── Phone layout ── */
+@media screen and (max-width: 760px) {
+  .bk-main { padding: 20px 14px 48px; }
+  .bk-header { flex-direction: column; align-items: stretch; }
+  .bk-tabs { align-self: flex-start; }
+  .bk-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .bk-next ol { line-height: 1.6; }
+  .bk-next li { margin-bottom: 6px; }
+  .bk-print { margin-left: 0; }
+  .bk-table { display: block; overflow-x: auto; }
+  .bk-concept { min-width: 180px; }
+  .bk-chapter { padding: 10px 12px; }
+  .bk-chapter li { grid-template-columns: 1fr auto; }
+  .bk-chapter li .bk-refs { grid-column: 1 / -1; }
+}

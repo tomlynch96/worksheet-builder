@@ -42,3 +42,8 @@
 .de-td:hover .de-cell-eye { display: flex; }
 .de-cell-eye--on { display: flex; background: #fef9c3; border-color: #fde047; }
 .de-td--hidden .de-cell-input { background: repeating-linear-gradient(45deg, #fef9c3, #fef9c3 4px, #fff 4px, #fff 8px); color: #9ca3af; }
+
+/* Phone layout: a wide data table scrolls sideways */
+@media screen and (max-width: 760px) {
+  .de-table { display: block; overflow-x: auto; }
+}

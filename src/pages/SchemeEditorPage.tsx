@@ -652,8 +652,9 @@ export function SchemeEditorPage() {
                   className="scheme-vtopic"
                   style={{
                     top,
-                    left: LABEL_WIDTH + col * (TOPIC_WIDTH + TOPIC_GAP),
-                    width: TOPIC_WIDTH,
+                    // Phones narrow the column through --scheme-topic-width; desktop uses TOPIC_WIDTH
+                    left: `calc(${LABEL_WIDTH}px + ${col} * (var(--scheme-topic-width, ${TOPIC_WIDTH}px) + ${TOPIC_GAP}px))`,
+                    width: `var(--scheme-topic-width, ${TOPIC_WIDTH}px)`,
                     height,
                     background: color,
                   }}

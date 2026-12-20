@@ -170,3 +170,17 @@
   background: #f3f4f6;
   border-color: #e5e7eb;
 }
+
+/* Phone layout: keep the card on screen, above the editor's tab bar */
+@media screen and (max-width: 760px) {
+  .tutorial-card,
+  .tutorial-card--centered,
+  .tutorial-card--anchored {
+    left: 12px !important;
+    right: 12px !important;
+    top: auto !important;
+    bottom: 72px !important;
+    width: auto;
+    transform: none;
+  }
+}

@@ -225,3 +225,12 @@
   font-size: 40px;
   opacity: 0.4;
 }
+
+/* ── Phone layout ── */
+@media screen and (max-width: 760px) {
+  .home-main { padding: 20px 16px 40px; gap: 32px; }
+  .home-hero { flex-direction: column; align-items: stretch; padding: 24px 20px; }
+  .home-hero-title { font-size: 24px; }
+  .home-hero-ctas { flex-direction: column-reverse; }
+  .home-hero-cta { width: 100%; }
+}
