@@ -18,6 +18,7 @@ import { useWorksheet } from '../hooks/useWorksheet'
 import { useSupabaseWorksheets } from '../hooks/useSupabaseWorksheets'
 import { useMCQuiz } from '../hooks/useMCQuiz'
 import { useEditTracking } from '../hooks/useEditTracking'
+import { shareSheetDiagrams } from '../hooks/useDiagramLibrary'
 import { useAnnotateNudge } from '../hooks/useAnnotateNudge'
 import { useProfileContext } from '../context/ProfileContext'
 import { supabase, isConfigured } from '../lib/supabase'
@@ -420,6 +421,19 @@ export function EditorPage() {
   // Comments take the editor's place so the sheet keeps its full width
   const editorCollapsed = showComments && canComment && !!profile && !!worksheet.id
 
+  // A sheet in the public library takes its diagrams into the diagram library too
+  // (diagrams Claude draws through the connector have no library row until then).
+  async function shareDiagramsToLibrary() {
+    if (!profile) return
+    const shared = await shareSheetDiagrams(profile.id, worksheet.blocks).catch(() => new Map<string, string>())
+    for (const [id, libraryId] of shared) {
+      const fig = worksheet.blocks.find(b => b.id === id)
+      if (fig?.type === 'figure' && fig.diagram) {
+        dispatch({ type: 'UPDATE_BLOCK', id, updates: { diagram: { ...fig.diagram, libraryId } } })
+      }
+    }
+  }
+
   const saveLabel =
     saveStatus === 'saving' ? '● Saving…' :
     saveStatus === 'error'  ? '⚠ Failed' :
@@ -523,6 +537,8 @@ export function EditorPage() {
           if (!alreadyDecided && !activeReview) {
             setShowPublishModal(true)
           } else {
+            // Public sheets published before diagrams were shared automatically catch up here
+            if (existingEntry?.is_public) shareDiagramsToLibrary()
             handlePrint()
           }
         }}
@@ -633,6 +649,7 @@ export function EditorPage() {
           onDecide={async choice => {
             setShowPublishModal(false)
             await publish(worksheet.id, choice)
+            if (choice !== 'opt_out') await shareDiagramsToLibrary()
             handlePrint()
           }}
         />

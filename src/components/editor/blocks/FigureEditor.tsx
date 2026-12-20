@@ -7,11 +7,8 @@ import { figureUpdatesForDiagram, renderDiagram, svgDataUrl } from '../../../uti
 import { Field } from '../EditorPrimitives'
 import { DiagramStudioModal, type DiagramStudioResult } from '../DiagramStudioModal'
 import { useDiagramContext } from '../DiagramContext'
-import { saveLibraryDiagram } from '../../../hooks/useDiagramLibrary'
+import { libraryDiagramFor, saveLibraryDiagram } from '../../../hooks/useDiagramLibrary'
 import '../DiagramStudioModal.css'
-
-// "Figure 1: A wave on water" → "A wave on water"
-const captionTitle = (caption: string) => caption.replace(/^\s*fig(ure)?\.?\s*\d+\s*[:.\-–—]?\s*/i, '').trim()
 
 interface Props {
   block: FigureBlock
@@ -43,17 +40,8 @@ export function FigureEditor({ block, dispatch, oakImages, questionContext, onQu
     const diagram = block.diagram
     if (!diagram || !ctx.profileId) return
     setSharing('saving')
-    const libraryId = await saveLibraryDiagram(ctx.profileId, {
-      title: diagram.title?.trim() || captionTitle(block.caption) || ctx.topic || 'Diagram',
-      description: diagram.description?.trim() ?? '',
-      template: diagram.template,
-      variables: diagram.variables,
-      specPoints: ctx.specPoint ? [ctx.specPoint] : [],
-      topics: diagram.topics?.length ? diagram.topics : ctx.topic ? [ctx.topic] : [],
-      examBoard: ctx.examBoard,
-      qualification: ctx.qualification,
-      prompts: diagram.prompts ?? [],
-    })
+    const row = libraryDiagramFor(block, ctx)
+    const libraryId = row && await saveLibraryDiagram(ctx.profileId, row)
     if (!libraryId) { setSharing('error'); return }
     update({ diagram: { ...diagram, libraryId } })
     setSharing('idle')
