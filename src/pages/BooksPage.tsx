@@ -68,6 +68,14 @@ export function BooksPage() {
   }
   const linked = useMemo(() => new Set(links.map(l => l.worksheet_id)), [links])
   const candidates = (c: Concept) => sheets.filter(s => !linked.has(s.id) && s.spec_point && c.refs[s.exam_board as ConceptBoard]?.some(r => refMatches(r, s.spec_point!)))
+  /** The sheet that covers a concept: its linked master, or else a sheet filed on one of its
+   *  spec points on any board (an Edexcel-tagged sheet covers the AQA and OCR slots too). */
+  const covering = (c: Concept): { sheet: SheetRow; auto: boolean } | undefined => {
+    const m = master.get(c.id)
+    if (m) return { sheet: m, auto: false }
+    const cand = candidates(c)[0]
+    return cand ? { sheet: cand, auto: true } : undefined
+  }
 
   async function makeMaster(c: Concept, s: SheetRow) {
     if (!profile) return
@@ -100,13 +108,13 @@ export function BooksPage() {
   // ── Coverage ──
   const totals = CONCEPT_BOARDS.map(b => {
     const core = concepts.filter(c => ['core', 'partial'].includes(boardStatus(c, b)))
-    return { board: b, core: core.length, done: core.filter(c => master.has(c.id) || variantFor(c.id, b)).length }
+    return { board: b, core: core.length, done: core.filter(c => covering(c) || variantFor(c.id, b)).length }
   })
   const rows = concepts
-    .filter(c => !gapsOnly || !master.has(c.id))
+    .filter(c => !gapsOnly || !covering(c))
     .map(c => ({ c, n: coreBoards(c).length }))
   const writeNext = concepts
-    .filter(c => !master.has(c.id))
+    .filter(c => !covering(c))
     .map(c => ({ c, n: coreBoards(c).length }))
     .sort((a, b) => b.n - a.n || (a.c.kind === b.c.kind ? 0 : a.c.kind === 'topic' ? -1 : 1))
     .slice(0, 8)
@@ -116,7 +124,7 @@ export function BooksPage() {
   const options = boardOptions(COURSE, board)
   const chapters = bookChapters(COURSE, board, { option: option || null })
   const bookTotal = chapters.reduce((n, ch) => n + ch.concepts.length, 0)
-  const bookSheet = (c: Concept) => variantFor(c.id, board) ?? master.get(c.id)
+  const bookSheet = (c: Concept) => variantFor(c.id, board) ?? covering(c)?.sheet
   const bookDone = chapters.reduce((n, ch) => n + ch.concepts.filter(c => bookSheet(c)).length, 0)
 
   function printBook() {
@@ -131,7 +139,7 @@ export function BooksPage() {
 
   const cell = (c: Concept, b: ConceptBoard) => {
     const st = boardStatus(c, b)
-    const done = st !== 'none' && (master.has(c.id) || !!variantFor(c.id, b))
+    const done = st !== 'none' && (!!covering(c) || !!variantFor(c.id, b))
     return (
       <td key={b} className={`bk-cell bk-cell--${st}${done ? ' bk-cell--done' : ''}`} title={`${b}: ${STATUS_LABEL[st]}${c.refs[b]?.length ? ` · ${c.refs[b]!.join(', ')}` : ''}`}>
         {st === 'none' ? '–' : done ? '✓' : st === 'option' ? 'opt' : st === 'partial' ? '½' : '○'}
@@ -149,6 +157,14 @@ export function BooksPage() {
       </span>
     )
     const cands = candidates(c)
+    if (cands.length) return (
+      <span className="bk-sheet">
+        <button type="button" className="bk-link" onClick={() => openSheet(cands[0].id)}>{cands[0].title || 'Untitled'}</button>
+        <span className="bk-flag bk-flag--auto" title={`Filed on ${cands[0].exam_board} ${cands[0].spec_point}, which covers this concept on every board`}>from {cands[0].exam_board} {cands[0].spec_point}</span>
+        <button type="button" className="bk-mini bk-mini--cand" onClick={() => makeMaster(c, cands[0])} title="Fix this sheet as the master, so it stays put even if you add other sheets on these spec points">Confirm</button>
+        {cands.length > 1 && <span className="bk-muted">+{cands.length - 1} more on these spec points</span>}
+      </span>
+    )
     return (
       <span className="bk-sheet">
         {cands.slice(0, 3).map(s => (
@@ -206,7 +222,7 @@ export function BooksPage() {
 
             <div className="bk-controls">
               <label><input type="checkbox" checked={gapsOnly} onChange={e => setGapsOnly(e.target.checked)} /> Gaps only</label>
-              <span className="bk-key">✓ has a sheet · ○ core gap · ½ reduced depth · opt option only · – not on this board</span>
+              <span className="bk-key">A sheet tagged to a spec point on any board covers that concept on every board. ✓ has a sheet · ○ core gap · ½ reduced depth · opt option only · – not on this board</span>
             </div>
             <table className="bk-table">
               <thead><tr><th>Concept</th>{CONCEPT_BOARDS.map(b => <th key={b}>{b}</th>)}<th>Master sheet</th></tr></thead>
@@ -252,9 +268,11 @@ export function BooksPage() {
                       <li key={c.id} className={s ? 'ready' : 'gap'}>
                         <span className="bk-refs" title={c.refs[board]!.join(', ')}>{c.refs[board]!.filter(r => !isOptionRef(board, r) || (!!option && r.startsWith(option))).join(', ')}</span>
                         <span className="bk-ctitle">{c.title}{st === 'partial' && <span className="bk-flag">reduced depth</span>}</span>
-                        {s
-                          ? <button type="button" className="bk-link" onClick={() => openSheet(s.id)}>{s.title || 'Untitled'}</button>
-                          : sheetCell(c)}
+                        {s && !master.has(c.id) && !variantFor(c.id, board)
+                          ? sheetCell(c)
+                          : s
+                            ? <button type="button" className="bk-link" onClick={() => openSheet(s.id)}>{s.title || 'Untitled'}</button>
+                            : sheetCell(c)}
                       </li>
                     )
                   })}

@@ -49,7 +49,15 @@ async function bookState(ctx: BookToolContext, course: ConceptCourse) {
   const candidates = (c: Concept): SheetRef[] => sheets
     .filter(s => !linked.has(s.id) && s.spec_point && c.refs[s.exam_board]?.some(r => refMatches(r, s.spec_point)))
     .map(ref)
-  return { links, sheets, master, variants, candidates }
+  /** The sheet covering a concept: its linked master, else the teacher's sheet filed on one of
+   *  its spec points on ANY board (a sheet tagged to an Edexcel point covers AQA and OCR too). */
+  const covering = (c: Concept): (SheetRef & { bySpecTag?: true }) | undefined => {
+    const m = master.get(c.id)
+    if (m) return m
+    const cand = candidates(c)[0]
+    return cand ? { ...cand, bySpecTag: true } : undefined
+  }
+  return { links, sheets, master, variants, candidates, covering }
 }
 
 const statusWord = { core: 'core', partial: 'core (reduced depth)', option: 'option only', none: 'not on this board' }
@@ -73,17 +81,17 @@ export function registerBookTools(server: McpServer, ctx: BookToolContext) {
     if (!exam_board) {
       const coverage = CONCEPT_BOARDS.map(b => {
         const core = course.concepts.filter(c => ['core', 'partial'].includes(boardStatus(c, b)))
-        return { board: b, coreConcepts: core.length, withMasterSheet: core.filter(c => st.master.has(c.id)).length, options: course.books[b].options }
+        return { board: b, coreConcepts: core.length, covered: core.filter(c => st.covering(c)).length, withConfirmedMaster: core.filter(c => st.master.has(c.id)).length, options: course.books[b].options }
       })
-      const missing = course.concepts.filter(c => !st.master.has(c.id))
+      const missing = course.concepts.filter(c => !st.covering(c))
       const writeNext = missing
         .map(c => ({ c, n: coreBoards(c).length }))
         .sort((a, b) => b.n - a.n || (a.c.kind === b.c.kind ? 0 : a.c.kind === 'topic' ? -1 : 1))
         .slice(0, 25)
-        .map(({ c }) => ({ concept: c.id, title: c.title, coreOn: coreBoards(c), existingSheetsToLink: st.candidates(c).map(s => ({ id: s.id, title: s.title, examBoard: s.examBoard, specPoint: s.specPoint })) }))
-      const unlinked = st.sheets.filter(s => !st.links.some(l => l.worksheet_id === s.id)).length
-      const summary = { course: course.id, concepts: course.concepts.length, withMasterSheet: st.master.size, coverage, unlinkedSheets: unlinked, writeNext }
-      return text(`${json(summary)}\n\nNext: link existing sheets with link_concept_sheet before writing new ones. To write a gap, call get_concept for its spec wording on every board, then save_worksheet with concept_id.`, summary)
+        .map(({ c }) => ({ concept: c.id, title: c.title, coreOn: coreBoards(c) }))
+      const bySpecTag = course.concepts.filter(c => !st.master.has(c.id) && st.covering(c)).length
+      const summary = { course: course.id, concepts: course.concepts.length, covered: course.concepts.filter(c => st.covering(c)).length, coveredBySpecTagOnly: bySpecTag, coverage, writeNext }
+      return text(`${json(summary)}\n\nA sheet filed on a concept's spec point on any board covers that concept in every board's book. Where several sheets could fill one concept, confirm the master with link_concept_sheet. To write a gap, call get_concept for its spec wording on every board, then save_worksheet with concept_id.`, summary)
     }
     const book = course.books[exam_board]
     if (option && !book.options.some(o => o.prefix === option)) return problem(`${exam_board} has no option "${option}". Options: ${book.options.map(o => `${o.prefix} ${o.title}`).join('; ') || 'none'}.`)
@@ -93,11 +101,16 @@ export function registerBookTools(server: McpServer, ctx: BookToolContext) {
       worksheets: ch.concepts.map(id => {
         const c = course.concepts.find(x => x.id === id)!
         const variant = st.variants.get(id)?.find(v => v.forBoards.includes(exam_board))
-        const sheet = variant ?? st.master.get(id)
+        const sheet = variant ?? st.covering(c)
+        const others = st.candidates(c).filter(s => s.id !== sheet?.id)
         return {
           concept: id, title: c.title, specRefs: c.refs[exam_board], depth: statusWord[boardStatus(c, exam_board)],
-          sheet: sheet ? { id: sheet.id, title: sheet.title, needsReview: sheet.needsReview, link: sheet.link, ...(variant ? { variantFor: exam_board } : {}) } : null,
-          ...(sheet ? {} : { candidates: st.candidates(c).map(s => ({ id: s.id, title: s.title, examBoard: s.examBoard, specPoint: s.specPoint })) }),
+          sheet: sheet ? {
+            id: sheet.id, title: sheet.title, needsReview: sheet.needsReview, link: sheet.link,
+            ...(variant ? { variantFor: exam_board } : {}),
+            ...('bySpecTag' in sheet ? { filedOn: `${sheet.examBoard} ${sheet.specPoint}`, confirmed: false } : {}),
+          } : null,
+          ...(others.length ? { otherSheetsOnTheseSpecPoints: others.map(s => ({ id: s.id, title: s.title, examBoard: s.examBoard, specPoint: s.specPoint })) } : {}),
         }
       }),
     }))
@@ -126,6 +139,7 @@ export function registerBookTools(server: McpServer, ctx: BookToolContext) {
       boards,
       notOn: CONCEPT_BOARDS.filter(b => !c.refs[b]?.length),
       masterSheet: st.master.get(c.id) ?? null,
+      coveredBy: st.covering(c) ?? null,
       variants: st.variants.get(c.id) ?? [],
       unlinkedSheetsOnTheseSpecPoints: st.candidates(c),
       related: (c.related ?? []).map(id => ({ concept: id, title: course.concepts.find(x => x.id === id)?.title, masterSheet: st.master.get(id)?.title ?? null })),

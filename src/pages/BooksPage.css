@@ -53,3 +53,4 @@
 .bk-chapter li { display: grid; grid-template-columns: 150px 1fr auto; gap: 10px; align-items: center; padding: 5px 0; border-top: 1px solid #f3f4f6; font-size: 13px; }
 .bk-chapter li.gap .bk-ctitle { color: #6b7280; }
 .bk-refs { color: #6b7280; font-size: 12px; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bk-flag--auto { background: #e0e7ff; color: #3730a3; }
