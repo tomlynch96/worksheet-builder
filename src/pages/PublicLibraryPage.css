@@ -78,7 +78,6 @@
   font-weight: 700;
   color: #9ca3af;
   font-size: 12px;
-  text-transform: uppercase;
 }
 
 /* ── Results ── */
@@ -120,7 +119,6 @@
   font-weight: 700;
   padding: 2px 7px;
   border-radius: 4px;
-  text-transform: uppercase;
   letter-spacing: 0.03em;
 }
 

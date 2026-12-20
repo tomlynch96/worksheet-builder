@@ -31,7 +31,6 @@ const s = StyleSheet.create({
     color: '#9ca3af',
     fontFamily: 'Helvetica',
     letterSpacing: 2,
-    textTransform: 'uppercase',
     marginBottom: 24,
   },
   titleDivider: {
@@ -68,7 +67,6 @@ const s = StyleSheet.create({
     color: '#9ca3af',
     fontFamily: 'Helvetica',
     letterSpacing: 1,
-    textTransform: 'uppercase',
   },
 
   // Contents page

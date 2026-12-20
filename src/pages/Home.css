@@ -137,7 +137,6 @@
 .recent-card-board {
   font-size: 9px;
   font-weight: 700;
-  text-transform: uppercase;
   letter-spacing: 0.5px;
   color: #fff;
   padding: 2px 6px;
@@ -148,7 +147,6 @@
   font-size: 9px;
   font-weight: 600;
   color: #6b7280;
-  text-transform: uppercase;
   letter-spacing: 0.3px;
 }
 

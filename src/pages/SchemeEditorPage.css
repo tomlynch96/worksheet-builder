@@ -314,7 +314,6 @@
   font-weight: 700;
   color: #9ca3af;
   letter-spacing: 0.06em;
-  text-transform: uppercase;
   padding-left: 4px;
 }
 
@@ -324,7 +323,6 @@
   font-weight: 700;
   color: #9ca3af;
   letter-spacing: 0.06em;
-  text-transform: uppercase;
   text-align: center;
   border-left: 1px solid #e5e7eb;
   display: flex;
@@ -416,7 +414,6 @@
   color: rgba(255,255,255,0.6);
   letter-spacing: 0.05em;
   line-height: 1;
-  text-transform: uppercase;
 }
 
 .scheme-vtopic-label {

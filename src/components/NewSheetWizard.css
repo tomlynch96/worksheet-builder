@@ -101,7 +101,6 @@
 .wizard-course-board {
   font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
   letter-spacing: 0.5px;
   color: #fff;
   background: var(--course-color, #374151);
@@ -296,7 +295,6 @@
 .wizard-blank-badge {
   font-size: 10px;
   font-weight: 700;
-  text-transform: uppercase;
   letter-spacing: 0.4px;
   color: #16a34a;
   background: #dcfce7;
@@ -325,7 +323,6 @@
   font-size: 10px;
   font-weight: 600;
   color: #9ca3af;
-  text-transform: uppercase;
   letter-spacing: 0.3px;
   display: block;
   margin-top: 2px;
