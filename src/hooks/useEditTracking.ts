@@ -16,6 +16,15 @@ interface EditDiff {
   stemsEdited: number
 }
 
+// Sharing a diagram to the library stamps its library id on the figure; that
+// isn't a teacher edit to the sheet, so leave it out of the comparison.
+function comparable(b: Block | undefined): string {
+  if (b?.type === 'figure' && b.diagram?.libraryId) {
+    return JSON.stringify({ ...b, diagram: { ...b.diagram, libraryId: undefined } })
+  }
+  return JSON.stringify(b)
+}
+
 function diffBlocks(original: Block[], current: Block[]): EditDiff {
   const origMap = new Map(original.map(b => [b.id, b]))
   const currMap = new Map(current.map(b => [b.id, b]))
@@ -24,7 +33,7 @@ function diffBlocks(original: Block[], current: Block[]): EditDiff {
   const removed = original.filter(b => !currMap.has(b.id))
   const modified = current.filter(b => {
     if (!origMap.has(b.id)) return false
-    return JSON.stringify(b) !== JSON.stringify(origMap.get(b.id))
+    return comparable(b) !== comparable(origMap.get(b.id))
   })
 
   let marksRaised = 0

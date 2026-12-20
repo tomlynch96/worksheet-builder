@@ -102,7 +102,7 @@ It also adds two slash commands: `/make-worksheet` and `/plan-unit`.
 - **Saves as an AI draft.** Sheets are saved with `source = 'mcp'`, `needs_review = true`, `ai_generated = true` and `original_blocks` = what Claude wrote. They are private: not public and not shared.
 - **No publishing from Claude.** Teachers publish from the site.
 - **Limited overwriting.** Claude can replace a sheet it saved only while it is still an unreviewed draft. Once the teacher has reviewed or edited it, or for any sheet it doesn't own, Claude must save a new sheet instead.
-- **Diagrams aren't added to the shared library automatically.** The teacher shares them from the figure editor after review.
+- **Diagrams join the shared library with the sheet.** Claude's diagrams stay private until the teacher adds the sheet to the public library; that adds each diagram on it to the diagram library, tagged with the sheet's spec point (or reuses the teacher's row for the same drawing). Sheets published before this catch up the next time the owner prints them. The teacher can also share one diagram early from the figure editor.
 
 ## What the teacher sees on the site
 
