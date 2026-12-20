@@ -7,7 +7,7 @@ import { useSupabaseWorksheets, type WorksheetEntry } from '../hooks/useSupabase
 import { offeringLabel, getSpecTopics } from '../data/qualifications'
 import { type BookletEntry } from '../components/pdf/BookletPDF'
 import { BookletPrintView } from '../components/BookletPrintView'
-import type { Worksheet, FigureBlock } from '../types/worksheet'
+import type { Worksheet, FigureBlock, HeaderBlock } from '../types/worksheet'
 import { renderDiagram, svgDataUrl } from '../utils/diagramSvg'
 import { generateBookletCover, coverDataUrl, type BookletCover } from '../utils/generateBookletCover'
 import type { CoverArt } from '../components/BookletPrintView'
@@ -155,7 +155,8 @@ export function BookletPage() {
   // Summaries only (no figure images): full sheets are fetched one at a time as they're added
   const { entries, loading, fetchFullWorksheet } = useSupabaseWorksheets(profile?.id ?? null, { summary: true })
   const location = useLocation()
-  const preload = (location.state as { preloadIds?: string[]; title?: string } | null)
+  // From the Books page: relabel says which board's spec ref each sheet's header shows in this booklet
+  const preload = (location.state as { preloadIds?: string[]; title?: string; relabel?: { examBoard: string; specPoints: Record<string, string> } } | null)
 
   // Booklet state
   const [bookletTitle, setBookletTitle] = useState(preload?.title ?? 'Revision Booklet')
@@ -183,7 +184,11 @@ export function BookletPage() {
     setPendingIds(prev => new Set([...prev, ...ids]))
     setLoadErrors(prev => { const next = new Set(prev); ids.forEach(id => next.delete(id)); return next })
     await Promise.all(ids.map(async id => {
-      const full = await fetchFullWorksheet(id).catch(() => null)
+      let full = await fetchFullWorksheet(id).catch(() => null)
+      const ref = preload?.relabel?.specPoints[id]
+      if (full && ref) {
+        full = { ...full, blocks: full.blocks.map(b => b.type === 'header' ? { ...b, examBoard: preload!.relabel!.examBoard as HeaderBlock['examBoard'], specPoint: ref } : b) }
+      }
       if (full) setBookletEntries(prev => prev.map(b => b.id === id ? { ...b, worksheet: full } : b))
       else setLoadErrors(prev => new Set(prev).add(id))
       setPendingIds(prev => { const next = new Set(prev); next.delete(id); return next })

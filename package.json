@@ -11,7 +11,8 @@
     "check:api": "tsc -p tsconfig.api.json",
     "gen:prompt": "npx tsx scripts/gen-worksheet-prompt.mts",
     "test:mcp": "npx tsx scripts/test-mcp.mts",
-    "test:oauth": "npx tsx scripts/test-oauth.mts"
+    "test:oauth": "npx tsx scripts/test-oauth.mts",
+    "check:concepts": "npx tsx scripts/check-concepts.mts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

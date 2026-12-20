@@ -41,6 +41,19 @@ export interface Store {
   insertSchemeTopic(row: Row): Promise<Row>
   insertSchemeTopicWorksheet(row: Row): Promise<Row>
 
+  // ── Study books and comments (migration 034) ──
+  /** Light list of the teacher's sheets in a course: id, title, exam_board, spec_point, needs_review, updated_at. */
+  sheetSummaries(profileId: string, qualification: string): Promise<Row[]>
+  /** The teacher's concept → worksheet links for a course. */
+  conceptSheets(profileId: string, qualification: string): Promise<Row[]>
+  insertConceptSheet(row: Row): Promise<Row>
+  deleteConceptSheet(id: string, profileId: string): Promise<void>
+  /** Open comments on the teacher's sheets, oldest first; one sheet when worksheetId is given. */
+  openComments(profileId: string, worksheetId?: string): Promise<Row[]>
+  comment(id: string, profileId: string): Promise<Row | null>
+  updateComment(id: string, profileId: string, patch: Row): Promise<void>
+  insertWorksheetVersion(row: Row): Promise<void>
+
   // ── OAuth sign-in (api/_lib/oauth.ts) ──
   /** Profile id for a site login (a Supabase Auth access token), or null. */
   profileForUserJwt(jwt: string): Promise<string | null>
@@ -139,6 +152,35 @@ export function supabaseStore(): Store {
     },
     async insertSchemeTopicWorksheet(row) {
       return check(await db.from('scheme_topic_worksheets').insert(row).select().single(), 'add worksheet to scheme') as Row
+    },
+
+    async sheetSummaries(profileId, qualification) {
+      return (check(await db.from('worksheets').select('id, title, exam_board, spec_point, needs_review, updated_at')
+        .eq('profile_id', profileId).eq('qualification_id', qualification).neq('is_recall', true)
+        .order('updated_at', { ascending: false }).limit(2000), 'worksheet list') ?? []) as Row[]
+    },
+    async conceptSheets(profileId, qualification) {
+      return (check(await db.from('concept_sheets').select('*').eq('profile_id', profileId).eq('qualification_id', qualification), 'concept sheets') ?? []) as Row[]
+    },
+    async insertConceptSheet(row) {
+      return check(await db.from('concept_sheets').insert(row).select().single(), 'link concept sheet') as Row
+    },
+    async deleteConceptSheet(id, profileId) {
+      check(await db.from('concept_sheets').delete().eq('id', id).eq('profile_id', profileId), 'unlink concept sheet')
+    },
+    async openComments(profileId, worksheetId) {
+      let q = db.from('worksheet_comments').select('*').eq('profile_id', profileId).eq('status', 'open')
+      if (worksheetId) q = q.eq('worksheet_id', worksheetId)
+      return (check(await q.order('created_at', { ascending: true }).limit(200), 'comments') ?? []) as Row[]
+    },
+    async comment(id, profileId) {
+      return check(await db.from('worksheet_comments').select('*').eq('id', id).eq('profile_id', profileId).maybeSingle(), 'comment') as Row | null
+    },
+    async updateComment(id, profileId, patch) {
+      check(await db.from('worksheet_comments').update(patch).eq('id', id).eq('profile_id', profileId), 'update comment')
+    },
+    async insertWorksheetVersion(row) {
+      check(await db.from('worksheet_versions').insert(row), 'save version')
     },
 
     async profileForUserJwt(jwt) {
