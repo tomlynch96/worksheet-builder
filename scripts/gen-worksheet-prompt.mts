@@ -17,6 +17,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { QUALIFICATION_OFFERINGS, getSpecTopics } from '../src/data/qualifications'
+import { CONCEPT_BOARDS, boardOptions, bookChapters, getConcepts, isOptionRef } from '../src/data/concepts'
 
 const root = resolve(import.meta.dirname, '..')
 const arg = (name: string) => {
@@ -91,5 +92,25 @@ if (!onlyCourse) {
     `export interface SpecPoint { ref: string; title: string }\nexport interface SpecTopic { ref: string; title: string; points: SpecPoint[] }\n` +
     `export interface CourseBoard { board: string; topics: SpecTopic[] }\nexport interface Course { id: string; label: string; boards: CourseBoard[] }\n\n` +
     `export const TAXONOMY: Course[] = ${JSON.stringify(taxonomy)}\n`)
-  console.log('Wrote api/_lib/guide.generated.ts and api/_lib/taxonomy.generated.ts')
+  // Concept maps and each board's book order (src/data/concepts*.ts), for the book tools.
+  const conceptCourses = ['alevel-physics'].map(id => ({
+    id,
+    concepts: getConcepts(id) ?? [],
+    books: Object.fromEntries(CONCEPT_BOARDS.map(board => {
+      const options = boardOptions(id, board)
+      const core = bookChapters(id, board).map(ch => ({ ref: ch.topic.ref, title: ch.topic.title, option: null as string | null, concepts: ch.concepts.map(c => c.id) }))
+      const extra = options.flatMap(o => bookChapters(id, board, { option: o.prefix })
+        .filter(ch => isOptionRef(board, ch.topic.ref))
+        .map(ch => ({ ref: ch.topic.ref, title: ch.topic.title, option: o.prefix, concepts: ch.concepts.map(c => c.id) })))
+      return [board, { options, chapters: [...core, ...extra] }]
+    })),
+  }))
+  writeFileSync(join(root, 'api/_lib/concepts.generated.ts'),
+    `${header}// Board-neutral concepts and each board's study-book order, from src/data/concepts*.ts.\n\n` +
+    `export interface Concept { id: string; title: string; domain: string; refs: Record<string, string[]>; partial?: string[]; kind: 'topic' | 'practical'; related?: string[]; note?: string }\n` +
+    `export interface BookChapter { ref: string; title: string; option: string | null; concepts: string[] }\n` +
+    `export interface BoardBook { options: { prefix: string; title: string }[]; chapters: BookChapter[] }\n` +
+    `export interface ConceptCourse { id: string; concepts: Concept[]; books: Record<string, BoardBook> }\n\n` +
+    `export const CONCEPT_COURSES: ConceptCourse[] = ${JSON.stringify(conceptCourses)}\n`)
+  console.log('Wrote api/_lib/guide.generated.ts, api/_lib/taxonomy.generated.ts and api/_lib/concepts.generated.ts')
 }

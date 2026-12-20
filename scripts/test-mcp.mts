@@ -31,7 +31,7 @@ for (const [name, headers] of [
 ] as const) {
   const c = new Client({ name: 'e2e-header', version: '1.0.0' })
   await c.connect(new StreamableHTTPClientTransport(url, { requestInit: { headers } }))
-  ok((await c.listTools()).tools.length === 12, `token accepted in ${name}`)
+  ok((await c.listTools()).tools.length === 18, `token accepted in ${name}`)
   await c.close()
 }
 
@@ -40,7 +40,7 @@ await client.connect(new StreamableHTTPClientTransport(url, { requestInit: { hea
 console.log('\nServer instructions present:', !!client.getInstructions())
 
 const tools = (await client.listTools()).tools.map(t => t.name)
-ok(tools.length === 12, `12 tools: ${tools.join(', ')}`)
+ok(tools.length === 18, `18 tools: ${tools.join(', ')}`)
 const prompts = (await client.listPrompts()).prompts.map(p => p.name)
 ok(prompts.includes('make-worksheet') && prompts.includes('plan-unit'), `prompts: ${prompts.join(', ')}`)
 
@@ -117,6 +117,81 @@ ok(txt(scheme).includes('12–14') && txt(scheme).includes('revised'), 'get_sche
 
 const p = await client.getPrompt({ name: 'make-worksheet', arguments: { request: 'Higher sheet on the wave equation' } })
 ok((p.messages[0].content as any).text.includes('get_worksheet_guide'), 'make-worksheet prompt')
+
+// ── Study books ──────────────────────────────────────────────────────────────
+const alevel = (title: string, specPoint = '3.3.1.1') => {
+  const w = JSON.parse(JSON.stringify(wave)); delete w.id
+  Object.assign(w.blocks[0], { title, qualification: 'alevel-physics', examBoard: 'AQA', specPoint })
+  return w
+}
+const plan0 = await call('get_book_plan')
+ok(!plan0.isError && plan0.structuredContent.concepts > 150 && plan0.structuredContent.writeNext[0].coreOn.length === 4, 'get_book_plan summary lists concepts and puts all-board gaps first', plan0.structuredContent?.writeNext?.[0])
+
+const s1 = await call('save_worksheet', { worksheet: alevel('Wave basics'), concept_id: 'WAV.BASICS' })
+const s1Id = s1.structuredContent.id
+ok(!s1.isError && txt(s1).includes('master sheet for WAV.BASICS') && db.conceptSheets.length === 1, 'save_worksheet with concept_id links the master', txt(s1))
+const s2 = await call('save_worksheet', { worksheet: alevel('Waves again') })
+const s2Id = s2.structuredContent.id
+ok(txt(s2).includes('WAV.BASICS') && txt(s2).includes('already has a master'), 'saving on a covered spec point warns about the existing master', txt(s2))
+
+const aqaBook = await call('get_book_plan', { exam_board: 'AQA' })
+const allW = aqaBook.structuredContent.chapters.flatMap((c: any) => c.worksheets)
+ok(allW.find((w: any) => w.concept === 'WAV.BASICS')?.sheet?.id === s1Id, 'AQA book shows the master in its chapter')
+ok(allW.find((w: any) => w.concept === 'WAV.GRAPHS')?.candidates?.some((c: any) => c.id === s2Id), 'unlinked sheet offered as a candidate for a matching gap')
+ok(!aqaBook.structuredContent.chapters.some((c: any) => c.option), 'no option chapters unless an option is chosen')
+const astro = await call('get_book_plan', { exam_board: 'AQA', option: '3.9.' })
+ok(astro.structuredContent.chapters.some((c: any) => c.option === '3.9.'), 'option 3.9. adds astrophysics chapters')
+const badOpt = await call('get_book_plan', { exam_board: 'OCR', option: '3.9.' })
+ok(badOpt.isError, 'unknown option rejected')
+const ocrBook = await call('get_book_plan', { exam_board: 'OCR' })
+ok(ocrBook.structuredContent.chapters.flatMap((c: any) => c.worksheets).find((w: any) => w.concept === 'WAV.BASICS')?.sheet?.id === s1Id, 'the same master fills the OCR book')
+
+const cap = await call('get_concept', { concept_id: 'CAP.EXP' })
+ok(cap.structuredContent.boards.length === 4 && cap.structuredContent.boards.some((b: any) => b.spec.some((x: string) => x.startsWith('6.1.3 '))), 'get_concept gives every board\'s spec wording')
+
+const dup = await call('link_concept_sheet', { concept_id: 'WAV.BASICS', worksheet_id: s2Id })
+ok(dup.isError && txt(dup).includes('already has a master'), 'a second master is refused')
+const noBoards = await call('link_concept_sheet', { concept_id: 'WAV.BASICS', worksheet_id: s2Id, role: 'variant' })
+ok(noBoards.isError, 'variant needs boards')
+const variant = await call('link_concept_sheet', { concept_id: 'WAV.BASICS', worksheet_id: s2Id, role: 'variant', boards: ['OCR'] })
+ok(!variant.isError, 'variant linked for OCR')
+const ocr2 = await call('get_book_plan', { exam_board: 'OCR' })
+ok(ocr2.structuredContent.chapters.flatMap((c: any) => c.worksheets).find((w: any) => w.concept === 'WAV.BASICS')?.sheet?.id === s2Id, 'OCR book uses the OCR variant')
+const notMine = await call('link_concept_sheet', { concept_id: 'WAV.BASICS', worksheet_id: '44444444-4444-4444-8444-444444444444' })
+ok(notMine.isError, 'cannot link another teacher\'s sheet')
+
+// ── Comments → amend ─────────────────────────────────────────────────────────
+db.worksheets.find(w => w.id === s1Id)!.needs_review = false   // reviewed on the site
+const cId = '77777777-7777-4777-8777-000000000001'
+db.comments.push({ id: cId, worksheet_id: s1Id, profile_id: ME, block_id: 'q-001', body: 'Make Q1 a two-step calculation', status: 'open', created_at: new Date().toISOString() })
+db.comments.push({ id: '77777777-7777-4777-8777-000000000002', worksheet_id: s1Id, profile_id: ME, block_id: null, body: 'Is the title right?', status: 'open', created_at: new Date().toISOString() })
+const open = await call('list_open_comments')
+ok(open.structuredContent.sheets[0].comments.length === 2 && open.structuredContent.sheets[0].comments[0].block.includes('water wave'), 'list_open_comments shows the comment and its block')
+const gw = await call('get_worksheet', { id: s1Id })
+ok(txt(gw).includes('openComments') && txt(gw).includes('amend_worksheet'), 'get_worksheet shows open comments and how to amend')
+
+const before = JSON.stringify(db.worksheets.find(w => w.id === s1Id)!.blocks)
+const badId = await call('amend_worksheet', { worksheet_id: s1Id, note: 'x', changes: [{ op: 'delete', block_id: 'nope' }] })
+ok(badId.isError && JSON.stringify(db.worksheets.find(w => w.id === s1Id)!.blocks) === before, 'unknown block id: nothing changed')
+const badBlock = await call('amend_worksheet', { worksheet_id: s1Id, note: 'x', changes: [{ op: 'replace', block_id: 'q-001', block: { type: 'question' } }] })
+ok(badBlock.isError && db.versions.length === 0, 'invalid block: refused, no version saved', txt(badBlock))
+const q1 = JSON.parse(before).find((b: any) => b.id === 'q-001')
+const newQ1 = { ...q1, stem: 'A water wave travels 0.60 m in 2.0 s. Its wavelength is 0.15 m. Calculate its frequency.', marks: 3, markScheme: 'v = 0.60/2.0 = 0.30 m/s [1]; f = v/λ [1]; f = 2.0 Hz [1]', numericalAnswer: '2' }
+const amended = await call('amend_worksheet', { worksheet_id: s1Id, note: 'Q1 is now a two-step calculation', changes: [{ op: 'replace', block_id: 'q-001', block: newQ1 }], resolve: [{ comment_id: cId, reply: 'Now two steps: speed first, then frequency.' }] })
+const row1 = db.worksheets.find(w => w.id === s1Id)!
+ok(!amended.isError && row1.blocks.find((b: any) => b.id === 'q-001').marks === 3, 'amend_worksheet changes the one block on a reviewed sheet', txt(amended))
+ok(row1.blocks.length === JSON.parse(before).length, 'other blocks untouched')
+ok(db.versions.length === 1 && JSON.stringify(db.versions[0].blocks) === before, 'previous version kept for undo')
+ok(row1.original_blocks.find((b: any) => b.id === 'q-001').marks === 3, 'AI baseline moved with Claude\'s change')
+ok(!!row1.claude_amended_at, 'sheet marked as changed by Claude')
+ok(db.comments[0].status === 'resolved' && db.comments[0].resolved_by === 'claude', 'comment resolved with the reply')
+const ask = await call('resolve_comment', { comment_id: '77777777-7777-4777-8777-000000000002', reply: 'Do you want it to say "speed" or "wave equation"?', keep_open: true })
+ok(!ask.isError && db.comments[1].status === 'open' && db.comments[1].reply.includes('speed'), 'resolve_comment can reply and keep it open')
+const theirs = await call('amend_worksheet', { worksheet_id: '44444444-4444-4444-8444-444444444444', note: 'x', changes: [{ op: 'delete', block_id: 'q-001' }] })
+ok(theirs.isError, 'cannot amend another teacher\'s sheet')
+
+const bp = await client.getPrompt({ name: 'build-book', arguments: { board: 'WJEC' } })
+ok((bp.messages[0].content as any).text.includes('get_book_plan'), 'build-book prompt')
 
 await client.close(); server.close()
 done()

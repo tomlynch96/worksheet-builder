@@ -30,6 +30,9 @@ export function createMemoryStore() {
     stw: [] as Row[],
     oauthClients: [] as Row[],
     oauthCodes: [] as Row[],
+    conceptSheets: [] as Row[],
+    comments: [] as Row[],
+    versions: [] as Row[],
   }
   const wave = JSON.parse(readFileSync(new URL('./fixtures/wave-equation.json', import.meta.url), 'utf8'))
   db.worksheets.push({ ...wave, id: '44444444-4444-4444-8444-444444444444', profile_id: OTHER, title: 'Waves recap', topic: 'Waves', qualification_id: 'gcse-physics', exam_board: 'AQA', spec_point: '4.6.1.2', tier: 'higher', is_public: true, rating: 5, attribution: 'named', profiles: { name: 'Mr Other' } })
@@ -60,6 +63,18 @@ export function createMemoryStore() {
     async schemeTopic(id) { const t = db.topics.find(x => x.id === id); return t ? { ...t, scheme_topic_worksheets: db.stw.filter(s => s.scheme_topic_id === id) } : null },
     async insertSchemeTopic(row) { const t = { id: `55555555-5555-4555-8555-${String(++uid).padStart(12, '0')}`, ...row }; db.topics.push(t); return t },
     async insertSchemeTopicWorksheet(row) { if (db.stw.some(s => s.scheme_topic_id === row.scheme_topic_id && s.worksheet_id === row.worksheet_id)) throw new Error('duplicate key value violates unique constraint'); db.stw.push(row); return row },
+
+    async sheetSummaries(pid, q) { return db.worksheets.filter(w => w.profile_id === pid && w.qualification_id === q).map(({ id, title, exam_board, spec_point, needs_review, updated_at }) => ({ id, title, exam_board, spec_point, needs_review, updated_at })) },
+    async conceptSheets(pid, q) { return db.conceptSheets.filter(c => c.profile_id === pid && c.qualification_id === q) },
+    async insertConceptSheet(row) {
+      if (row.role === 'master' && db.conceptSheets.some(c => c.profile_id === row.profile_id && c.concept_id === row.concept_id && c.role === 'master')) throw new Error('duplicate key value violates unique constraint "concept_sheets_one_master"')
+      const r = { id: `66666666-6666-4666-8666-${String(++uid).padStart(12, '0')}`, boards: [], ...row }; db.conceptSheets.push(r); return r
+    },
+    async deleteConceptSheet(id, pid) { db.conceptSheets = db.conceptSheets.filter(c => !(c.id === id && c.profile_id === pid)) },
+    async openComments(pid, wid) { return db.comments.filter(c => c.profile_id === pid && c.status === 'open' && (!wid || c.worksheet_id === wid)) },
+    async comment(id, pid) { return db.comments.find(c => c.id === id && c.profile_id === pid) ?? null },
+    async updateComment(id, pid, patch) { const c = db.comments.find(x => x.id === id && x.profile_id === pid); if (c) Object.assign(c, patch) },
+    async insertWorksheetVersion(row) { db.versions.push({ ...row }) },
 
     async profileForUserJwt(jwt) { return jwt === ADMIN_JWT ? ME : jwt === TEACHER_JWT ? OTHER : null },
     async isAdmin(id) { return !!db.profiles.find(p => p.id === id)?.is_admin },
