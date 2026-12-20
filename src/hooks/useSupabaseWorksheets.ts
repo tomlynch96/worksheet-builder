@@ -76,6 +76,7 @@ export function useSupabaseWorksheets(profileId: string | null, opts?: { summary
   const listEnabled = opts?.list ?? true
   const [entries, setEntries] = useState<WorksheetEntry[]>([])
   const [loading, setLoading] = useState(false)
+  const [myCopies, setMyCopies] = useState<Record<string, string>>({})
 
   const load = useCallback(async () => {
     if (!profileId || !isConfigured || !listEnabled) return
@@ -295,20 +296,47 @@ export function useSupabaseWorksheets(profileId: string | null, opts?: { summary
       rating: null,
       annotation: null,
       original_blocks: (src as Record<string, unknown>).blocks,
+      copied_from: publicWorksheetId,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     }
-    const { data, error } = await supabase.from('worksheets').insert(copy).select().single()
+    let { data, error } = await supabase.from('worksheets').insert(copy).select().single()
+    if (error && /copied_from/.test(error.message)) {
+      // Migration 035 not applied yet: copy without the link rather than fail
+      const withoutLink: Record<string, unknown> = { ...copy }
+      delete withoutLink.copied_from
+      ;({ data, error } = await supabase.from('worksheets').insert(withoutLink).select().single())
+    }
     if (error || !data) return null
+    setMyCopies(prev => ({ ...prev, [publicWorksheetId]: (data as { id: string }).id }))
     const entry = rowToEntry(data as Record<string, unknown>)
     setEntries(prev => [entry, ...prev])
     return entry
   }
 
+  /**
+   * Which library sheets this teacher has already copied, as original id → id of
+   * their newest copy. Light query: two uuid columns, no blocks.
+   */
+  const loadMyCopies = useCallback(async () => {
+    if (!profileId || !isConfigured) return
+    const { data, error } = await supabase
+      .from('worksheets')
+      .select('id, copied_from')
+      .eq('profile_id', profileId)
+      .not('copied_from', 'is', null)
+      .order('created_at', { ascending: true })
+    if (error || !data) return // e.g. migration 035 not applied yet
+    const map: Record<string, string> = {}
+    for (const r of data as { id: string; copied_from: string }[]) map[r.copied_from] = r.id
+    setMyCopies(map)
+  }, [profileId])
+
   async function remove(id: string) {
     if (!profileId || !isConfigured) return
     await supabase.from('worksheets').delete().eq('id', id)
     setEntries(prev => prev.filter(e => e.id !== id))
+    setMyCopies(prev => Object.fromEntries(Object.entries(prev).filter(([, copyId]) => copyId !== id)))
   }
 
   async function fetchById(id: string): Promise<WorksheetEntry | null> {
@@ -332,5 +360,5 @@ export function useSupabaseWorksheets(profileId: string | null, opts?: { summary
     }
   }
 
-  return { entries, loading, fetchFullWorksheet, save, annotate, publish, unpublish, enableShare, fetchPublic, fetchPublicById, fetchByShareId, copyToMyLibrary, remove, reload: load, fetchById }
+  return { entries, loading, fetchFullWorksheet, save, annotate, publish, unpublish, enableShare, fetchPublic, fetchPublicById, fetchByShareId, copyToMyLibrary, myCopies, loadMyCopies, remove, reload: load, fetchById }
 }

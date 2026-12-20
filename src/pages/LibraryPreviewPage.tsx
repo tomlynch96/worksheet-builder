@@ -57,13 +57,17 @@ export function LibraryPreviewPage() {
   const location = useLocation()
   const navigate = useNavigate()
   const { profile } = useProfileContext()
-  const { fetchPublicById, copyToMyLibrary } = useSupabaseWorksheets(profile?.id ?? null, { list: false })
+  const { fetchPublicById, copyToMyLibrary, myCopies, loadMyCopies, fetchFullWorksheet } = useSupabaseWorksheets(profile?.id ?? null, { list: false })
 
   const [entry, setEntry] = useState<WorksheetEntry | null>(
     (location.state as { entry?: WorksheetEntry } | null)?.entry ?? null,
   )
   const [loadError, setLoadError] = useState(false)
   const [copying, setCopying] = useState(false)
+  const [opening, setOpening] = useState(false)
+  const [copyAgain, setCopyAgain] = useState(false)
+
+  useEffect(() => { loadMyCopies() }, [loadMyCopies])
 
   // Reallocation state
   const [showReallocate, setShowReallocate] = useState(false)
@@ -141,6 +145,18 @@ export function LibraryPreviewPage() {
 
   const copyReady = teachesThisCourse || (reallocQual && reallocBoard)
 
+  const isMine = entry.profile_id === profile?.id
+  const myCopyId = myCopies[entry.id]
+  const ownedId = isMine ? entry.id : myCopyId
+
+  async function openMine() {
+    if (!ownedId) return
+    setOpening(true)
+    const worksheet = await fetchFullWorksheet(ownedId)
+    setOpening(false)
+    if (worksheet) navigate('/editor', { state: { worksheet } })
+  }
+
   const copyLabel = copying ? 'Copying…' : teachesThisCourse ? 'Copy to my library →' : 'Copy and reassign →'
 
   return (
@@ -153,8 +169,25 @@ export function LibraryPreviewPage() {
             ← Public Library
           </button>
 
+          {/* Already in this teacher's library: open it rather than copy again */}
+          {ownedId && !copyAgain && (
+            <div className="lp-owned">
+              <p className="lp-owned-text">
+                {isMine ? 'This is your worksheet.' : '✓ You already have a copy of this in your library.'}
+              </p>
+              <button className="lp-copy-btn" onClick={openMine} disabled={opening}>
+                {opening ? 'Opening…' : isMine ? 'Open in editor →' : 'Open my copy →'}
+              </button>
+              {!isMine && (
+                <button className="lp-copy-again" onClick={() => setCopyAgain(true)}>
+                  Make another copy
+                </button>
+              )}
+            </div>
+          )}
+
           {/* Copy button — always at the top */}
-          {teachesThisCourse ? (
+          {ownedId && !copyAgain ? null : teachesThisCourse ? (
             <button className="lp-copy-btn" onClick={handleCopy} disabled={copying}>
               {copyLabel}
             </button>
@@ -169,7 +202,7 @@ export function LibraryPreviewPage() {
           )}
 
           {/* Mismatch notice / reallocation UI */}
-          {!teachesThisCourse && !showReallocate && (
+          {(!ownedId || copyAgain) && !teachesThisCourse && !showReallocate && (
             <div className="lp-mismatch-notice">
               <p className="lp-mismatch-text">
                 This worksheet is tagged to a course you don't teach. Pressing copy will let you reassign it to one of your courses.

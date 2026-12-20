@@ -10,8 +10,10 @@ import './PublicLibraryPage.css'
 
 export function PublicLibraryPage() {
   const { profile } = useProfileContext()
-  const { fetchPublic } = useSupabaseWorksheets(profile?.id ?? null, { list: false })
+  const { fetchPublic, myCopies, loadMyCopies } = useSupabaseWorksheets(profile?.id ?? null, { list: false })
   const navigate = useNavigate()
+
+  useEffect(() => { loadMyCopies() }, [loadMyCopies])
 
   const [results, setResults] = useState<WorksheetEntry[]>([])
   const [loading, setLoading] = useState(false)
@@ -118,6 +120,11 @@ export function PublicLibraryPage() {
                   {entry.spec_point && <span className="lib-card-spec">{entry.spec_point}</span>}
                   <span className="lib-card-board">{entry.exam_board}</span>
                   {entry.tier && <span className="lib-card-tier">{entry.tier}</span>}
+                  {entry.profile_id === profile?.id ? (
+                    <span className="lib-card-owned">Your worksheet</span>
+                  ) : myCopies[entry.id] ? (
+                    <span className="lib-card-owned">✓ In your library</span>
+                  ) : null}
                 </div>
                 <h2 className="lib-card-title">{entry.title || 'Untitled'}</h2>
                 {entry.topic && <p className="lib-card-topic">{entry.topic}</p>}
