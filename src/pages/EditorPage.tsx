@@ -417,6 +417,8 @@ export function EditorPage() {
   const activeReview = review && review.worksheetId === worksheet.id ? review : null
   const activeAmend = amend && amend.worksheetId === worksheet.id ? amend : null
   const openCommentCount = comments.filter(c => c.status === 'open').length
+  // Comments take the editor's place so the sheet keeps its full width
+  const editorCollapsed = showComments && canComment && !!profile && !!worksheet.id
 
   const saveLabel =
     saveStatus === 'saving' ? '● Saving…' :
@@ -548,7 +550,18 @@ export function EditorPage() {
         )
       })()}
       <div className="editor-workspace">
-        <aside className="panel-editor">
+        {editorCollapsed && (
+          <button
+            type="button"
+            className="panel-editor-rail"
+            onClick={() => setShowComments(false)}
+            title="Show the editor (closes comments)"
+          >
+            <span className="panel-editor-rail__icon" aria-hidden>›</span>
+            <span className="panel-editor-rail__label">Show editor</span>
+          </button>
+        )}
+        <aside className={`panel-editor${editorCollapsed ? ' panel-editor--collapsed' : ''}`}>
           <Editor
             worksheet={worksheet}
             dispatch={dispatch}

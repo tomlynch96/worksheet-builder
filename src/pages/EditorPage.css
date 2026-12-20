@@ -71,3 +71,30 @@
   padding-left: 144px;
   align-items: safe center;
 }
+
+/* ── Editor collapsed while the comments panel is open ── */
+.panel-editor--collapsed { display: none; }
+.panel-editor-rail {
+  width: 40px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 0;
+  background: #f8f7fb;
+  border: none;
+  border-right: 1px solid #e2e0ea;
+  cursor: pointer;
+  color: #4b3f8f;
+  font: inherit;
+}
+.panel-editor-rail:hover { background: #efecf8; }
+.panel-editor-rail__icon { font-size: 20px; line-height: 1; font-weight: 700; }
+.panel-editor-rail__label {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
