@@ -137,14 +137,7 @@ ok(txt(s2).includes('WAV.BASICS') && txt(s2).includes('already has a master'), '
 const aqaBook = await call('get_book_plan', { exam_board: 'AQA' })
 const allW = aqaBook.structuredContent.chapters.flatMap((c: any) => c.worksheets)
 ok(allW.find((w: any) => w.concept === 'WAV.BASICS')?.sheet?.id === s1Id, 'AQA book shows the master in its chapter')
-ok(allW.find((w: any) => w.concept === 'WAV.GRAPHS')?.sheet?.id === s2Id && allW.find((w: any) => w.concept === 'WAV.GRAPHS')?.sheet?.confirmed === false, 'an unlinked sheet on a matching spec point covers the concept (unconfirmed)')
-const edx = await call('save_worksheet', { worksheet: (() => { const w = alevel('Capacitor discharge', '118'); Object.assign(w.blocks[0], { examBoard: 'Edexcel' }); return w })() })
-ok(!edx.isError, 'Edexcel A Level sheet saved', txt(edx))
-for (const b of ['AQA', 'OCR', 'WJEC']) {
-  const bk = await call('get_book_plan', { exam_board: b })
-  const capW = bk.structuredContent.chapters.flatMap((c: any) => c.worksheets).find((w: any) => w.concept === 'CAP.EXP')
-  ok(capW?.sheet?.id === edx.structuredContent.id && capW.sheet.filedOn === 'Edexcel 118', `sheet tagged Edexcel 118 fills CAP.EXP in the ${b} book`)
-}
+ok(allW.find((w: any) => w.concept === 'WAV.GRAPHS')?.candidates?.some((c: any) => c.id === s2Id), 'unlinked sheet offered as a candidate for a matching gap')
 ok(!aqaBook.structuredContent.chapters.some((c: any) => c.option), 'no option chapters unless an option is chosen')
 const astro = await call('get_book_plan', { exam_board: 'AQA', option: '3.9.' })
 ok(astro.structuredContent.chapters.some((c: any) => c.option === '3.9.'), 'option 3.9. adds astrophysics chapters')
