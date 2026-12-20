@@ -11,6 +11,8 @@ import { TutorialWizard, TUTORIAL_KEY } from '../components/TutorialWizard'
 import { MCQuizModal } from '../components/MCQuizModal'
 import { ExamMarksNav } from '../components/exam/ExamMarksNav'
 import { ClaudeReviewBar, ClaudeReviewDialog } from '../components/ClaudeReview'
+import { SheetCommentsPanel, ClaudeAmendBar } from '../components/SheetComments'
+import { useSheetComments } from '../hooks/useSheetComments'
 import { describeSpecPoint } from '../data/qualifications'
 import { useWorksheet } from '../hooks/useWorksheet'
 import { useSupabaseWorksheets } from '../hooks/useSupabaseWorksheets'
@@ -68,6 +70,13 @@ export function EditorPage() {
   // Sheets saved from Claude arrive flagged for review (see ClaudeReview)
   const [review, setReview] = useState<{ worksheetId: string; createdAt: string; showDialog: boolean } | null>(null)
   const reviewBaselineRef = useRef<string | null>(null)
+  // Comments for Claude and Claude's amendments (connector users, admin-only for now)
+  const canComment = !!profile?.is_admin
+  const [showComments, setShowComments] = useState(false)
+  const [amend, setAmend] = useState<{ worksheetId: string; note: string | null; versionId: string | null } | null>(null)
+  const [amendBusy, setAmendBusy] = useState(false)
+  const [reloadTick, setReloadTick] = useState(0)
+  const { comments, reload: reloadComments } = useSheetComments(canComment ? worksheet.id ?? null : null, profile?.id ?? null)
   const openRef = useRef<HTMLInputElement>(null)
   const printRef = useRef<HTMLDivElement>(null)
 
@@ -239,7 +248,7 @@ export function EditorPage() {
     reviewBaselineRef.current = null
     supabase
       .from('worksheets')
-      .select('rating, annotation, ai_generated, worksheet_type, original_blocks, source, needs_review, first_opened_at, created_at')
+      .select('rating, annotation, ai_generated, worksheet_type, original_blocks, source, needs_review, first_opened_at, created_at, blocks, claude_amended_at')
       .eq('id', id)
       .maybeSingle()
       .then(({ data }) => {
@@ -260,6 +269,26 @@ export function EditorPage() {
           aiRefsForIdRef.current = null
         }
 
+        // Claude amended this sheet through the connector: make sure the editor shows
+        // that version (not an older copy held in this browser), once per amendment.
+        const amendedAt = row.claude_amended_at as string | null
+        if (amendedAt) {
+          const seenKey = `claude-amend-seen:${id}`
+          if (localStorage.getItem(seenKey) !== amendedAt && Array.isArray(row.blocks)) {
+            localStorage.setItem(seenKey, amendedAt)
+            if (JSON.stringify(row.blocks) !== JSON.stringify(worksheetRef.current.blocks)) {
+              dispatch({ type: 'LOAD_WORKSHEET', worksheet: { ...worksheetRef.current, blocks: row.blocks as Block[] } })
+            }
+          }
+          supabase.from('worksheet_versions').select('id, note').eq('worksheet_id', id)
+            .order('created_at', { ascending: false }).limit(1).maybeSingle()
+            .then(({ data: v }) => {
+              if (!cancelled) setAmend({ worksheetId: id, note: (v?.note as string) ?? null, versionId: (v?.id as string) ?? null })
+            })
+        } else {
+          setAmend(null)
+        }
+
         if (row.source === 'mcp' && row.needs_review) {
           reviewBaselineRef.current = JSON.stringify(worksheetRef.current.blocks)
           setReview({ worksheetId: id, createdAt: (row.created_at as string) ?? new Date().toISOString(), showDialog: !row.first_opened_at })
@@ -269,7 +298,44 @@ export function EditorPage() {
         }
       })
     return () => { cancelled = true }
-  }, [worksheet.id])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [worksheet.id, reloadTick])
+
+  // Coming back from Claude: pick up its replies and any amendment.
+  useEffect(() => {
+    if (!canComment) return
+    const onFocus = () => { setReloadTick(t => t + 1); reloadComments() }
+    window.addEventListener('focus', onFocus)
+    return () => window.removeEventListener('focus', onFocus)
+  }, [canComment, reloadComments])
+
+  async function undoAmend() {
+    if (!amend) return
+    setAmendBusy(true)
+    try {
+      if (amend.versionId) {
+        const { data: v } = await supabase.from('worksheet_versions').select('blocks, original_blocks').eq('id', amend.versionId).maybeSingle()
+        if (v && Array.isArray(v.blocks)) {
+          if (Array.isArray(v.original_blocks)) {
+            originalBlocksRef.current = v.original_blocks as Block[]
+            await supabase.from('worksheets').update({ original_blocks: v.original_blocks }).eq('id', amend.worksheetId)
+          }
+          dispatch({ type: 'LOAD_WORKSHEET', worksheet: { ...worksheetRef.current, blocks: v.blocks as Block[] } })
+          await supabase.from('worksheet_versions').delete().eq('id', amend.versionId)
+        }
+      }
+      await supabase.from('worksheets').update({ claude_amended_at: null }).eq('id', amend.worksheetId)
+      setAmend(null)
+    } finally {
+      setAmendBusy(false)
+    }
+  }
+
+  async function keepAmend() {
+    if (!amend) return
+    setAmend(null)
+    await supabase.from('worksheets').update({ claude_amended_at: null }).eq('id', amend.worksheetId)
+  }
 
   function handleOpen(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
@@ -349,6 +415,8 @@ export function EditorPage() {
 
   const existingQuiz = worksheet.id ? getByWorksheetId(worksheet.id) : undefined
   const activeReview = review && review.worksheetId === worksheet.id ? review : null
+  const activeAmend = amend && amend.worksheetId === worksheet.id ? amend : null
+  const openCommentCount = comments.filter(c => c.status === 'open').length
 
   const saveLabel =
     saveStatus === 'saving' ? '● Saving…' :
@@ -395,6 +463,16 @@ export function EditorPage() {
           title="Generate a multiple choice follow-up quiz"
         >
           + Quiz
+        </button>
+      )}
+
+      {canComment && (
+        <button
+          className={`btn-topbar${showComments ? ' btn-topbar--active' : ''}`}
+          onClick={() => setShowComments(v => !v)}
+          title="Leave comments for Claude to act on"
+        >
+          Comments{openCommentCount ? ` (${openCommentCount})` : ''}
         </button>
       )}
 
@@ -456,6 +534,7 @@ export function EditorPage() {
     <div className="editor-layout">
       <Topbar actions={topbarActions} />
       {activeReview && !activeReview.showDialog && <ClaudeReviewBar onApprove={() => markReviewed(activeReview.worksheetId)} />}
+      {activeAmend && <ClaudeAmendBar note={activeAmend.note} busy={amendBusy} onUndo={undoAmend} onKeep={keepAmend} />}
       {activeReview?.showDialog && (() => {
         const h = worksheet.blocks.find(b => b.type === 'header') as HeaderBlock | undefined
         return (
@@ -493,6 +572,18 @@ export function EditorPage() {
             />
           </main>
         </div>
+        {showComments && canComment && profile && worksheet.id && (
+          <SheetCommentsPanel
+            worksheetId={worksheet.id}
+            profileId={profile.id}
+            blocks={worksheet.blocks}
+            selectedId={selectedId}
+            comments={comments}
+            onChanged={reloadComments}
+            onSelectBlock={setSelectedId}
+            onClose={() => setShowComments(false)}
+          />
+        )}
       </div>
 
       {/* Off-screen on screen; visible in react-to-print iframe (screen media doesn't apply there) */}

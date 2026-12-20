@@ -60,6 +60,7 @@ create table if not exists public.worksheet_versions (
   worksheet_id  uuid not null references public.worksheets(id) on delete cascade,
   profile_id    uuid not null references public.profiles(id) on delete cascade,
   blocks        jsonb not null,                    -- the sheet as it was before the change
+  original_blocks jsonb,                           -- its AI baseline before the change (Claude's change moves it)
   reason        text not null default 'claude_amend',
   note          text,                              -- Claude's summary of the change it was about to make
   created_at    timestamptz not null default now()

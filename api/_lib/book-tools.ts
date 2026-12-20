@@ -237,7 +237,7 @@ export function registerBookTools(server: McpServer, ctx: BookToolContext) {
       if (!c || c.worksheet_id !== worksheet_id) return problem(`Not changed: comment ${r.comment_id} is not on this sheet.`)
       if (c.status === 'open') toResolve.push({ id: c.id, reply: r.reply })
     }
-    await store.insertWorksheetVersion({ worksheet_id, profile_id: profileId, blocks: before, reason: 'claude_amend', note })
+    await store.insertWorksheetVersion({ worksheet_id, profile_id: profileId, blocks: before, original_blocks: ws.original_blocks ?? null, reason: 'claude_amend', note })
     const patch: Row = {
       blocks: result.worksheet.blocks, title: summary.title, topic: summary.topic, qualification_id: summary.qualification,
       exam_board: summary.examBoard, tier: summary.tier, spec_point: summary.specPoint, claude_amended_at: new Date().toISOString(),

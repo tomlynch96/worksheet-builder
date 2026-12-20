@@ -19,8 +19,8 @@ const concept = (
   title: string,
   domain: string,
   refs: Partial<Record<ConceptBoard, string[]>>,
-  opts: Pick<Concept, 'partial' | 'kind' | 'related' | 'note'> = {},
-): Concept => ({ id, title, domain, refs, kind: 'topic', ...opts })
+  opts: Partial<Pick<Concept, 'partial' | 'kind' | 'related' | 'note'>> = {},
+): Concept => ({ id, title, domain, refs, ...opts, kind: opts.kind ?? 'topic' })
 
 export const alevelPhysicsConcepts: Concept[] = [
   // ── Working scientifically & measurement ──────────────────────────────────
