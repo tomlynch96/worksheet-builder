@@ -9,6 +9,7 @@ import { splitIntoPages, estimateBlockHeight, type PageBlock } from '../../utils
 import { computeGraphLayout, toSvgCoords, catmullRomPath, computeBarLayout } from '../../utils/graphLayout'
 import { computeTotalMarks, questionMarksList } from '../../utils/marks'
 import { offeringLabel } from '../../data/qualifications'
+import { screenScale } from '../../utils/mobileFit'
 import './WorksheetPreview.css'
 
 const NUMBERED_TYPES = new Set(['question', 'multiple_choice', 'match_them_up', 'cloze', 'labelled_diagram', 'order_steps'])
@@ -840,6 +841,7 @@ function PreviewMatchThemUpMS({ block, num }: { block: MatchThemUpBlock; num: nu
     const container = containerRef.current
     if (!container) return
     const cr = container.getBoundingClientRect()
+    const scale = screenScale(container)
     const next = block.items.map((item, origIdx) => {
       const si = shuffledRight.indexOf(item.right)
       const le = leftRefs.current[origIdx]
@@ -848,8 +850,8 @@ function PreviewMatchThemUpMS({ block, num }: { block: MatchThemUpBlock; num: nu
       const lr = le.getBoundingClientRect()
       const rr = re.getBoundingClientRect()
       return {
-        x1: lr.right - cr.left, y1: lr.top + lr.height / 2 - cr.top,
-        x2: rr.left - cr.left,  y2: rr.top + rr.height / 2 - cr.top,
+        x1: (lr.right - cr.left) / scale, y1: (lr.top + lr.height / 2 - cr.top) / scale,
+        x2: (rr.left - cr.left) / scale,  y2: (rr.top + rr.height / 2 - cr.top) / scale,
         color: PAIR_COLORS[origIdx % PAIR_COLORS.length],
       }
     }).filter((l): l is NonNullable<typeof l> => l !== null)
@@ -1091,6 +1093,8 @@ export function WorksheetPreview({ worksheet, selectedId, onSelect, onAttach, mo
     // Measure each question part on its own, so a part with a figure or graph
     // is paginated at its real height rather than an estimate.
     const nextParts: Record<string, number> = {}
+    // On a phone the page is scaled down; bounding rects are scaled with it, so undo that
+    const scale = screenScale(container)
     renderableBlocks.forEach((block, i) => {
       if (block.type !== 'question' || block.parts.length === 0) return
       const el = children[i]
@@ -1101,7 +1105,7 @@ export function WorksheetPreview({ worksheet, selectedId, onSelect, onAttach, mo
         const bottom = j < partEls.length - 1
           ? partEls[j + 1].getBoundingClientRect().top
           : partEl.getBoundingClientRect().bottom + parseFloat(getComputedStyle(partEl).marginBottom || '0')
-        nextParts[`${block.id}:${partEl.dataset.partId}`] = bottom - top
+        nextParts[`${block.id}:${partEl.dataset.partId}`] = (bottom - top) / scale
       })
     })
     setMeasuredPartHeights(prev => {

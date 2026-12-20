@@ -742,3 +742,20 @@
   color: #b91c1c;
   margin: 0;
 }
+
+/* ── Phone layout: worksheet picker on top, booklet builder below, one scroll ── */
+@media screen and (max-width: 760px) {
+  .booklet-page { flex-direction: column; height: auto; overflow: visible; }
+  .booklet-browser {
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    border-right: none;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .booklet-browser-header { padding: 16px 16px 10px; }
+  .booklet-browser-list { max-height: 55vh; }
+  .booklet-composer { overflow: visible; }
+  .booklet-composer-inner { padding: 20px 16px 48px; }
+  .booklet-download-bar { padding: 16px; }
+}

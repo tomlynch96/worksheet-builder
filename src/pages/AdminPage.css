@@ -355,3 +355,17 @@
   color: #6b7280;
   margin-bottom: 8px;
 }
+
+/* ── Phone layout ── */
+@media screen and (max-width: 760px) {
+  .admin-main { padding: 20px 14px 40px; }
+  .admin-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .admin-stat-card { padding: 14px; }
+  .admin-stat-value { font-size: 24px; }
+  .admin-breakdown-row { grid-template-columns: 1fr; }
+  .admin-breakdown { padding: 16px; }
+  .admin-search { min-width: 0; flex-basis: 100%; }
+  /* Wide tables scroll sideways inside their card instead of stretching the page */
+  .admin-table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .admin-cell-title { max-width: 180px; }
+}

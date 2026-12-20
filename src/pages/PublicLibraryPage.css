@@ -160,3 +160,9 @@
 }
 
 .lib-card { cursor: pointer; }
+
+/* ── Phone layout ── */
+@media screen and (max-width: 760px) {
+  .lib-main { padding: 20px 16px 40px; }
+  .lib-layout select, .lib-layout input { min-width: 0; max-width: 100%; }
+}

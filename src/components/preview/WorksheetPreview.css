@@ -724,3 +724,16 @@
 .pr-exam-grid td { width: 62px; }
 .pr-exam-grid--total { width: 100%; margin-top: -1.5px; }
 .pr-exam-grid--total th, .pr-exam-grid--total td { height: 30px; font-weight: 800; }
+
+/* ── Phone layout: shrink each A4 page to the screen width ──
+   transform keeps the page's layout identical (so pagination matches desktop);
+   the negative margins give back the space the unscaled page would take. */
+@media screen and (max-width: 760px) {
+  .a4-page {
+    transform: scale(var(--a4-fit, 1));
+    transform-origin: top left;
+    margin-right: calc(794px * (var(--a4-fit, 1) - 1));
+    margin-bottom: calc(1123px * (var(--a4-fit, 1) - 1));
+  }
+  .ws-pages { gap: 16px; }
+}

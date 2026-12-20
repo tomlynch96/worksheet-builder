@@ -518,3 +518,15 @@
   color: #9ca3af;
   margin-left: auto;
 }
+
+/* ── Phone layout ── */
+@media screen and (max-width: 760px) {
+  .mcq-page-layout { height: 100dvh; }
+  .mcq-page-main { padding: 16px 10px 32px; }
+  .mcq-print-body { padding: 20px 16px; }
+  .mcq-q-options { grid-template-columns: 1fr; padding-left: 22px; }
+  .mcq-results-summary { flex-wrap: wrap; }
+  .mcq-results-stat { flex-basis: 50%; }
+  .mcq-view-toggle { align-self: stretch; }
+  .mcq-view-btn { flex: 1; padding: 8px 12px; font-size: 14px; }
+}

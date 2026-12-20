@@ -958,3 +958,28 @@
 .recall-generate-btn:hover:not(:disabled) { background: #ea6c0c; }
 .recall-generate-btn:disabled { background: #fed7aa; cursor: not-allowed; }
 .recall-warn { font-size: 12px; color: #dc2626; text-align: center; margin: 0; }
+
+/* ── Phone layout: week panel on top, calendar below; pickers fit the screen ── */
+@media screen and (max-width: 760px) {
+  .scheme-editor-shell { height: 100dvh; }
+  .scheme-editor-body { flex-direction: column; }
+  .scheme-sidebar {
+    width: auto;
+    max-height: 45vh;
+    border-right: none;
+    border-bottom: 1px solid #e5e7eb;
+    flex-shrink: 0;
+  }
+  .scheme-calendar-v {
+    /* Topic tiles fill the space between the week numbers and the recall column */
+    --scheme-topic-width: calc(100vw - 56px - 56px - 16px);
+    min-height: 0;
+  }
+  .scheme-vweek-add { opacity: 0.6; color: #9ca3af; padding: 6px 10px; }
+
+  .topic-picker,
+  .ws-picker,
+  .recall-modal { width: 100%; max-height: 85vh; }
+  .recall-modal { padding: 18px; overflow-y: auto; }
+  .picker-backdrop, .recall-backdrop { padding: 12px; }
+}

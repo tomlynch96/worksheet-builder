@@ -202,3 +202,18 @@
   padding: 8px 10px;
   margin: 0 0 12px;
 }
+
+/* ── Phone layout: details on top, the scaled-down pages below, one scroll ── */
+@media screen and (max-width: 760px) {
+  .sp-layout { height: auto; min-height: 100dvh; }
+  .sp-body { flex-direction: column; overflow: visible; }
+  .sp-sidebar {
+    width: auto;
+    border-right: none;
+    border-bottom: 1px solid #e5e7eb;
+    padding: 16px;
+    overflow: visible;
+  }
+  .sp-preview-area { overflow: visible; padding: 12px 8px 24px; }
+  .sp-main { padding: 24px 16px; }
+}

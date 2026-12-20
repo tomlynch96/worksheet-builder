@@ -174,3 +174,83 @@
 }
 .topbar-nav-link--wrapped:hover,
 .topbar-nav-link--wrapped.topbar-nav-link--active { color: transparent; background-color: rgba(255,255,255,0.08); }
+
+/* ── Phone layout ──
+   The toggle only exists on phones. Below 760px the nav and the page's own
+   actions fold into a drop-down menu under the bar. */
+.topbar-menu-toggle { display: none; }
+
+@media screen and (max-width: 760px) {
+  .topbar {
+    height: auto;
+    min-height: 56px;
+    padding: 0 12px;
+    gap: 8px;
+    flex-wrap: wrap;
+    position: relative;
+  }
+  .topbar-logo-clip { height: 56px; }
+  .topbar-logo { height: calc(56px / 0.6); }
+
+  /* Flatten the right-hand group so its children can be placed in the menu
+     (only where there is a menu; the landing page has its own simple bar) */
+  .topbar-right:has(.topbar-menu-toggle) { display: contents; }
+
+  .topbar-menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    order: 2;
+    margin-left: auto;
+    width: 40px;
+    height: 40px;
+    border: 1px solid #3d3d5c;
+    border-radius: 8px;
+    background: transparent;
+    color: #e2e8f0;
+    font-size: 18px;
+    line-height: 1;
+  }
+  .topbar-avatar { order: 3; width: 36px; height: 36px; }
+
+  .topbar-nav,
+  .topbar-actions { display: none; }
+
+  .topbar--menu-open .topbar-nav {
+    display: flex;
+    order: 10;
+    flex-basis: 100%;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 0;
+    border-top: 1px solid #2d2d44;
+  }
+  /* Page actions: two to a row, toggles and the main button full width */
+  .topbar--menu-open .topbar-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    order: 11;
+    flex-basis: 100%;
+    gap: 6px;
+    padding: 8px 0 12px;
+    border-top: 1px solid #2d2d44;
+  }
+  .topbar-actions > .mode-toggle,
+  .topbar-actions > .mcq-view-toggle,
+  .topbar-actions > .btn-download,
+  .topbar-actions > .editor-save-status { grid-column: 1 / -1; }
+
+  .topbar-nav-link { padding: 10px 12px; font-size: 15px; }
+  .topbar-nav-link--wrapped { align-self: flex-start; }
+
+  .topbar-actions > .btn-topbar,
+  .topbar-actions > .btn-download,
+  .topbar-actions > a,
+  .topbar-actions > button {
+    justify-content: center;
+    padding: 10px 14px;
+    font-size: 14px;
+    min-height: 40px;
+  }
+  .topbar-actions .mode-toggle-btn { flex: 1; padding: 8px 12px; font-size: 14px; }
+}
