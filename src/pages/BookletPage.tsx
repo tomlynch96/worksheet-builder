@@ -35,7 +35,7 @@ const BOARD_COLORS: Record<string, string> = {
 }
 const BLOCK_TYPE_COLORS: Record<string, string> = {
   question: '#16a34a', multiple_choice: '#0891b2', worked_example: '#c2410c',
-  information: '#b45309', match_them_up: '#7c3aed', cloze: '#db2777',
+  information: '#b45309', match_them_up: '#7c3aed', cloze: '#db2777', labelled_diagram: '#a21caf',
   order_steps: '#4338ca', data: '#0d9488',
 }
 

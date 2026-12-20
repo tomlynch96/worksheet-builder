@@ -12,6 +12,7 @@ const TYPE_LABEL: Partial<Record<Block['type'], string>> = {
   multiple_choice: 'MCQ',
   match_them_up: 'Match',
   cloze: 'Cloze',
+  labelled_diagram: 'Labelling',
   order_steps: 'Order',
 }
 

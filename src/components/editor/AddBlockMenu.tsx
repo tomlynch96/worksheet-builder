@@ -18,6 +18,7 @@ const BLOCK_OPTIONS: { type: BlockType; label: string; description: string; colo
   { type: 'question',           label: 'Question',              description: 'Numbered question with answer lines',          color: '#16a34a' },
   { type: 'multiple_choice',    label: 'Multiple choice',       description: 'A–D options with one correct answer',          color: '#0891b2' },
   { type: 'cloze',              label: 'Cloze activity',        description: 'Fill-in-the-blanks with a word bank',          color: '#db2777' },
+  { type: 'labelled_diagram',   label: 'Labelled diagram',      description: 'Pupils label a diagram; labels show on the answers', color: '#a21caf' },
   { type: 'match_them_up',      label: 'Match them up',         description: 'Draw lines between terms and definitions',     color: '#7c3aed' },
   { type: 'order_steps',        label: 'Order the steps',       description: 'Sequence jumbled steps into correct order',    color: '#4338ca' },
   { type: 'information',        label: 'Information',           description: 'Highlighted background knowledge block',       color: '#b45309' },
@@ -56,6 +57,8 @@ function makeBlock(type: BlockType): Block {
       ]}
     case 'cloze':
       return { id, type, heading: 'Fill in the blanks using the words in the box.', text: '', showWordBank: true }
+    case 'labelled_diagram':
+      return { id, type, heading: 'Label the diagram using the words in the box.', svg: '', labels: [], showLabelBank: true, size: 'medium' }
     case 'order_steps':
       return { id, type, heading: 'Number these steps 1 to … in the correct order.', steps: ['', '', ''] }
     case 'data':
@@ -213,14 +216,16 @@ export function AddBlockMenu({ afterId, dispatch, onAdded, worksheetContext }: P
                       <span className="add-block-desc">{opt.description}</span>
                     </span>
                   </button>
-                  <button
-                    type="button"
-                    className="add-block-ai-btn"
-                    title={`Fill ${opt.label} with AI`}
-                    onClick={e => startAIFill(opt.type, e)}
-                  >
-                    ✦
-                  </button>
+                  {opt.type !== 'labelled_diagram' && (
+                    <button
+                      type="button"
+                      className="add-block-ai-btn"
+                      title={`Fill ${opt.label} with AI`}
+                      onClick={e => startAIFill(opt.type, e)}
+                    >
+                      ✦
+                    </button>
+                  )}
                 </div>
               ))
             )}

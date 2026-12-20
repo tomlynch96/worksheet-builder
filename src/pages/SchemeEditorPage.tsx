@@ -50,7 +50,7 @@ function computeTopicColumns(topics: SchemeTopic[]): Map<string, number> {
 
 // ── Question extraction for recall ───────────────────────────────────────────
 
-const RECALL_TYPES = new Set(['question', 'multiple_choice', 'cloze', 'match_them_up', 'order_steps'])
+const RECALL_TYPES = new Set(['question', 'multiple_choice', 'cloze', 'labelled_diagram', 'match_them_up', 'order_steps'])
 
 interface ExtractedItem { worksheetId: string; block: Block; marks: number; attachedBlocks: Block[] }
 

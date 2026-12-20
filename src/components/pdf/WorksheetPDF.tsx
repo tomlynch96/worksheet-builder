@@ -136,7 +136,7 @@ const s = StyleSheet.create({
 })
 
 // ── Helper ────────────────────────────────────────────────
-const NUMBERED_TYPES = new Set(['question', 'multiple_choice', 'match_them_up', 'cloze', 'order_steps'])
+const NUMBERED_TYPES = new Set(['question', 'multiple_choice', 'match_them_up', 'cloze', 'labelled_diagram', 'order_steps'])
 
 function getQuestionNumber(blocks: Block[], id: string): number {
   let n = 0
@@ -724,7 +724,7 @@ function PDFMarkSchemeSection({ worksheet }: { worksheet: Worksheet }) {
     )
   )
   const msBlocks = worksheet.blocks.filter(b =>
-    ['question', 'multiple_choice', 'cloze', 'match_them_up', 'order_steps'].includes(b.type)
+    ['question', 'multiple_choice', 'cloze', 'labelled_diagram', 'match_them_up', 'order_steps'].includes(b.type)
   )
   const standaloneDataWithHidden = worksheet.blocks.filter(b =>
     b.type === 'data' && !attachedIds.has(b.id) && ((b as DataBlock).hiddenCells ?? []).length > 0

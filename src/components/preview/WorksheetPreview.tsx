@@ -1,8 +1,9 @@
 import katex from 'katex'
 import 'katex/contrib/mhchem'
 import { useRef, useLayoutEffect, useEffect, useState, type RefObject } from 'react'
-import type { Worksheet, Block, HeaderBlock, InstructionsBlock, QuestionBlock, WorkedExampleBlock, FigureBlock, SpacerBlock, InformationBlock, MatchThemUpBlock, ClozeBlock, OrderStepsBlock, MultipleChoiceBlock, DataBlock, NumericalAnswersBlock } from '../../types/worksheet'
+import type { Worksheet, Block, HeaderBlock, InstructionsBlock, QuestionBlock, WorkedExampleBlock, FigureBlock, SpacerBlock, InformationBlock, MatchThemUpBlock, ClozeBlock, LabelledDiagramBlock, OrderStepsBlock, MultipleChoiceBlock, DataBlock, NumericalAnswersBlock } from '../../types/worksheet'
 import { renderDiagram, svgDataUrl } from '../../utils/diagramSvg'
+import { renderLabelledDiagram, labelledDiagramMarks, plainLabel } from '../../utils/labelledDiagram'
 import { seededShuffle, clozeToDisplayParts, extractClozeWords } from '../../utils/shuffle'
 import { splitIntoPages, estimateBlockHeight, type PageBlock } from '../../utils/pagination'
 import { computeGraphLayout, toSvgCoords, catmullRomPath, computeBarLayout } from '../../utils/graphLayout'
@@ -10,7 +11,7 @@ import { computeTotalMarks, questionMarksList } from '../../utils/marks'
 import { offeringLabel } from '../../data/qualifications'
 import './WorksheetPreview.css'
 
-const NUMBERED_TYPES = new Set(['question', 'multiple_choice', 'match_them_up', 'cloze', 'order_steps'])
+const NUMBERED_TYPES = new Set(['question', 'multiple_choice', 'match_them_up', 'cloze', 'labelled_diagram', 'order_steps'])
 
 function getQuestionNumber(blocks: Block[], id: string): number {
   let n = 0
@@ -383,6 +384,41 @@ function PreviewCloze({ block, num, blocks }: { block: ClozeBlock; num: number; 
             )
         }
       </p>
+    </div>
+  )
+}
+
+const LABELLED_HEIGHTS: Record<LabelledDiagramBlock['size'], number> = { small: 200, medium: 300, large: 440 }
+
+function LabelledDiagramImage({ block, mode }: { block: LabelledDiagramBlock; mode: 'question' | 'answer' }) {
+  if (!block.svg) return <p className="pr-placeholder" style={{ textAlign: 'center' }}>Add a diagram…</p>
+  const { svg } = renderLabelledDiagram(block.svg, block.labels, mode)
+  return (
+    <div className="pr-figure pr-labelled-figure">
+      <img src={svgDataUrl(svg)} alt={plainLabel(block.caption ?? '') || 'Diagram to label'} className="pr-figure-image" style={{ maxHeight: LABELLED_HEIGHTS[block.size] }} />
+      {block.caption && <span className="pr-figure-label">{block.caption}</span>}
+    </div>
+  )
+}
+
+function PreviewLabelledDiagram({ block, num, ms = false }: { block: LabelledDiagramBlock; num: number; ms?: boolean }) {
+  const words = seededShuffle(block.labels.map(l => plainLabel(l.text)).filter(Boolean), block.id)
+  const marks = labelledDiagramMarks(block)
+  return (
+    <div className="pr-labelled">
+      <div className="pr-question-stem" style={{ marginBottom: 8 }}>
+        <span className="pr-q-num">{num}.</span>
+        <span className="pr-q-text">
+          {block.heading ? <RichText html={block.heading} /> : <em className="pr-placeholder">Label the diagram.</em>}
+        </span>
+        {!ms && marks > 0 && <span className="pr-marks">[{marks} mark{marks !== 1 ? 's' : ''}]</span>}
+      </div>
+      {!ms && block.showLabelBank && words.length > 0 && (
+        <div className="pr-word-bank">
+          {words.map((w, i) => <span key={i} className="pr-word-bank-word">{w}</span>)}
+        </div>
+      )}
+      <LabelledDiagramImage block={block} mode={ms ? 'answer' : 'question'} />
     </div>
   )
 }
@@ -958,6 +994,7 @@ function PreviewBlock({ block, blocks, mode, showLines }: { block: PageBlock; bl
       case 'question':        return <PreviewQuestionMS block={block} blocks={blocks} num={num} isContinuation={isContinuation} />
       case 'multiple_choice': return <PreviewMultipleChoiceMS block={block} num={num} />
       case 'cloze':           return <PreviewClozeMS block={block} num={num} />
+      case 'labelled_diagram': return <PreviewLabelledDiagram block={block} num={num} ms />
       case 'match_them_up':   return <PreviewMatchThemUpMS block={block} num={num} />
       case 'order_steps':     return <PreviewOrderStepsMS block={block} num={num} />
       case 'data': {
@@ -978,6 +1015,7 @@ function PreviewBlock({ block, blocks, mode, showLines }: { block: PageBlock; bl
     case 'information':     return <PreviewInformation block={block} blocks={blocks} />
     case 'match_them_up':   return <PreviewMatchThemUp block={block} num={num} blocks={blocks} />
     case 'cloze':           return <PreviewCloze block={block} num={num} blocks={blocks} />
+    case 'labelled_diagram': return <PreviewLabelledDiagram block={block} num={num} />
     case 'order_steps':     return <PreviewOrderSteps block={block} num={num} blocks={blocks} />
     case 'figure':             return <PreviewFigure block={block} />
     case 'spacer':             return <PreviewSpacer block={block} />

@@ -76,13 +76,13 @@ These fields accept simple HTML: question and part **stems**, **mark schemes**, 
 - Unicode is fine and usually simplest: `λ`, `Ω`, `θ`, `°`, `×`, `²`, `³`, `⁻¹`, `10⁸`, `→`, `⇌`, `±`.
 - **Inline maths** (rendered with KaTeX): `<span data-type="math" data-latex="E_k = \tfrac{1}{2}mv^2"></span>`. Remember JSON escaping: in the file, a backslash is written `\\`.
 - **Chemical formulae and equations** (mhchem): `<span data-type="chem" data-chem="2H2 + O2 -> 2H2O"></span>`.
-- **Plain text only** (no HTML) in: cloze `text`, data table cells/column labels, `numericalAnswer`, figure `caption`.
+- **Plain text only** (no HTML) in: cloze `text`, labelled diagram label `text`, data table cells/column labels, `numericalAnswer`, figure `caption`.
 
 ---
 
 ## 4. Block reference
 
-The site auto-computes marks for cloze (one per blank), match_them_up (one per pair) and order_steps (one per step).
+The site auto-computes marks for cloze (one per blank), labelled_diagram (one per label), match_them_up (one per pair) and order_steps (one per step).
 
 ### header (required, first)
 ```json
@@ -164,6 +164,21 @@ Place it just before the practice it models. Optional `"attachedFigureId"`.
   "showWordBank": true }
 ```
 Square brackets mark each blank. The word bank is shuffled automatically. Plain text only in `text`.
+
+### labelled_diagram: pupils label a diagram
+```json
+{ "id": "lbl-001", "type": "labelled_diagram", "heading": "Label the parts of the animal cell using the words in the box.",
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"600\" height=\"360\" viewBox=\"0 0 600 360\"><ellipse cx=\"300\" cy=\"180\" rx=\"150\" ry=\"110\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.5\"/><circle cx=\"300\" cy=\"180\" r=\"40\" fill=\"#d9d9d9\" stroke=\"#000\" stroke-width=\"2.5\"/><line x1=\"300\" y1=\"180\" x2=\"470\" y2=\"60\" stroke=\"#000\" stroke-width=\"1.5\"/><line x1=\"440\" y1=\"215\" x2=\"490\" y2=\"300\" stroke=\"#000\" stroke-width=\"1.5\"/><line x1=\"220\" y1=\"140\" x2=\"130\" y2=\"60\" stroke=\"#000\" stroke-width=\"1.5\"/></svg>",
+  "labels": [ { "id": "lab-001", "text": "nucleus", "x": 470, "y": 60, "anchor": "start" },
+              { "id": "lab-002", "text": "cell membrane", "x": 490, "y": 300, "anchor": "start" },
+              { "id": "lab-003", "text": "cytoplasm", "x": 130, "y": 60, "anchor": "end" } ],
+  "showLabelBank": true, "size": "medium" }
+```
+- Draw the `svg` **without the label words**: just the object and a leader line from each part out to where its label goes. Same SVG rules and exam style as section 6 (viewBox required, no forbidden elements, no `{{placeholders}}`).
+- Each label's `x`, `y` (viewBox units) is the **end of its leader line**. The site draws a box there: an empty box on the worksheet, and the box with the label in it on the mark scheme. `anchor` says which way the box extends from that point: `"start"` puts the box to the right of the point (labels on the right of the drawing), `"end"` to the left, `"middle"` (default) centres it. On a 600 px wide drawing a box is about 40 px tall and 13 px wide per letter of the longest label (about 190 px for "cell membrane"); leave that space clear beyond each point, and keep the points inside the viewBox.
+- Any `<text>` left in the SVG is shown to pupils, so never draw an answer label there. Values or given labels pupils need (e.g. a scale) can stay as text.
+- `showLabelBank` (default `true`) prints the labels shuffled in a box above the diagram; set it `false` for recall without prompts. 3–8 labels, plain text, each different. Optional `"caption"`. Sizes `small` / `medium` / `large`.
+- This block is a question in its own right: don't attach it to anything, and don't also add a figure of the same diagram.
 
 ### match_them_up
 ```json
@@ -287,7 +302,7 @@ Don't set `imageData` or `imageUrl` yourself. Those are for images the teacher u
 
 ## 7. Marks, length and the printed page
 
-- **Total marks:** the site adds up every `marks` (parts for multi-part questions), plus automatic marks for cloze, match and order blocks.
+- **Total marks:** the site adds up every `marks` (parts for multi-part questions), plus automatic marks for cloze, labelled diagram, match and order blocks.
 - **Page budget:** an A4 page holds about 990 px of content. Rough heights:
   - header 150
   - instructions 44 + 22 per item
@@ -296,6 +311,7 @@ Don't set `imageData` or `imageUrl` yourself. Those are for images the teacher u
   - multiple choice 48 + 26 per option
   - match 44 + 46 per pair
   - cloze about 120
+  - labelled diagram 48 + 48 for the label bank + 200 / 300 / 440 (small / medium / large)
   - table 62 + 22 per row
   - graph 340
   - figure 114 / 174 / 234 (small / medium / large)
@@ -364,6 +380,7 @@ Every sheet starts **header → instructions → information** (key facts, or th
 - [ ] `numericalAnswer` is set (number only, no units) for every single-number answer, and the arithmetic is correct to sensible significant figures.
 - [ ] Mark schemes, table values and diagram labels all agree with each other.
 - [ ] SVG diagrams: every `{{key}}` has exactly one variable, no forbidden elements, labels clear of lines, and question text uses the same values.
+- [ ] Labelled diagrams: no answer words drawn in the SVG, each label point sits at the end of its leader line, and there is room for every box.
 - [ ] Command words, notation and units match the exam board and level.
 - [ ] A numerical_answers block is last if the sheet has calculations.
 

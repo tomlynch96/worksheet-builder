@@ -21,8 +21,8 @@ export function blockLabel(blocks: Block[], id: string | null): string {
   const i = blocks.findIndex(b => b.id === id)
   if (i < 0) return 'A block that has since been removed'
   const b = blocks[i] as Block & Record<string, unknown>
-  const qNum = blocks.slice(0, i + 1).filter(x => ['question', 'multiple_choice', 'cloze', 'match_them_up', 'order_steps'].includes(x.type)).length
-  const kind = ['question', 'multiple_choice', 'cloze', 'match_them_up', 'order_steps'].includes(b.type) ? `Question ${qNum}` : b.type.replace(/_/g, ' ')
+  const qNum = blocks.slice(0, i + 1).filter(x => ['question', 'multiple_choice', 'cloze', 'labelled_diagram', 'match_them_up', 'order_steps'].includes(x.type)).length
+  const kind = ['question', 'multiple_choice', 'cloze', 'labelled_diagram', 'match_them_up', 'order_steps'].includes(b.type) ? `Question ${qNum}` : b.type.replace(/_/g, ' ')
   const raw = [b.stem, b.question, b.text, b.title, b.content].find(v => typeof v === 'string') as string | undefined
   const words = raw ? raw.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() : ''
   return words ? `${kind}: ${words.slice(0, 60)}${words.length > 60 ? '…' : ''}` : kind.charAt(0).toUpperCase() + kind.slice(1)

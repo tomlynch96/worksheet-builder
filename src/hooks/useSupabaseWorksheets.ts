@@ -27,7 +27,7 @@ export interface WorksheetEntry {
   worksheet: Worksheet
 }
 
-const QUESTION_TYPES = new Set(['question', 'multiple_choice', 'cloze', 'match_them_up', 'order_steps'])
+const QUESTION_TYPES = new Set(['question', 'multiple_choice', 'cloze', 'labelled_diagram', 'match_them_up', 'order_steps'])
 
 function rowToEntry(row: Record<string, unknown>): WorksheetEntry {
   const blocks = (row.blocks as unknown[]) ?? []

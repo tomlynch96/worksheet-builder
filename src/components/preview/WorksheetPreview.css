@@ -422,6 +422,15 @@
   margin-bottom: 18px;
 }
 
+.pr-labelled {
+  margin-bottom: 18px;
+}
+
+.pr-labelled-figure {
+  padding: 4px 0 0;
+  margin-bottom: 0;
+}
+
 .pr-word-bank {
   display: flex;
   flex-wrap: wrap;

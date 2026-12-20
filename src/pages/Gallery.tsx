@@ -11,6 +11,7 @@ const BLOCK_TYPE_LABELS: Record<string, { label: string; color: string }> = {
   information:     { label: 'Info',    color: '#b45309' },
   match_them_up:   { label: 'Match',   color: '#7c3aed' },
   cloze:           { label: 'Cloze',   color: '#db2777' },
+  labelled_diagram: { label: 'Label', color: '#a21caf' },
   order_steps:     { label: 'Order',   color: '#4338ca' },
   figure:          { label: 'Fig',     color: '#475569' },
   data:            { label: 'Data',    color: '#0d9488' },

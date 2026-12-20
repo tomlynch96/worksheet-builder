@@ -13,6 +13,7 @@ export const BLOCK_NAMES: Record<string, string> = {
   information: 'Information',
   match_them_up: 'Match Them Up',
   cloze: 'Cloze Activity',
+  labelled_diagram: 'Labelled Diagram',
   order_steps: 'Order the Steps',
   figure: 'Figure',
   data: 'Data / Graph',
@@ -86,7 +87,7 @@ interface EditRow {
   stems_edited: number
 }
 
-const QUESTION_TYPES = new Set(['question', 'multiple_choice', 'cloze', 'match_them_up', 'order_steps'])
+const QUESTION_TYPES = new Set(['question', 'multiple_choice', 'cloze', 'labelled_diagram', 'match_them_up', 'order_steps'])
 
 function subjectOf(qualId: string | null): string {
   if (!qualId) return 'Science'

@@ -11,6 +11,7 @@ const BLOCK_LABELS: Record<string, { label: string; color: string }> = {
   worked_example:  { label: 'Worked Example',  color: '#c2410c' },
   information:     { label: 'Information',     color: '#b45309' },
   cloze:           { label: 'Gap Fill',        color: '#db2777' },
+  labelled_diagram: { label: 'Labelled Diagram', color: '#a21caf' },
   match_them_up:   { label: 'Match-Up',        color: '#7c3aed' },
   order_steps:     { label: 'Order Steps',     color: '#4338ca' },
   figure:          { label: 'Figure',          color: '#475569' },
@@ -24,6 +25,7 @@ function blockSummary(block: Block): string {
     case 'worked_example':  return (block as WorkedExampleBlock).title || 'Worked example'
     case 'information':     return (block as InformationBlock).heading || 'Information'
     case 'cloze':           return (block as ClozeBlock).heading || 'Gap fill'
+    case 'labelled_diagram': return block.heading || 'Label the diagram'
     case 'match_them_up':   return (block as MatchThemUpBlock).heading || 'Match-up'
     case 'order_steps':     return (block as OrderStepsBlock).heading || 'Order steps'
     case 'figure':          return (block as FigureBlock).caption || 'Figure'

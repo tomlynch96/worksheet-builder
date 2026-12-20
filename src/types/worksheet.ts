@@ -126,6 +126,31 @@ export interface OrderStepsBlock {
   attachedFigureId?: string
 }
 
+// One label on a labelled diagram, positioned in the SVG's viewBox units.
+// (x, y) is where the label box sits: its centre for anchor "middle" (default),
+// its left edge for "start" and its right edge for "end", vertically centred.
+export interface DiagramLabel {
+  id: string
+  text: string
+  x: number
+  y: number
+  anchor?: 'start' | 'middle' | 'end'
+}
+
+// An SVG drawn without its labels, plus the labels laid over it. Pupils see an
+// empty box at each label position (and, optionally, a shuffled label bank);
+// the mark scheme shows the labels in place.
+export interface LabelledDiagramBlock {
+  id: string
+  type: 'labelled_diagram'
+  heading: string
+  svg: string                   // sanitised SVG with leader lines, no label text
+  labels: DiagramLabel[]
+  showLabelBank: boolean
+  size: 'small' | 'medium' | 'large'
+  caption?: string
+}
+
 export interface MultipleChoiceBlock {
   id: string
   type: 'multiple_choice'
@@ -186,6 +211,7 @@ export type Block =
   | InformationBlock
   | MatchThemUpBlock
   | ClozeBlock
+  | LabelledDiagramBlock
   | OrderStepsBlock
   | MultipleChoiceBlock
   | DataBlock

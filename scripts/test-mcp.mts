@@ -190,6 +190,21 @@ ok(!ask.isError && db.comments[1].status === 'open' && db.comments[1].reply.incl
 const theirs = await call('amend_worksheet', { worksheet_id: '44444444-4444-4444-8444-444444444444', note: 'x', changes: [{ op: 'delete', block_id: 'q-001' }] })
 ok(theirs.isError, 'cannot amend another teacher\'s sheet')
 
+// Labelled diagram: labels hidden on the sheet, one mark each
+const ldSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360"><circle cx="300" cy="180" r="100" fill="none" stroke="#000"/><line x1="300" y1="180" x2="470" y2="60" stroke="#000"/><line x1="200" y1="180" x2="120" y2="300" stroke="#000"/></svg>'
+const ldBlock = { id: 'lbl-001', type: 'labelled_diagram', heading: 'Label the diagram.', svg: ldSvg, labels: [
+  { text: 'nucleus', x: 470, y: 60, anchor: 'start' }, { text: 'cell membrane', x: 120, y: 300, anchor: 'end' }] }
+const withLd = JSON.parse(JSON.stringify(wave)); delete withLd.id; withLd.blocks.splice(2, 0, ldBlock)
+const ldSaved = await call('save_worksheet', { worksheet: withLd })
+ok(!ldSaved.isError, 'labelled_diagram saved', txt(ldSaved))
+const ldRow = db.worksheets.find(w => w.id === ldSaved.structuredContent?.id)
+const ldStored = ldRow?.blocks.find((b: any) => b.type === 'labelled_diagram')
+ok(ldStored?.showLabelBank === true && ldStored.size === 'medium' && ldStored.labels.every((l: any) => l.id), 'labelled_diagram defaults filled in (label bank shown)')
+ok(ldSaved.structuredContent?.summary?.totalMarks === 36 || txt(ldSaved).includes('36 marks'), 'labelled_diagram adds a mark per label', ldSaved.structuredContent?.summary)
+const ldBad = JSON.parse(JSON.stringify(withLd)); ldBad.blocks[2].labels[0].x = 900
+const ldBadRes = await call('save_worksheet', { worksheet: ldBad })
+ok(ldBadRes.isError && txt(ldBadRes).includes('outside the viewBox'), 'label outside the viewBox rejected')
+
 const bp = await client.getPrompt({ name: 'build-book', arguments: { board: 'WJEC' } })
 ok((bp.messages[0].content as any).text.includes('get_book_plan'), 'build-book prompt')
 
