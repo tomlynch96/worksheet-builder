@@ -65,15 +65,16 @@ The site auto-computes marks for cloze (one per blank), labelled_diagram (one pe
 { "id": "hdr-001", "type": "header",
   "title": "The wave equation", "topic": "Waves",
   "qualification": "gcse-physics", "examBoard": "AQA", "tier": "higher", "specPoint": "P6.2",
-  "showName": true, "showDate": true, "showClass": true, "showTotalMarks": true }
+  "showName": false, "showDate": false, "showClass": false, "showTotalMarks": true }
 ```
 - `qualification`: a **course id** from the taxonomy (e.g. `gcse-physics`, `alevel-physics`). It must be offered by that `examBoard`.
 - `examBoard`: one of the boards listed for that course: `AQA`, `OCR`, `Edexcel`, `WJEC`, `Pearson` or `IB`.
 - `specPoint`: a **point ref** copied exactly from that course and board's list in the taxonomy (e.g. `P6.2`, `4.2.1`, `3.6.1.1`). This is what files the sheet in the library.
 - `tier`: `foundation` or `higher` for GCSE; `both` for KS3, A level and IB, or a GCSE sheet for both tiers.
 - `title` is printed big; `topic` is a short subtitle.
+- `showName`, `showDate`, `showClass`: keep them `false` (the default) unless the teacher asks for name, date or class lines.
 
-### instructions
+### instructions (only when the teacher asks)
 ```json
 { "id": "ins-001", "type": "instructions",
   "items": ["Answer all questions.", "Show your working for all calculations.", "The marks for each question are shown in brackets."] }
@@ -312,7 +313,7 @@ Only use this when the teacher asks for an exam paper.
 
 ## 9. Defaults when the teacher doesn't specify
 
-Every sheet starts **header → instructions → information** (key facts, or the equations being practised with symbols and units).
+Every sheet starts **header → information** (key facts, or the equations being practised with symbols and units). Don't add an instructions block unless the teacher asks for one.
 
 - **Knowledge recall:**
   - an information block with all key terms

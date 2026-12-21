@@ -50,7 +50,7 @@ Every worksheet is a JSON object:
 
 **header**
 \`\`\`
-{ "id": "...", "type": "header", "title": "Forces and Motion", "topic": "Newton's Laws", "examBoard": "AQA", "tier": "higher", "showName": true, "showDate": true, "showClass": true }
+{ "id": "...", "type": "header", "title": "Forces and Motion", "topic": "Newton's Laws", "examBoard": "AQA", "tier": "higher", "showName": false, "showDate": false, "showClass": false }
 \`\`\`
 - examBoard: "AQA" | "OCR" | "Edexcel" | "WJEC"
 - tier: "higher" | "foundation" | "both"
@@ -138,7 +138,7 @@ Every worksheet is a JSON object:
 ## Rules
 
 1. Generate unique IDs like "id-001", "id-002", etc.
-2. Always start with a header block, then an instructions block.
+2. Always start with a header block. Do not add an instructions block unless the teacher asks for one.
 3. Every question and part needs a markScheme string using [1] notation.
 4. Use correct exam command words: describe, explain, calculate, state, suggest, evaluate.
 5. Output the raw JSON object only — no markdown fences, no explanation after it.`

@@ -205,20 +205,11 @@ export function EditorPage() {
               topic: topic || '',
               examBoard: (board as ExamBoard) || 'AQA',
               tier: 'higher' as Tier,
-              showName: true,
-              showDate: true,
-              showClass: true,
+              showName: false,
+              showDate: false,
+              showClass: false,
               qualification: qual || undefined,
               specPoint: spec || undefined,
-            },
-            {
-              id: crypto.randomUUID(),
-              type: 'instructions',
-              items: [
-                'Answer all questions.',
-                'Write your answers in the spaces provided.',
-                'The marks for each question are shown in brackets.',
-              ],
             },
           ],
         }

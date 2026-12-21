@@ -61,18 +61,9 @@ const INITIAL_WORKSHEET: Worksheet = {
       topic: 'Physics — Waves',
       examBoard: 'AQA',
       tier: 'higher',
-      showName: true,
-      showDate: true,
-      showClass: true,
-    },
-    {
-      id: crypto.randomUUID(),
-      type: 'instructions',
-      items: [
-        'Answer all questions.',
-        'Write your answers in the spaces provided.',
-        'The marks for each question are shown in brackets.',
-      ],
+      showName: false,
+      showDate: false,
+      showClass: false,
     },
   ],
 }
