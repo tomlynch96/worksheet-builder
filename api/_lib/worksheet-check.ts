@@ -146,7 +146,7 @@ export function checkWorksheet(input: unknown): CheckResult {
         if (i !== 0) errors.push(`${where}: the header must be the first block, and there must be only one.`)
         if (!isStr(b.title) || !b.title.trim()) errors.push(`${where}: "title" is required.`)
         if (!isStr(b.topic)) b.topic = ''
-        for (const k of ['showName', 'showDate', 'showClass'] as const) if (typeof b[k] !== 'boolean') b[k] = true
+        for (const k of ['showName', 'showDate', 'showClass'] as const) if (typeof b[k] !== 'boolean') b[k] = false
         if (!['foundation', 'higher', 'both'].includes(b.tier)) errors.push(`${where}: "tier" must be "foundation", "higher" or "both".`)
         if (b.exam !== undefined) {
           if (!isObj(b.exam) || !Array.isArray(b.exam.instructions) || !Array.isArray(b.exam.information)) {

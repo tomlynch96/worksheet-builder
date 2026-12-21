@@ -251,21 +251,16 @@ export function NewSheetWizard({ onGenerated, onCancel }: Props) {
       tier: 'higher' as const,
       qualification: selectedCourse.qualification_id,
       specPoint: selectedPoint || freeText || '',
-      showName: true,
-      showDate: true,
-      showClass: true,
-    }
-    const instructionsBlock = {
-      id: crypto.randomUUID(),
-      type: 'instructions' as const,
-      items: ['Answer all questions.', 'Marks are shown in brackets.'],
+      showName: false,
+      showDate: false,
+      showClass: false,
     }
     const questionBlocks = lesson.exitQuiz
       .filter(q => !oakQuestionNeedsImage(q))
       .flatMap(q => oakQuestionToBlocks(q))
     const worksheet: Worksheet = {
       id: crypto.randomUUID(),
-      blocks: [headerBlock, instructionsBlock, ...questionBlocks],
+      blocks: [headerBlock, ...questionBlocks],
     }
     onGenerated(worksheet, 'knowledge')
   }
@@ -293,20 +288,11 @@ export function NewSheetWizard({ onGenerated, onCancel }: Props) {
           topic: resolvedTitle,
           examBoard: selectedCourse.exam_board as import('../types/worksheet').ExamBoard,
           tier: 'higher',
-          showName: true,
-          showDate: true,
-          showClass: true,
+          showName: false,
+          showDate: false,
+          showClass: false,
           qualification: selectedCourse.qualification_id,
           specPoint: selectedPoint || freeText || undefined,
-        },
-        {
-          id: crypto.randomUUID(),
-          type: 'instructions',
-          items: [
-            'Answer all questions.',
-            'Write your answers in the spaces provided.',
-            'The marks for each question are shown in brackets.',
-          ],
         },
       ],
     }

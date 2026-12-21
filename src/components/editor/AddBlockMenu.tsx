@@ -34,7 +34,7 @@ function makeBlock(type: BlockType): Block {
   const id = crypto.randomUUID()
   switch (type) {
     case 'header':
-      return { id, type, title: 'Worksheet Title', topic: 'Topic', examBoard: 'AQA', tier: 'higher', showName: true, showDate: true, showClass: true }
+      return { id, type, title: 'Worksheet Title', topic: 'Topic', examBoard: 'AQA', tier: 'higher', showName: false, showDate: false, showClass: false }
     case 'instructions':
       return { id, type, items: ['Answer all questions.'] }
     case 'question':

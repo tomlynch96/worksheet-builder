@@ -19,9 +19,9 @@ Every worksheet is a JSON object: { "id": "<uuid>", "blocks": [ ... ] }
 
 ### Block types
 
-header: { "id":"...", "type":"header", "title":"...", "topic":"...", "examBoard":"AQA", "tier":"higher", "showName":true, "showDate":true, "showClass":true }
+header: { "id":"...", "type":"header", "title":"...", "topic":"...", "examBoard":"AQA", "tier":"higher", "showName":false, "showDate":false, "showClass":false }
 
-instructions: { "id":"...", "type":"instructions", "items":["Answer all questions.", "Show your working.", "Marks are shown in brackets."] }
+instructions: { "id":"...", "type":"instructions", "items":["..."] }  (only when the teacher asks for instructions)
 
 question (multi-part):
 { "id":"...", "type":"question", "stem":"...", "marks":0, "lines":0,
@@ -164,7 +164,7 @@ spacer: { "id":"...", "type":"spacer", "size":"small" }
 ## Rules
 1. Use short IDs: "id-001", "id-002", "part-001", "item-001" etc. Every array item needs a unique id.
    CRITICAL — ID consistency: the id you assign to a block MUST exactly match every linkedDataId, attachedDataId, and attachedDataIds reference to that block elsewhere in the worksheet. Never copy the example IDs (data-001, data-002, q-001) literally — generate your own unique short IDs (e.g. "tbl-001", "gph-001") and use those same IDs in all cross-references. If you create a table with "id":"tbl-001", the linked graph MUST have "linkedDataId":"tbl-001" and the question MUST have "attachedDataIds":["tbl-001","gph-001"]. Mismatched IDs cause the graph to be blank and the attachment to break.
-2. Always start: header block → instructions block → information block (key facts).
+2. Always start: header block → information block (key facts). Do NOT add an instructions block unless the teacher asks for one. Leave showName, showDate and showClass false unless the teacher asks for them.
 3. Every question / part must have a markScheme using [1] notation.
 4. Use correct exam command words: state, give, describe, explain, calculate, suggest, evaluate.
 5. Output ONLY the raw JSON object — no markdown fences, no text before or after it.
@@ -204,7 +204,7 @@ PEDAGOGICAL RULES — follow exactly:
 6. All markScheme fields must show full working with [marks].
 7. Every calculation question MUST have a "numericalAnswer" field set to the plain numeric answer (no units).
 8. End the worksheet with a numerical_answers block: { "id":"id-na", "type":"numerical_answers", "heading":"Numerical answers" }
-9. The worksheet structure must be EXACTLY: header → instructions → information → worked_example → [calculation question blocks] → numerical_answers. Do NOT add any other block types (cloze, match_them_up, information, order_steps, etc.) anywhere in the worksheet.
+9. The worksheet structure must be EXACTLY: header → information → worked_example → [calculation question blocks] → numerical_answers. Do NOT add any other block types (cloze, match_them_up, information, order_steps, etc.) anywhere in the worksheet.
 ${FORMATTING_RULES}
 ${WORKSHEET_FORMAT}`
 }
@@ -246,7 +246,7 @@ const SYSTEM_CUSTOM = `You are building a complete science worksheet for seconda
 PEDAGOGICAL RULES — how to decide what to build:
 
 1. The teacher's brief is the authority. Follow it on content, length, structure, activity types, difficulty and tier.
-2. Where the brief is silent, follow this teacher's exemplar worksheets and known preferences (sections above). Where those are silent too, default to: header → instructions → a short information block → activities that progress from recall, to application, to an extended response.
+2. Where the brief is silent, follow this teacher's exemplar worksheets and known preferences (sections above). Where those are silent too, default to: header → a short information block (no instructions block unless asked for) → activities that progress from recall, to application, to an extended response.
 3. Choose freely from EVERY block type in the format guide — pick whatever best serves the brief:
    - information: key facts, equations with symbols and units, definitions
    - worked_example: a step-by-step model answer, placed just before the practice it models
