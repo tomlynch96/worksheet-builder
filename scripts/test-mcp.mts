@@ -83,6 +83,13 @@ ok(row.ai_generated === true && row.worksheet_type === 'maths' && JSON.stringify
 ok(row.spec_point === '4.6.1.2' && row.qualification_id === 'gcse-physics' && row.exam_board === 'AQA', 'taxonomy columns filled from header')
 ok(txt(saved).includes(`/share/${newId}`), 'link returned', txt(saved))
 
+ok(row.blocks[0].showLines === false, 'new sheets have answer lines off')
+const lined = JSON.parse(JSON.stringify(good)); lined.blocks[0].showLines = true
+const linedRes = await call('save_worksheet', { worksheet: lined })
+const linedAt = db.worksheets.findIndex(w => w.id === linedRes.structuredContent.id)
+ok(db.worksheets[linedAt].blocks[0].showLines === true, 'answer lines stay on when asked for')
+db.worksheets.splice(linedAt, 1)
+
 // Revise the unreviewed draft
 good.id = newId; good.blocks[0].title = 'The wave equation (revised)'
 const revised = await call('save_worksheet', { worksheet: good })

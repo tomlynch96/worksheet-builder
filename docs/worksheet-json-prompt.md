@@ -29,7 +29,7 @@ When the teacher asks for changes, return the **whole** updated file with the **
 
 - `id`: a **new random UUID v4** (8-4-4-4-12 lowercase hex) for every new worksheet. It is the worksheet's database key.
 - `blocks`: the worksheet in printed order. The first block is always the `header`.
-- Optional: `"showLines": false` prints the sheet without answer lines (rarely wanted).
+- Answer lines are **off by default**: pupils write in their books. Set `"showLines": true` on the header only when the teacher asks for lines to write on. Still give every question its `lines` value, so the teacher can switch lines on.
 - Strict JSON only: double quotes, no comments, no trailing commas.
 - **Block ids** are short unique strings: `hdr-001`, `q-001`, `tbl-001`, `fig-001`. **Every** id must be unique across the whole file, including question `parts` and match `items`.
 
@@ -65,7 +65,7 @@ The site auto-computes marks for cloze (one per blank), labelled_diagram (one pe
 { "id": "hdr-001", "type": "header",
   "title": "The wave equation", "topic": "Waves",
   "qualification": "gcse-physics", "examBoard": "AQA", "tier": "higher", "specPoint": "P6.2",
-  "showName": false, "showDate": false, "showClass": false, "showTotalMarks": true }
+  "showName": false, "showDate": false, "showClass": false, "showLines": false, "showTotalMarks": true }
 ```
 - `qualification`: a **course id** from the taxonomy (e.g. `gcse-physics`, `alevel-physics`). It must be offered by that `examBoard`.
 - `examBoard`: one of the boards listed for that course: `AQA`, `OCR`, `Edexcel`, `WJEC`, `Pearson` or `IB`.
@@ -284,7 +284,7 @@ Don't set `imageData` or `imageUrl` yourself. Those are for images the teacher u
   - header 150
   - instructions 44 + 22 per item
   - information about 72 plus its text
-  - question about 48 + (40 + 28 × lines) per part
+  - question about 48 + (40 + 28 × lines) per part, counting lines only when they are switched on
   - multiple choice 48 + 26 per option
   - match 44 + 46 per pair
   - cloze about 120

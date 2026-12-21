@@ -1,5 +1,6 @@
 import { useReducer, useEffect } from 'react'
 import type { Block, Worksheet } from '../types/worksheet'
+import { answerLinesShown, withAnswerLines } from '../utils/answerLines'
 
 export type WorksheetAction =
   | { type: 'ADD_BLOCK'; block: Block; afterId?: string }
@@ -45,7 +46,7 @@ function reducer(state: Worksheet, action: WorksheetAction): Worksheet {
     case 'LOAD_WORKSHEET':
       return action.worksheet
     case 'TOGGLE_LINES':
-      return { ...state, showLines: state.showLines === false ? true : false }
+      return withAnswerLines(state, !answerLinesShown(state))
   }
 }
 
@@ -64,6 +65,7 @@ const INITIAL_WORKSHEET: Worksheet = {
       showName: false,
       showDate: false,
       showClass: false,
+      showLines: false,
     },
   ],
 }

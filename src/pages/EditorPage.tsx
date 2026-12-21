@@ -13,6 +13,7 @@ import { ExamMarksNav } from '../components/exam/ExamMarksNav'
 import { ClaudeReviewBar, ClaudeReviewDialog } from '../components/ClaudeReview'
 import { SheetCommentsPanel, ClaudeAmendBar } from '../components/SheetComments'
 import { useSheetComments } from '../hooks/useSheetComments'
+import { answerLinesShown } from '../utils/answerLines'
 import { describeSpecPoint } from '../data/qualifications'
 import { useWorksheet } from '../hooks/useWorksheet'
 import { useSupabaseWorksheets } from '../hooks/useSupabaseWorksheets'
@@ -208,6 +209,7 @@ export function EditorPage() {
               showName: false,
               showDate: false,
               showClass: false,
+              showLines: false,
               qualification: qual || undefined,
               specPoint: spec || undefined,
             },
@@ -500,11 +502,11 @@ export function EditorPage() {
       </button>
 
       <button
-        className={`btn-topbar${worksheet.showLines === false ? ' btn-topbar--active' : ''}`}
+        className={`btn-topbar${!answerLinesShown(worksheet) ? ' btn-topbar--active' : ''}`}
         onClick={() => dispatch({ type: 'TOGGLE_LINES' })}
         title="Toggle answer lines"
       >
-        {worksheet.showLines === false ? 'Show lines' : 'Hide lines'}
+        {!answerLinesShown(worksheet) ? 'Show lines' : 'Hide lines'}
       </button>
 
       <button

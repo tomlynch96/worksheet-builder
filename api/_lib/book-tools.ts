@@ -322,6 +322,7 @@ function applyChanges(blocks: Row[], changes: Change[], opts: { lenient?: boolea
         delete next.image
         next.imageData = old.imageData; next.imageUrl = old.imageUrl
       }
+      if (old.type === 'header' && next.type === 'header' && next.showLines === undefined && old.showLines !== undefined) next.showLines = old.showLines
       out[at] = next
     } else {
       out.splice(at + 1, 0, ch.block)

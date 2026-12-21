@@ -14,6 +14,7 @@ export interface HeaderBlock {
   showDate: boolean
   showClass: boolean
   showTotalMarks?: boolean
+  showLines?: boolean        // answer lines; unset → shown (sheets made before lines went off by default)
   qualification?: string
   specPoint?: string
   exam?: ExamCover          // set → the header renders as a full exam front page
@@ -230,6 +231,6 @@ export interface OakContext {
 export interface Worksheet {
   id: string
   blocks: Block[]
-  showLines?: boolean
+  showLines?: boolean        // unsaved override of the header's showLines; read via answerLinesShown()
   oakContext?: OakContext
 }

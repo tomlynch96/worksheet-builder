@@ -1,4 +1,4 @@
-import type { Worksheet, Block, QuestionBlock, MatchThemUpBlock, MatchItem, QuestionPart, OakContext } from '../types/worksheet'
+import type { Worksheet, Block, HeaderBlock, QuestionBlock, MatchThemUpBlock, MatchItem, QuestionPart, OakContext } from '../types/worksheet'
 import type { WorksheetExemplar } from './generationGuidance'
 
 const API_URL = '/api/generate-worksheet'
@@ -141,8 +141,8 @@ export async function generateWorksheet(params: {
   // Ensure spec metadata is always present in the header block
   const blocks = sanitised.blocks.map(b => {
     if (b.type === 'header') {
-      const h = b as { qualification?: string; specPoint?: string }
-      return { ...b, qualification: h.qualification || params.qualification, specPoint: h.specPoint || params.specPoint }
+      const h = b as { qualification?: string; specPoint?: string; showLines?: boolean }
+      return { ...b, qualification: h.qualification || params.qualification, specPoint: h.specPoint || params.specPoint, showLines: h.showLines ?? false }
     }
     return b
   })
@@ -261,5 +261,9 @@ export async function editWorksheetWithAI(params: {
   const raw = await callAPI({ mode: 'edit', ...params })
   const parsed = JSON.parse(raw) as Worksheet
   if (!parsed.id || !Array.isArray(parsed.blocks)) throw new Error('Invalid worksheet returned by AI.')
-  return sanitiseWorksheet(parsed)
+  // The AI may drop the header's answer-lines setting; keep the sheet's own
+  const edited = sanitiseWorksheet(parsed)
+  const before = params.worksheet.blocks.find((b): b is HeaderBlock => b.type === 'header')?.showLines
+  if (before === undefined) return edited
+  return { ...edited, blocks: edited.blocks.map(b => b.type === 'header' ? { ...b, showLines: b.showLines ?? before } : b) }
 }
