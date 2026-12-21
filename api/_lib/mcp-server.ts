@@ -212,7 +212,7 @@ export function buildServer(ctx: ServerContext): McpServer {
       worksheet: z.object({
         id: z.string().optional().describe('Leave out for a new worksheet'),
         blocks: z.array(z.record(z.string(), z.unknown())).min(1),
-        showLines: z.boolean().optional(),
+        showLines: z.boolean().optional().describe('Print answer lines. Default false; true only when the teacher asks for lines.'),
       }).passthrough(),
       worksheet_type: z.enum(['knowledge', 'practical', 'maths', 'custom']).optional().describe('The kind of sheet, for the site’s quality tracking. Default custom.'),
       concept_id: z.string().optional().describe('Study books: the concept this sheet is the master for (from get_book_plan / get_concept). Linked only if the concept has no master yet.'),
@@ -230,6 +230,12 @@ export function buildServer(ctx: ServerContext): McpServer {
     if (existing && !(existing.source === 'mcp' && existing.needs_review)) {
       return problem('That worksheet has been reviewed or edited by the teacher on the site, so it can no longer be replaced from Claude. Leave out the id to save your version as a new worksheet.')
     }
+
+    // Answer lines are off unless asked for; the choice is saved on the header.
+    const header = ws.blocks[0]
+    const savedHeader = Array.isArray(existing?.blocks) ? existing.blocks.find((b: Row) => b?.type === 'header') : undefined
+    if (typeof worksheet.showLines === 'boolean') header.showLines = worksheet.showLines
+    else if (typeof header.showLines !== 'boolean') header.showLines = existing ? savedHeader?.showLines ?? true : false
 
     const fields = {
       title: summary.title, topic: summary.topic, qualification_id: summary.qualification, exam_board: summary.examBoard,

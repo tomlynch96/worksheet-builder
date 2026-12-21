@@ -1,5 +1,6 @@
 import { forwardRef, useState, useCallback, useMemo } from 'react'
 import { WorksheetPreview } from './preview/WorksheetPreview'
+import { answerLinesShown } from '../utils/answerLines'
 import { splitIntoPages } from '../utils/pagination'
 import { getPDFRenderableBlocks } from './pdf/WorksheetPDF'
 import type { BookletEntry } from './pdf/BookletPDF'
@@ -19,7 +20,7 @@ interface Props {
 
 function estimatePageCount(entry: BookletEntry): number {
   const blocks = getPDFRenderableBlocks(entry.worksheet)
-  const pages = splitIntoPages(blocks, undefined, entry.worksheet.showLines !== false)
+  const pages = splitIntoPages(blocks, undefined, answerLinesShown(entry.worksheet))
   return Math.max(1, pages.length)
 }
 

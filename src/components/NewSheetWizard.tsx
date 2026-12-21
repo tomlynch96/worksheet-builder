@@ -254,6 +254,7 @@ export function NewSheetWizard({ onGenerated, onCancel }: Props) {
       showName: false,
       showDate: false,
       showClass: false,
+      showLines: false,
     }
     const questionBlocks = lesson.exitQuiz
       .filter(q => !oakQuestionNeedsImage(q))
@@ -291,6 +292,7 @@ export function NewSheetWizard({ onGenerated, onCancel }: Props) {
           showName: false,
           showDate: false,
           showClass: false,
+          showLines: false,
           qualification: selectedCourse.qualification_id,
           specPoint: selectedPoint || freeText || undefined,
         },

@@ -7,6 +7,7 @@ import { renderLabelledDiagram, labelledDiagramMarks, plainLabel } from '../../u
 import { seededShuffle, clozeToDisplayParts, extractClozeWords } from '../../utils/shuffle'
 import { splitIntoPages, estimateBlockHeight, type PageBlock } from '../../utils/pagination'
 import { computeGraphLayout, toSvgCoords, catmullRomPath, computeBarLayout } from '../../utils/graphLayout'
+import { answerLinesShown } from '../../utils/answerLines'
 import { computeTotalMarks, questionMarksList } from '../../utils/marks'
 import { offeringLabel } from '../../data/qualifications'
 import { screenScale } from '../../utils/mobileFit'
@@ -1064,6 +1065,7 @@ export function WorksheetPreview({ worksheet, selectedId, onSelect, onAttach, mo
   const containerRef = useRef<HTMLDivElement | null>(null)
   const reportedPageCountRef = useRef<number | null>(null)
 
+  const showLines = answerLinesShown(worksheet)
   const attachedIds = getAttachedBlockIds(worksheet.blocks)
   const renderableBlocks = worksheet.blocks.filter(b => !attachedIds.has(b.id))
 
@@ -1142,7 +1144,6 @@ export function WorksheetPreview({ worksheet, selectedId, onSelect, onAttach, mo
   }, [])
 
   const heightOf = (block: Block) => measuredHeights[block.id] ?? estimateBlockHeight(block)
-  const showLines = worksheet.showLines !== false
   const partHeightOf = (block: QuestionBlock, part: QuestionBlock['parts'][number]) => measuredPartHeights[`${block.id}:${part.id}`]
   const pages = splitIntoPages(renderableBlocks, heightOf, showLines, mode === 'markscheme', worksheet.blocks, partHeightOf)
 
@@ -1179,7 +1180,7 @@ export function WorksheetPreview({ worksheet, selectedId, onSelect, onAttach, mo
       >
         {renderableBlocks.map(block => (
           <div key={block.id}>
-            <PreviewBlock block={block} blocks={worksheet.blocks} mode={mode} showLines={worksheet.showLines !== false} />
+            <PreviewBlock block={block} blocks={worksheet.blocks} mode={mode} showLines={showLines} />
           </div>
         ))}
       </div>
@@ -1219,11 +1220,11 @@ export function WorksheetPreview({ worksheet, selectedId, onSelect, onAttach, mo
                     onDragOver={isDropZone ? e => e.preventDefault() : undefined}
                     onDrop={isDropZone ? e => { e.preventDefault(); onAttach!(draggingId!, block.id); setDraggingId(null) } : undefined}
                   >
-                    <PreviewBlock block={block} blocks={worksheet.blocks} mode={mode} showLines={worksheet.showLines !== false} />
+                    <PreviewBlock block={block} blocks={worksheet.blocks} mode={mode} showLines={showLines} />
                   </div>
                 )
               }
-              return <PreviewBlock key={blockKey} block={block} blocks={worksheet.blocks} mode={mode} showLines={worksheet.showLines !== false} />
+              return <PreviewBlock key={blockKey} block={block} blocks={worksheet.blocks} mode={mode} showLines={showLines} />
             })}
           </div>
         ))}

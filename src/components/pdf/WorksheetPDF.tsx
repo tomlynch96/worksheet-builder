@@ -17,6 +17,7 @@ Font.register({
 })
 import type { Worksheet, Block, HeaderBlock, InstructionsBlock, QuestionBlock, WorkedExampleBlock, FigureBlock, SpacerBlock, InformationBlock, MatchThemUpBlock, ClozeBlock, OrderStepsBlock, MultipleChoiceBlock, DataBlock, NumericalAnswersBlock } from '../../types/worksheet'
 import { seededShuffle, clozeToDisplayParts, extractClozeWords } from '../../utils/shuffle'
+import { answerLinesShown } from '../../utils/answerLines'
 import { htmlToPdf } from '../../utils/htmlToPdf'
 import { computeGraphLayout, toSvgCoords, catmullRomPath, computeBarLayout } from '../../utils/graphLayout'
 
@@ -789,7 +790,7 @@ export function WorksheetMarkSchemePage({ worksheet }: { worksheet: Worksheet })
 // Export for use in BookletPDF — renders the worksheet pages without a Document wrapper.
 export function WorksheetDocumentPages({ worksheet }: { worksheet: Worksheet }) {
   const renderableBlocks = getPDFRenderableBlocks(worksheet)
-  const showLines = worksheet.showLines !== false
+  const showLines = answerLinesShown(worksheet)
   return (
     <Page size="A4" style={s.page}>
       {renderableBlocks.map(block => (
@@ -805,7 +806,7 @@ export { getPDFRenderableBlocks }
 
 export function WorksheetPDF({ worksheet }: { worksheet: Worksheet }) {
   const renderableBlocks = getPDFRenderableBlocks(worksheet)
-  const showLines = worksheet.showLines !== false
+  const showLines = answerLinesShown(worksheet)
   return (
     <Document>
       <Page size="A4" style={s.page}>
