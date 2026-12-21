@@ -349,19 +349,33 @@
 
 /* ── Information ─────────────────────────────────────────── */
 .pr-information {
-  border-left: 4px solid #b45309;
-  background: #fffbeb;
-  padding: 8px 12px;
+  /* Outlined box with the heading set into the top border as a tab.
+     Sized to take exactly the space of the old amber side-bar block:
+     the same outer height and the same text width. */
+  --info-tab-half: calc(10pt * 0.725);   /* half the heading's line box (10pt x 1.45) */
+  position: relative;
+  border: 1.5px solid #0b7a63;
+  border-radius: 6px;
+  padding: 7px 11px 7px 15px;
   margin-bottom: 18px;
-  border-radius: 0 3px 3px 0;
+}
+.pr-information--headed {
+  margin-top: var(--info-tab-half);
+  padding-top: calc(11px + var(--info-tab-half));
 }
 
 .pr-information-heading {
+  position: absolute;
+  top: 0;
+  left: 8px;
+  transform: translateY(calc(-50% - 0.75px));
+  max-width: calc(100% - 22px);
+  padding: 0 6px;
+  background: #fff;
   font-weight: 700;
   font-size: 10pt;
-  color: #b45309;
-  margin-bottom: 4px;
-  letter-spacing: 0.3px;
+  line-height: 1.45;
+  color: #0b7a63;
 }
 
 .pr-information-content {

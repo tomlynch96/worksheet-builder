@@ -308,7 +308,7 @@ function PreviewWorkedExample({ block, blocks }: { block: WorkedExampleBlock; bl
 
 function PreviewInformation({ block, blocks }: { block: InformationBlock; blocks: Block[] }) {
   return (
-    <div className="pr-information">
+    <div className={block.heading ? 'pr-information pr-information--headed' : 'pr-information'}>
       {block.heading && <div className="pr-information-heading"><RichText html={block.heading} /></div>}
       {block.attachedFigureId && <InlineFigure figureId={block.attachedFigureId} blocks={blocks} />}
       <div className="pr-information-content">

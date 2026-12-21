@@ -81,8 +81,11 @@ const s = StyleSheet.create({
   workedStep: { fontSize: 10, marginBottom: 3, marginLeft: 8, flexDirection: 'row' },
 
   // Information
-  information: { borderLeftWidth: 4, borderLeftColor: '#b45309', backgroundColor: '#fffbeb', padding: '6 9', marginBottom: 14 },
-  infoHeading: { fontFamily: 'Helvetica-Bold', fontSize: 9.5, color: '#b45309', marginBottom: 3 },
+  // Outlined box with the heading as a tab in the top border, sized to the
+  // same height and text width as the old side-bar block.
+  information: { position: 'relative', borderWidth: 1.1, borderColor: '#0b7a63', borderRadius: 4.5, paddingTop: 4.9, paddingBottom: 4.9, paddingLeft: 11.9, paddingRight: 7.9, marginBottom: 14 },
+  informationHeaded: { marginTop: 5.7, paddingTop: 13.6 },
+  infoHeading: { position: 'absolute', top: -6.3, left: 6, paddingLeft: 4, paddingRight: 4, backgroundColor: '#ffffff', fontFamily: 'Helvetica-Bold', fontSize: 9.5, color: '#0b7a63' },
   infoContent: { fontSize: 10.5, lineHeight: 1.5 },
 
   // Activity heading
@@ -273,7 +276,7 @@ function PDFWorkedExample({ block }: { block: WorkedExampleBlock }) {
 
 function PDFInformation({ block }: { block: InformationBlock }) {
   return (
-    <View style={s.information}>
+    <View style={block.heading ? [s.information, s.informationHeaded] : s.information}>
       {block.heading ? htmlToPdf(block.heading, s.infoHeading) : null}
       {htmlToPdf(block.content, s.infoContent)}
     </View>
