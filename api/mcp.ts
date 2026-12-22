@@ -2,9 +2,8 @@
 //
 // Stateless Streamable HTTP: every POST is handled by a fresh server bound to the teacher
 // whose personal token (created on the site's Profile page) is in the Authorization header.
-// While the connector is trialled it is ADMIN-ONLY: tokens of non-admin profiles are refused
-// here (and supabase/migrations/028 only lets admins create tokens). Set ADMIN_ONLY to false,
-// and drop "and public.is_admin()" from the mcp_tokens insert policy, to open it to everyone.
+// Open to every teacher since migration 037. Set ADMIN_ONLY back to true (and see 037's
+// rollback) to restrict it to admin accounts again.
 // Needs SUPABASE_SERVICE_ROLE_KEY in the Vercel environment. Setup: docs/mcp.md
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
@@ -12,7 +11,7 @@ import { buildServer } from './_lib/mcp-server.js'
 import { supabaseStore, type Store } from './_lib/store.js'
 import { siteOrigin } from './_lib/http.js'
 
-const ADMIN_ONLY = true
+const ADMIN_ONLY = false
 
 let cachedStore: Store | null = null
 

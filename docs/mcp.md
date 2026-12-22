@@ -2,19 +2,7 @@
 
 Teachers can plan and write worksheets with Claude, and Claude saves them straight into their Worksheet Project library: tagged to the site's spec taxonomy, private, and flagged for review the first time the teacher opens them.
 
-> **Admin accounts only for now.** Enforced in five places:
-> - the Profile page only shows the connector to admins
-> - the database only lets admins create personal tokens (`mcp_tokens` insert policy)
-> - the consent page and `/api/oauth/approve` refuse non-admins
-> - `/api/oauth/token` refuses to issue or refresh tokens for non-admins
-> - `api/mcp.ts` refuses any token whose owner isn't an admin, with a 403
->
-> To open it to every teacher:
-> - set `ADMIN_ONLY = false` in `api/mcp.ts`
-> - remove the `isAdmin` checks in `api/_lib/oauth.ts` (`approve` and both grants in `token`)
-> - remove the admin note and the disabled state in `src/pages/OAuthAuthorizePage.tsx`
-> - recreate the insert policy without `and public.is_admin()`
-> - drop the `profile?.is_admin &&` guard in `src/pages/ProfilePage.tsx`
+> **Open to every teacher** since migration `037_open_mcp_connector.sql` (22 Dec 2026). It was admin-only while trialled. To restrict it again, run `supabase/rollbacks/037_open_mcp_connector_down.sql` and set `ADMIN_ONLY = true` in `api/mcp.ts`.
 
 - Endpoint: `https://<site>/api/mcp` (stateless Streamable HTTP, POST only)
 - Auth: **OAuth sign-in** (claude.ai, the Claude desktop app, Claude Code), or a personal token from the **Profile** page for clients without sign-in

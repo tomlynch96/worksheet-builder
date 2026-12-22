@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Topbar } from '../components/layout/Topbar'
 import { PageBar } from '../components/layout/PageBar'
 import { Menu } from '../components/layout/Menu'
@@ -22,7 +22,6 @@ export function SchemesPage() {
   const [creating, setCreating] = useState(false)
   const [editing, setEditing] = useState<Scheme | null>(null)
 
-  if (profile && !profile.is_admin) return <Navigate to="/" replace />
 
   const courses = (profile?.user_courses ?? []).filter(c =>
     QUALIFICATION_OFFERINGS.find(q => q.id === c.qualification_id)?.examBoards.includes(c.exam_board))

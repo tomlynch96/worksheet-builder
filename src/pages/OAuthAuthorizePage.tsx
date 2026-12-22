@@ -91,13 +91,12 @@ export function OAuthAuthorizePage() {
           <li>add topics and worksheets to your schemes of work</li>
         </ul>
         <p className="oa-text oa-muted">It can’t publish or share anything, or change sheets you’ve already reviewed. You can disconnect it at any time on your Profile page.</p>
-        {!profile.is_admin && <p className="oa-error">The Claude connector is only available to admin accounts at the moment.</p>}
         {error && <p className="oa-error">{error}</p>}
         <div className="oa-actions">
           <button type="button" className="oa-btn" onClick={() => decide(false)} disabled={!!busy}>
             {busy === 'deny' ? 'Cancelling…' : 'Cancel'}
           </button>
-          <button type="button" className="oa-btn oa-btn--primary" onClick={() => decide(true)} disabled={!!busy || !profile.is_admin}>
+          <button type="button" className="oa-btn oa-btn--primary" onClick={() => decide(true)} disabled={!!busy}>
             {busy === 'allow' ? 'Connecting…' : 'Allow'}
           </button>
         </div>

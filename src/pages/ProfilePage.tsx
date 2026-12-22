@@ -336,7 +336,7 @@ export function ProfilePage() {
           </p>
         </div>
         {/* Admin-only while the connector is trialled (also enforced by the server and the database) */}
-        {profile?.is_admin && <ClaudeConnector profileId={profile.id} />}
+        {profile && <ClaudeConnector profileId={profile.id} />}
         </div>{/* end profile-card */}
       </main>
     </div>
