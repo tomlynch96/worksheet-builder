@@ -1,7 +1,10 @@
 export interface MCQuestion {
   id: string
   text: string
-  options: string[]  // options[0] is always the correct answer in canonical form
+  options: string[]
+  // Index of the right option; 0 when absent. Kept as an index so that correcting the key
+  // never moves the options, which would stop printed papers matching it.
+  correct?: number
 }
 
 export interface MCQuizVersion {
@@ -20,6 +23,7 @@ export interface MCQuiz {
   question_count: number
   version_count: number
   questions: MCQuestion[]
+  shuffle_version: number   // which shuffle its versions were printed with
   source_type: 'worksheet' | 'document'
   source_file_path?: string | null
   source_file_name?: string | null
@@ -36,5 +40,7 @@ export interface QuizScan {
   score: number
   question_count: number
   question_results: Record<string, boolean>  // canonical question id → correct
+  // Letters in the order printed on the sheet: '' blank, 'AC' two filled. Null on scans from before Dec 2026.
+  answers: string[] | null
   scanned_at: string
 }

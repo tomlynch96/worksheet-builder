@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Topbar } from '../components/layout/Topbar'
 import { useProfileContext } from '../context/ProfileContext'
 import { useSupabaseWorksheets } from '../hooks/useSupabaseWorksheets'
+import { fetchMarkingCounts, type MarkingCount } from '../hooks/useMCQuiz'
 import { QUALIFICATION_OFFERINGS } from '../data/qualifications'
 import { getSpecTopics } from '../data/qualifications'
 import type { WorksheetEntry } from '../hooks/useSupabaseWorksheets'
@@ -17,6 +18,8 @@ export function PublicLibraryPage() {
 
   const [results, setResults] = useState<WorksheetEntry[]>([])
   const [loading, setLoading] = useState(false)
+  const [counts, setCounts] = useState<Record<string, MarkingCount>>({})
+  const [testedOnly, setTestedOnly] = useState(false)
 
   const [query, setQuery] = useState('')
   const [selectedQual, setSelectedQual] = useState('')
@@ -37,10 +40,12 @@ export function PublicLibraryPage() {
     })
     setResults(res)
     setLoading(false)
+    setCounts(await fetchMarkingCounts(res.map(r => r.id)))
   }, [fetchPublic, selectedQual, selectedBoard, selectedSpec, query])
 
   useEffect(() => { search() }, [search])
 
+  const shown = testedOnly ? results.filter(r => counts[r.id]) : results
   const boards = selectedOffering?.examBoards ?? []
 
   return (
@@ -99,18 +104,22 @@ export function PublicLibraryPage() {
               ])}
             </select>
           )}
+          <label className="lib-tested-filter">
+            <input type="checkbox" checked={testedOnly} onChange={e => setTestedOnly(e.target.checked)} />
+            Used in class
+          </label>
         </div>
 
         {loading ? (
           <div className="lib-empty">Searching…</div>
-        ) : results.length === 0 ? (
+        ) : shown.length === 0 ? (
           <div className="lib-empty">
             No public worksheets found.
-            {!selectedQual && ' Generate and export worksheets to add them here.'}
+            {!selectedQual && !testedOnly && ' Generate and export worksheets to add them here.'}
           </div>
         ) : (
           <div className="lib-results">
-            {results.map(entry => (
+            {shown.map(entry => (
               <div
                 key={entry.id}
                 className="lib-card"
@@ -128,6 +137,12 @@ export function PublicLibraryPage() {
                 </div>
                 <h2 className="lib-card-title">{entry.title || 'Untitled'}</h2>
                 {entry.topic && <p className="lib-card-topic">{entry.topic}</p>}
+                {counts[entry.id] && (
+                  <span className="lib-card-tested">
+                    ✓ Used in class · {counts[entry.id].sheets} follow-up quiz{counts[entry.id].sheets !== 1 ? 'zes' : ''} marked
+                    {counts[entry.id].teachers > 1 && ` by ${counts[entry.id].teachers} teachers`}
+                  </span>
+                )}
                 <div className="lib-card-footer">
                   <span className="lib-card-author">
                     {entry.author_name ? `By ${entry.author_name}` : 'Anonymous teacher'}

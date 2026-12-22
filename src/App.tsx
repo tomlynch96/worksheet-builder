@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom'
 import { Analytics } from '@vercel/analytics/react'
 import { ProfileProvider, useProfileContext } from './context/ProfileContext'
@@ -18,13 +18,16 @@ import { FollowUpsPage } from './pages/FollowUpsPage'
 import { SchemesPage } from './pages/SchemesPage'
 import { SchemeEditorPage } from './pages/SchemeEditorPage'
 import { MCQuizPage } from './pages/MCQuizPage'
-import { MarkingPage } from './pages/MarkingPage'
 import { ExamBuilderPage } from './pages/ExamBuilderPage'
 import { OAuthAuthorizePage } from './pages/OAuthAuthorizePage'
 import { WrappedPage } from './pages/WrappedPage'
 import { BooksPage } from './pages/BooksPage'
 import { SpecRefNotice } from './components/SpecRefNotice'
 import './App.css'
+
+// Loaded on demand: the QR reader is only needed for marking
+const MarkingPage = lazy(() => import('./pages/MarkingPage').then(m => ({ default: m.MarkingPage })))
+const marking = <Suspense fallback={<div className="app-loading"><div className="app-loading-spinner" /></div>}><MarkingPage /></Suspense>
 
 // adminOnly: features still being trialled, shown only to admin accounts
 function AuthGate({ children, adminOnly = false }: { children: React.ReactNode; adminOnly?: boolean }) {
@@ -73,8 +76,9 @@ export default function App() {
           <Route path="/schemes" element={<AuthGate><SchemesPage /></AuthGate>} />
           <Route path="/schemes/:id" element={<AuthGate><SchemeEditorPage /></AuthGate>} />
           <Route path="/quiz/:id" element={<AuthGate><MCQuizPage /></AuthGate>} />
-          <Route path="/mark/:quizId" element={<MarkingPage />} />
-          <Route path="/mark/:quizId/:versionNumber" element={<MarkingPage />} />
+          <Route path="/mark" element={marking} />
+          <Route path="/mark/:quizId" element={marking} />
+          <Route path="/mark/:quizId/:versionNumber" element={marking} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>

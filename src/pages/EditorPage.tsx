@@ -18,6 +18,7 @@ import { describeSpecPoint } from '../data/qualifications'
 import { useWorksheet } from '../hooks/useWorksheet'
 import { useSupabaseWorksheets } from '../hooks/useSupabaseWorksheets'
 import { useMCQuiz } from '../hooks/useMCQuiz'
+import type { MCQuestion } from '../types/mcQuiz'
 import { useEditTracking } from '../hooks/useEditTracking'
 import { shareSheetDiagrams } from '../hooks/useDiagramLibrary'
 import { useAnnotateNudge } from '../hooks/useAnnotateNudge'
@@ -396,8 +397,7 @@ export function EditorPage() {
   }
 
   async function handleConfirmQuiz(
-    questions: { id: string; text: string; options: string[] }[],
-    questionCount: number,
+    questions: MCQuestion[],
     versionCount: number,
   ) {
     if (!worksheet.id) return
@@ -405,7 +405,7 @@ export function EditorPage() {
     try {
       const header = worksheet.blocks.find(b => b.type === 'header') as Record<string, string> | undefined
       const quizTitle = `${header?.title || 'Untitled'} — Follow-up Quiz`
-      const quiz = await saveQuiz(worksheet.id, quizTitle, questions, questionCount, versionCount)
+      const quiz = await saveQuiz(worksheet.id, quizTitle, questions, versionCount)
       setShowQuizModal(false)
       if (quiz) navigate(`/quiz/${quiz.id}`)
     } catch (err) {
