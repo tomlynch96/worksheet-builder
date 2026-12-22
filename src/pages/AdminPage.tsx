@@ -9,7 +9,7 @@ import { TUTORIAL_WORKSHEET } from '../data/tutorialWorksheet'
 import { supabase } from '../lib/supabase'
 import { SpecFlagsAdmin } from '../components/SpecFlagsAdmin'
 import type { WorksheetEntry } from '../hooks/useSupabaseWorksheets'
-import { BoardTag } from '../components/BoardTag'
+import { CourseTag } from '../components/CourseTag'
 import './AdminPage.css'
 
 interface AdminStats {
@@ -308,7 +308,7 @@ export function AdminPage() {
             <thead>
               <tr>
                 <th>Title</th>
-                <th>Board</th>
+                <th>Course</th>
                 <th>Spec</th>
                 <th>Author</th>
                 <th>Qs</th>
@@ -321,7 +321,7 @@ export function AdminPage() {
                 <tr key={entry.id}>
                   <td className="admin-cell-title">{entry.title || 'Untitled'}</td>
                   <td>
-                    <BoardTag board={entry.exam_board} />
+                    <CourseTag qual={entry.qualification_id} board={entry.exam_board} />
                   </td>
                   <td className="admin-cell-spec">{entry.spec_point || '—'}</td>
                   <td className="admin-cell-author">

@@ -9,7 +9,7 @@ import { OPEN_SPEC_NOTICE_EVENT } from '../components/SpecRefNotice'
 import { LATEST_SPEC_REF_BATCH, SPEC_REF_BATCHES } from '../data/specRefBatches'
 import { ClaudeConnector } from '../components/ClaudeConnector'
 import '../components/SpecRefNotice.css'
-import { BoardTag } from '../components/BoardTag'
+import { CourseTag } from '../components/CourseTag'
 import './ProfilePage.css'
 
 const EXAM_BOARDS = ['AQA', 'OCR', 'Edexcel', 'WJEC']
@@ -201,13 +201,13 @@ export function ProfilePage() {
                 <div className="profile-board-key">
                   <span />
                   {EXAM_BOARDS.map(b => (
-                    <span key={b} className="profile-board-label"><BoardTag board={b} /></span>
+                    <span key={b} className="profile-board-label">{b}</span>
                   ))}
                 </div>
 
                 {boardQuals.map(qual => (
                   <div key={qual.id} className="profile-qual-row">
-                    <span className="profile-qual-name">{qual.label}</span>
+                    <span className="profile-qual-name"><CourseTag qual={qual.id} label={qual.label} /></span>
                     {EXAM_BOARDS.map(board => {
                       const key = `${qual.id}:${board}`
                       const checked = selected.has(key)
@@ -236,7 +236,7 @@ export function ProfilePage() {
                     const checked = selected.has(key)
                     return (
                       <div key={qual.id} className="profile-ks3-row">
-                        <span className="profile-qual-name">{qual.label}</span>
+                        <span className="profile-qual-name"><CourseTag qual={qual.id} label={qual.label} /></span>
                         <button
                           type="button"
                           className={`profile-board-btn${checked ? ' profile-board-btn--on' : ''}`}

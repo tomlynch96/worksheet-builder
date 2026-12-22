@@ -194,6 +194,8 @@
   color: #dc2626;
 }
 
+.booklet-browser-card-qual .course-tag { font-size: 10px; padding: 1px 6px; }
+
 /* Mini worksheet preview */
 
 .booklet-minipage {
@@ -208,6 +210,7 @@
 }
 
 .booklet-miniblock {
+  opacity: 0.6;
   border-radius: 2px;
   width: 100%;
 }
@@ -375,6 +378,7 @@
   justify-content: center;
   font-size: 11px;
   font-weight: 700;
+  background: var(--ui-border);
   color: var(--ink);
   flex-shrink: 0;
 }

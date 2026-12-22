@@ -12,7 +12,7 @@ import type { UserCourse } from '../types/profile'
 import type { WorksheetEntry } from '../hooks/useSupabaseWorksheets'
 import type { Worksheet } from '../types/worksheet'
 import type { OakLessonDetail } from '../types/oak'
-import { BoardTag } from './BoardTag'
+import { CourseTag } from './CourseTag'
 import './NewSheetWizard.css'
 
 interface Props {
@@ -39,7 +39,7 @@ function CourseButton({
       className={`wizard-course-btn${selected ? ' wizard-course-btn--selected' : ''}`}
       onClick={onClick}
     >
-      <BoardTag board={course.exam_board} />
+      <CourseTag qual={course.qualification_id} label={course.exam_board} />
       <span className="wizard-course-name">{offering?.label ?? course.qualification_id}</span>
     </button>
   )

@@ -9,7 +9,8 @@ import { useMCQuiz } from '../hooks/useMCQuiz'
 import { offeringLabel, getOffering, getSpecTopics } from '../data/qualifications'
 import { PRESETS } from '../data/presets'
 import { computeTotalMarks } from '../utils/marks'
-import { boardTint } from '../utils/pastels'
+import { CourseTag } from '../components/CourseTag'
+import { courseTint } from '../utils/pastels'
 import type { Worksheet } from '../types/worksheet'
 import './GalleryPage.css'
 
@@ -30,13 +31,13 @@ function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
-function MiniPage({ worksheet, boardColor }: { worksheet: Worksheet; boardColor: string }) {
+function MiniPage({ worksheet, courseColor }: { worksheet: Worksheet; courseColor: string }) {
   return (
     <div className="gallery-minipage">
       {worksheet.blocks.slice(0, 18).map((block, i) => (
         <div key={i} className="gallery-miniblock" style={{
           background: block.type === 'header'
-            ? boardColor
+            ? courseColor
             : (BLOCK_TYPE_LABELS[block.type]?.color ?? '#9ca3af') + '33',
           height: block.type === 'header' ? 10 : block.type === 'spacer' ? 4 : 6,
           width: block.type === 'header' ? '100%' : block.type === 'spacer' ? '40%' : undefined,
@@ -63,16 +64,15 @@ function WorksheetCard({ entry, quizId, onOpen, onDelete }: {
   onDelete: (id: string) => void
 }) {
   const navigate = useNavigate()
-  const color = boardTint(entry.exam_board)
   const tierLabel = entry.tier === 'higher' ? 'Higher' : entry.tier === 'foundation' ? 'Foundation' : ''
   const blockTypes = entry.worksheet.blocks.map(b => b.type).filter(t => t !== 'header' && t !== 'instructions')
   const totalMarks = computeTotalMarks(entry.worksheet.blocks)
 
   return (
     <div className="gallery-card">
-      <div className="gallery-card-header" style={{ background: color }}>
+      <div className="gallery-card-header">
         <div className="gallery-card-badges">
-          {entry.exam_board && <span className="gallery-badge gallery-badge--board">{entry.exam_board}</span>}
+          <CourseTag qual={entry.qualification_id} board={entry.exam_board} />
           {tierLabel && <span className="gallery-badge gallery-badge--tier">{tierLabel}</span>}
           {entry.needs_review && <span className="gallery-badge gallery-badge--review" title="Saved from Claude: open it to check it over">From Claude · review</span>}
         </div>
@@ -80,7 +80,7 @@ function WorksheetCard({ entry, quizId, onOpen, onDelete }: {
         {entry.topic && <div className="gallery-card-topic">{entry.topic}</div>}
       </div>
       <div className="gallery-card-preview">
-        <MiniPage worksheet={entry.worksheet} boardColor={color} />
+        <MiniPage worksheet={entry.worksheet} courseColor={courseTint(entry.qualification_id)} />
       </div>
       <div className="gallery-card-chips">
         {Array.from(new Set(blockTypes)).map(t => <BlockChip key={t} type={t} />)}
@@ -113,14 +113,13 @@ function TemplateCard({ idx, onLoad }: { idx: number; onLoad: (idx: number) => v
   const header = worksheet.blocks.find(b => b.type === 'header') as { examBoard?: string; tier?: string } | undefined
   const examBoard = header?.examBoard ?? ''
   const tier = header?.tier ?? ''
-  const color = boardTint(examBoard)
   const tierLabel = tier === 'higher' ? 'Higher' : tier === 'foundation' ? 'Foundation' : ''
   const blockTypes = worksheet.blocks.map(b => b.type).filter(t => t !== 'header' && t !== 'instructions')
   const totalMarks = computeTotalMarks(worksheet.blocks)
 
   return (
     <div className="gallery-card gallery-card--template">
-      <div className="gallery-card-header" style={{ background: color }}>
+      <div className="gallery-card-header">
         <div className="gallery-card-badges">
           {examBoard && <span className="gallery-badge gallery-badge--board">{examBoard}</span>}
           {tierLabel && <span className="gallery-badge gallery-badge--tier">{tierLabel}</span>}
@@ -130,7 +129,7 @@ function TemplateCard({ idx, onLoad }: { idx: number; onLoad: (idx: number) => v
         <div className="gallery-card-topic">{preset.description}</div>
       </div>
       <div className="gallery-card-preview">
-        <MiniPage worksheet={worksheet} boardColor={color} />
+        <MiniPage worksheet={worksheet} courseColor={courseTint(null)} />
       </div>
       <div className="gallery-card-chips">
         {Array.from(new Set(blockTypes)).map(t => <BlockChip key={t} type={t} />)}

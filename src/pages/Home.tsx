@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { BoardTag } from '../components/BoardTag'
+import { CourseTag } from '../components/CourseTag'
 import { Topbar } from '../components/layout/Topbar'
 import { NewSheetWizard } from '../components/NewSheetWizard'
 import { WelcomeModal } from '../components/WelcomeModal'
@@ -9,7 +9,6 @@ import { useProfileContext } from '../context/ProfileContext'
 import { useSupabaseWorksheets, type WorksheetEntry } from '../hooks/useSupabaseWorksheets'
 import { useMCQuiz } from '../hooks/useMCQuiz'
 import { useWelcomeConfig } from '../hooks/useAppConfig'
-import { offeringLabel } from '../data/qualifications'
 import { TUTORIAL_WORKSHEET } from '../data/tutorialWorksheet'
 import type { Worksheet } from '../types/worksheet'
 import './Home.css'
@@ -33,7 +32,7 @@ function RecentRow({
           {entry.topic && <span className="recent-row-topic">{entry.topic}</span>}
         </span>
         <span className="recent-row-course">
-          <BoardTag board={entry.exam_board} label={offeringLabel(entry.qualification_id, entry.exam_board)} />
+          <CourseTag qual={entry.qualification_id} board={entry.exam_board} />
           {tierLabel}
         </span>
         <span className="recent-row-count">

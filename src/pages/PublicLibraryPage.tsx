@@ -7,7 +7,7 @@ import { fetchMarkingCounts, type MarkingCount } from '../hooks/useMCQuiz'
 import { QUALIFICATION_OFFERINGS } from '../data/qualifications'
 import { getSpecTopics } from '../data/qualifications'
 import type { WorksheetEntry } from '../hooks/useSupabaseWorksheets'
-import { BoardTag } from '../components/BoardTag'
+import { CourseTag } from '../components/CourseTag'
 import './PublicLibraryPage.css'
 
 export function PublicLibraryPage() {
@@ -128,7 +128,7 @@ export function PublicLibraryPage() {
               >
                 <div className="lib-card-meta">
                   {entry.spec_point && <span className="lib-card-spec">{entry.spec_point}</span>}
-                  <BoardTag board={entry.exam_board} />
+                  <CourseTag qual={entry.qualification_id} board={entry.exam_board} />
                   {entry.tier && <span className="lib-card-tier">{entry.tier}</span>}
                   {entry.profile_id === profile?.id ? (
                     <span className="lib-card-owned">Your worksheet</span>

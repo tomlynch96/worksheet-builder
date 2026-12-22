@@ -130,14 +130,15 @@
 }
 .gallery-card--template { border: 1px dashed rgba(0,0,0,0.12); }
 
-.gallery-card-header { padding: 12px 14px 10px; color: var(--ink); }
-.gallery-card-badges { display: flex; gap: 5px; margin-bottom: 6px; }
+.gallery-card-header { padding: 14px 14px 4px; color: var(--ink); }
+.gallery-card-header .course-tag { font-size: 10px; padding: 1px 6px; }
+.gallery-card-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 6px; }
 .gallery-badge {
   font-size: 9px; font-weight: 700;
   letter-spacing: 0.5px; padding: 2px 6px; border-radius: 3px;
 }
-.gallery-badge--board { background: rgba(255,255,255,0.75); }
-.gallery-badge--tier  { background: rgba(255,255,255,0.4); }
+.gallery-badge--board { background: var(--page-tint); }
+.gallery-badge--tier  { padding-left: 2px; color: #57534e; }
 .gallery-badge--tpl   { background: rgba(255,255,255,0.9); color: #374151; font-size: 8px; }
 .gallery-badge--review { background: #fef3c7; color: #92400e; }
 
