@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background: #f4f3f8;
+  background: var(--page);
 }
 
 .lib-main {
@@ -21,7 +21,7 @@
 .lib-title {
   font-size: 24px;
   font-weight: 700;
-  color: #1a1a2e;
+  color: var(--ink);
   margin: 0 0 6px;
 }
 
@@ -51,7 +51,7 @@
   transition: border-color 0.15s;
   background: #fff;
 }
-.lib-search:focus { border-color: #4f46e5; }
+.lib-search:focus { border-color: var(--accent); }
 
 .lib-select {
   max-width: 100%;
@@ -67,7 +67,7 @@
   cursor: pointer;
   transition: border-color 0.15s;
 }
-.lib-select:focus { border-color: #4f46e5; }
+.lib-select:focus { border-color: var(--accent); }
 
 .lib-select--spec {
   flex: 1 1 100%;
@@ -113,7 +113,6 @@
 }
 
 .lib-card-spec,
-.lib-card-board,
 .lib-card-tier {
   font-size: 11px;
   font-weight: 700;
@@ -122,9 +121,8 @@
   letter-spacing: 0.03em;
 }
 
-.lib-card-spec { background: #ede9fe; color: #5b21b6; }
-.lib-card-board { background: #e0f2fe; color: #075985; }
-.lib-card-tier { background: #f0fdf4; color: #166534; }
+.lib-card-spec { background: var(--page-tint); color: var(--ink); }
+.lib-card-tier { background: var(--page-tint); color: var(--ink); }
 
 /* Already copied (or written) by this teacher */
 .lib-card-owned {
@@ -140,7 +138,7 @@
 .lib-card-title {
   font-size: 15px;
   font-weight: 700;
-  color: #1a1a2e;
+  color: var(--ink);
   margin: 0;
   line-height: 1.3;
 }

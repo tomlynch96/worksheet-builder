@@ -1,0 +1,174 @@
+/* Schemes of work. Same paper look as the landing page: warm page, thin ruled lines instead of
+   boxes, highlighter tints for topics, and ink for things you can click. */
+.schemes {
+  --paper: var(--page);
+  --paper-tint: var(--page-tint);
+  --ink-soft: #57534e;
+  --rule: #e2dccf;
+  --rule-strong: #c9c1b0;
+  --click: var(--accent);
+  --click-dark: var(--accent-strong);
+
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.schemes h2, .schemes h3, .schemes p { margin: 0; }
+.schemes :focus-visible { outline: 2px solid var(--click); outline-offset: 2px; }
+
+.schemes-main { max-width: 860px; margin: 0 auto; padding: 32px 24px 96px; }
+.schemes-main--wide { max-width: 1120px; }
+.schemes-loading { padding: 40px 0; color: var(--ink-soft); }
+.schemes-loading a { color: var(--click-dark); }
+
+/* ── Shared controls ── */
+.sbtn {
+  padding: 8px 14px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 7px;
+  background: #fff;
+  color: var(--click-dark);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.sbtn:hover { border-color: var(--click); }
+.sbtn:disabled { opacity: 0.5; cursor: default; border-color: var(--rule-strong); }
+.sbtn--main { background: var(--click); border-color: var(--click); color: #fff; }
+.sbtn--main:hover:not(:disabled) { background: var(--click-dark); }
+
+.slink { padding: 0; border: none; background: none; color: var(--click-dark); font: inherit; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
+.slink:hover { text-decoration-thickness: 2px; }
+
+.sicon { width: 34px; height: 34px; border: none; border-radius: 7px; background: none; color: var(--ink-soft); font: inherit; font-weight: 700; }
+.sicon:hover, .sicon[aria-expanded='true'] { background: var(--paper-tint); color: var(--ink); }
+
+.schemes select, .sinput, .scheme-key input {
+  padding: 7px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+.sinput { width: 100%; box-sizing: border-box; }
+
+/* ── Nothing here yet ── */
+.schemes-empty { max-width: 440px; margin: 0 auto; padding: 56px 0; text-align: center; }
+.schemes-empty img { width: 84px; height: 72px; object-fit: contain; }
+.schemes-empty h2 { margin: 16px 0 8px; font-size: 24px; letter-spacing: -0.01em; }
+.schemes-empty p { margin-bottom: 20px; color: var(--ink-soft); }
+
+/* ── List of schemes ── */
+.schemes-year + .schemes-year { margin-top: 48px; }
+.schemes-year > h2 { padding-bottom: 8px; border-bottom: 2px solid var(--ink); font-size: 16px; }
+.scheme-row { position: relative; padding: 22px 0 20px; border-bottom: 1px solid var(--rule); }
+.scheme-row-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.scheme-row-head p { color: var(--ink-soft); }
+.scheme-row h3 { font-size: 20px; line-height: 1.3; letter-spacing: -0.01em; }
+.scheme-row-link { color: inherit; text-decoration: none; }
+/* The whole row opens the scheme; the ⋯ menu sits above it */
+.scheme-row-link::after { content: ''; position: absolute; inset: 0; }
+.scheme-row .menu { z-index: 1; }
+.scheme-row .menu:has(.menu-list) { z-index: 2; }
+.scheme-row:hover .scheme-row-link { color: var(--click-dark); text-decoration: underline; text-underline-offset: 4px; }
+.scheme-row .mini-year { margin: 14px 0 10px; }
+.scheme-row-facts { display: flex; flex-wrap: wrap; gap: 2px 20px; min-height: 22px; font-size: 14px; color: var(--ink-soft); }
+.scheme-row-facts strong { color: var(--ink); }
+
+/* ── One scheme ── */
+.scheme-intro { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; margin-bottom: 20px; color: var(--ink-soft); }
+.scheme-now { color: var(--ink); font-weight: 700; }
+.scheme-key { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin-top: 12px; font-size: 14px; color: var(--ink-soft); }
+.scheme-key > span { display: inline-flex; align-items: center; gap: 8px; }
+.scheme-key-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--click); }
+.scheme-key label { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; }
+.scheme-key input { padding: 4px 8px; font-size: 14px; }
+.scheme-dates-note { margin-top: 4px !important; font-size: 13px; color: var(--ink-soft); text-align: right; }
+.scheme-problem { margin-top: 20px !important; padding: 10px 14px; border-left: 3px solid #b91c1c; background: #fdf0ec; }
+
+.plan { margin-top: 40px; border-top: 2px solid var(--ink); }
+.plan-topic { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 32px; padding: 26px 0 28px; border-bottom: 1px solid var(--rule); scroll-margin-top: 12px; }
+.plan-topic:focus { outline: none; }
+.plan-when { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; font-size: 14px; color: var(--ink-soft); }
+.plan-weeks { padding: 3px 10px; border-radius: 3px; color: var(--ink); font-weight: 700; }
+.plan-now { color: var(--ink); font-weight: 700; }
+.plan-now::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: #b91c1c; }
+
+.plan-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.plan-head h2 { font-size: 21px; line-height: 1.3; letter-spacing: -0.01em; }
+.plan-head h2 span { margin-right: 4px; color: var(--ink-soft); font-weight: 400; }
+
+.plan-sheets { list-style: none; margin: 10px 0 0; padding: 0; }
+.plan-sheets li { display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--rule); border-bottom: 1px solid transparent; margin-top: -1px; }
+.plan-sheets li:first-child { border-top-color: transparent; }
+.plan-sheets li.plan-sheet--dragging { opacity: 0.4; }
+.plan-sheets li.plan-sheet--before { border-top-color: var(--click); }
+.plan-sheets li.plan-sheet--after { border-bottom-color: var(--click); }
+.plan-sheet-num { width: 18px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.plan-sheet-title { flex: 1; min-width: 0; padding: 8px 0; border: none; background: none; color: var(--ink); font: inherit; font-size: 16px; text-align: left; }
+.plan-sheet-title:hover { color: var(--click-dark); text-decoration: underline; text-underline-offset: 3px; }
+.plan-none { margin-top: 6px !important; color: var(--ink-soft); }
+.plan-recall { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 12px !important; font-size: 14px; color: var(--ink-soft); }
+.plan-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
+.week-select { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink-soft); }
+.plan-actions .week-select { margin-left: auto; }
+
+.plan-gap { display: flex; flex-wrap: wrap; gap: 4px 20px; padding: 14px 0; border-bottom: 1px solid var(--rule); color: var(--ink-soft); }
+
+/* ── Inside the pop-ups ── */
+.spick-list { list-style: none; margin: 12px 0; padding: 0; }
+.spick-list li + li { border-top: 1px solid var(--rule); }
+.spick-item { display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; padding: 10px 6px; border: none; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.spick-item:hover { background: var(--paper-tint); }
+.spick-item--off { opacity: 0.6; cursor: default; }
+.spick-item input { width: 18px; height: 18px; flex-shrink: 0; margin: 0; accent-color: var(--click); }
+.spick-name { flex: 1; min-width: 0; }
+.spick-name small { display: block; font-size: 13px; color: var(--ink-soft); }
+.spick-meta { flex-shrink: 0; font-size: 13px; color: var(--ink-soft); }
+.spick-empty { padding: 24px 0; color: var(--ink-soft); }
+
+.tpick-weeks { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+.tpick-hint { font-size: 14px; color: var(--ink-soft); }
+.tpick-ref { min-width: 30px; }
+.tpick-tabs { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 14px; border-bottom: 1px solid var(--rule); }
+.tpick-tab { padding: 6px 0; border: none; border-bottom: 2px solid transparent; background: none; color: var(--ink-soft); font: inherit; }
+.tpick-tab--active { color: var(--click-dark); border-color: var(--click); font-weight: 700; }
+.tpick-custom { margin-top: 16px; }
+.tpick-custom label { display: block; margin-bottom: 6px; font-size: 14px; }
+.tpick-custom div { display: flex; gap: 8px; }
+
+.recall-intro { color: var(--ink-soft); }
+.recall-row { display: flex; flex-wrap: wrap; gap: 12px 28px; margin: 16px 0; }
+.recall-row label { display: inline-flex; align-items: center; gap: 8px; }
+.recall-taught, .sform fieldset { margin: 0 0 16px; padding: 0; border: none; }
+.recall-taught legend, .sform legend { padding: 0 0 4px; font-weight: 700; }
+.recall-sources h3 { font-size: 15px; }
+.recall-sources ul { list-style: none; margin: 6px 0 0; padding: 0; }
+.recall-sources li { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; border-top: 1px solid var(--rule); }
+.recall-sources small { flex-shrink: 0; font-size: 13px; color: var(--ink-soft); }
+.sform { display: flex; flex-direction: column; gap: 16px; }
+.sform fieldset { margin: 0; }
+.sform > label { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; font-weight: 700; }
+.sform a { color: var(--click-dark); }
+
+@media screen and (max-width: 760px) {
+  .schemes-main { padding: 22px 16px 72px; }
+  .scheme-row { padding: 18px 0; }
+  .scheme-key-drag { display: none !important; }
+  .scheme-key label { margin-left: 0; }
+  .scheme-dates-note { text-align: left; }
+  .plan { margin-top: 28px; }
+  .plan-topic { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 22px 0; }
+  .plan-when { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+  .plan-sheet-title { padding: 11px 0; }
+  .plan-actions .week-select { margin-left: 0; width: 100%; }
+  .sbtn { min-height: 42px; }
+  .sicon { width: 42px; height: 42px; margin-right: -8px; }
+  /* 16px stops iPhones zooming in on the box */
+  .schemes select, .sinput, .scheme-key input { min-height: 40px; box-sizing: border-box; font-size: 16px; }
+  .recall-sources li { flex-direction: column; gap: 0; }
+}

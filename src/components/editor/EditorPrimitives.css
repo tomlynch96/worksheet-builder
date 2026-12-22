@@ -107,7 +107,7 @@
   margin-top: 2px;
 }
 .ep-list-add:hover {
-  background: #ede9fe;
+  background: var(--accent-soft);
   border-color: var(--ui-accent);
 }
 
@@ -120,7 +120,7 @@
 
 /* ── Mark scheme divider ─────────────────────────────────── */
 .ms-divider {
-  border-top: 1px dashed #c4b5fd;
+  border-top: 1px dashed var(--accent-line);
   margin: 4px 0;
   position: relative;
 }
@@ -130,12 +130,12 @@
   top: -9px;
   left: 50%;
   transform: translateX(-50%);
-  background: #f8f7fb;
+  background: var(--page);
   padding: 0 8px;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.5px;
-  color: #7c3aed;
+  color: var(--accent);
 }
 
 /* ── Figure paste zone ───────────────────────────────────── */
@@ -155,7 +155,7 @@
 .figure-paste-zone:focus,
 .figure-paste-zone--ready {
   border-color: var(--ui-accent);
-  background: #ede9fe22;
+  background: var(--page-tint);
 }
 .figure-paste-zone--has-image {
   border-style: solid;
@@ -190,7 +190,7 @@
 }
 
 .q-inline-editor {
-  border: 1px solid #e2e0ea;
+  border: 1px solid var(--ui-border);
   border-radius: 6px;
   overflow: hidden;
 }
@@ -199,8 +199,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #f5f3ff;
-  border-bottom: 1px solid #e2e0ea;
+  background: var(--page-tint);
+  border-bottom: 1px solid var(--ui-border);
   padding: 4px 8px;
 }
 
@@ -212,7 +212,7 @@
   border: none;
   font-size: 12px;
   font-weight: 600;
-  color: #5b21b6;
+  color: var(--accent-strong);
   cursor: pointer;
   padding: 2px 0;
 }
@@ -220,32 +220,32 @@
 
 .q-inline-editor-caret {
   font-size: 9px;
-  color: #7c3aed;
+  color: var(--accent);
 }
 
 .q-inline-editor-remove {
   background: none;
-  border: 1px solid #c4b5fd;
+  border: 1px solid var(--accent-line);
   border-radius: 4px;
-  color: #7c3aed;
+  color: var(--accent);
   font-size: 11px;
   padding: 2px 8px;
   cursor: pointer;
 }
-.q-inline-editor-remove:hover { background: #ede9fe; }
+.q-inline-editor-remove:hover { background: var(--accent-soft); }
 
 .q-inline-editor-body {
   padding: 10px;
-  background: #fdfcff;
+  background: var(--page);
 }
 
 .q-attach-chip {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  background: #ede9fe;
-  color: #5b21b6;
-  border: 1px solid #c4b5fd;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  border: 1px solid var(--accent-line);
   border-radius: 4px;
   font-size: 11px;
   font-weight: 500;
@@ -255,14 +255,14 @@
 .q-attach-chip-remove {
   background: none;
   border: none;
-  color: #7c3aed;
+  color: var(--accent);
   font-size: 14px;
   line-height: 1;
   padding: 0 2px;
   cursor: pointer;
   border-radius: 2px;
 }
-.q-attach-chip-remove:hover { background: #c4b5fd; }
+.q-attach-chip-remove:hover { background: var(--accent-line); }
 
 .q-attach-add {
   position: relative;
@@ -283,7 +283,7 @@
   justify-content: center;
 }
 .q-attach-btn:hover {
-  background: #ede9fe;
+  background: var(--accent-soft);
   border-color: var(--ui-accent);
 }
 
@@ -299,7 +299,7 @@
   left: 0;
   z-index: 10;
   background: #fff;
-  border: 1px solid #e2e0ea;
+  border: 1px solid var(--ui-border);
   border-radius: 6px;
   box-shadow: 0 4px 12px rgba(0,0,0,0.12);
   min-width: 160px;
@@ -317,7 +317,7 @@
   cursor: pointer;
   color: #1f2937;
 }
-.q-attach-menu button:hover { background: #f5f3ff; color: var(--ui-accent); }
+.q-attach-menu button:hover { background: var(--accent-soft); color: var(--ui-accent); }
 
 .btn-secondary {
   padding: 5px 12px;
@@ -370,12 +370,12 @@
 }
 
 .figure-oak-thumb:hover {
-  border-color: #818cf8;
-  background: #eef2ff;
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
 }
 
 .figure-oak-thumb--selected {
-  border-color: #4f46e5;
-  background: #eef2ff;
-  box-shadow: 0 0 0 2px rgba(79,70,229,0.2);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 2px rgba(31, 29, 43, 0.2);
 }

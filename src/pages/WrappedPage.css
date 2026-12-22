@@ -15,7 +15,7 @@
   font-size: 56px;
   font-weight: 900;
   letter-spacing: -0.03em;
-  background: linear-gradient(90deg, #4338ca, #db2777, #f59e0b);
+  background: linear-gradient(90deg, var(--accent-strong), #db2777, #f59e0b);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -26,10 +26,10 @@
   padding: 13px 28px;
   border: none;
   border-radius: 999px;
-  background: #1a1a2e;
+  background: var(--ink);
   color: #fff;
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
 }
-.wrapped-play:hover { background: #312e81; }
+.wrapped-play:hover { background: var(--accent-strong); }

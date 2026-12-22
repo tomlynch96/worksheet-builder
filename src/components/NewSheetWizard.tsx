@@ -12,16 +12,13 @@ import type { UserCourse } from '../types/profile'
 import type { WorksheetEntry } from '../hooks/useSupabaseWorksheets'
 import type { Worksheet } from '../types/worksheet'
 import type { OakLessonDetail } from '../types/oak'
+import { CourseTag } from './CourseTag'
 import './NewSheetWizard.css'
 
 interface Props {
   onGenerated: (worksheet: Worksheet, worksheetType: string) => void
   onCancel: () => void
   entries?: WorksheetEntry[]
-}
-
-const BOARD_COLORS: Record<string, string> = {
-  AQA: '#1e3a5f', OCR: '#1d4ed8', Edexcel: '#7c2d12', WJEC: '#166534', Pearson: '#0052cc', IB: '#00447c',
 }
 
 type WorksheetType = 'maths' | 'knowledge' | 'practical' | 'custom'
@@ -37,14 +34,12 @@ function CourseButton({
   course, selected, onClick,
 }: { course: UserCourse; selected: boolean; onClick: () => void }) {
   const offering = QUALIFICATION_OFFERINGS.find(q => q.id === course.qualification_id)
-  const color = BOARD_COLORS[course.exam_board] ?? '#374151'
   return (
     <button
       className={`wizard-course-btn${selected ? ' wizard-course-btn--selected' : ''}`}
-      style={{ '--course-color': color } as React.CSSProperties}
       onClick={onClick}
     >
-      <span className="wizard-course-board">{course.exam_board}</span>
+      <CourseTag qual={course.qualification_id} label={course.exam_board} />
       <span className="wizard-course-name">{offering?.label ?? course.qualification_id}</span>
     </button>
   )

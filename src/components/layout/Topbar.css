@@ -3,10 +3,9 @@
   align-items: center;
   padding: 0 20px;
   height: 88px;
-  background: #1a1a2e;
-  color: #fff;
+  background: var(--brand);
+  color: var(--ink);
   flex-shrink: 0;
-  border-bottom: 1px solid #2d2d44;
   gap: 24px;
 }
 
@@ -26,7 +25,6 @@
 .topbar-logo {
   height: calc(88px / 0.6);
   display: block;
-  filter: invert(1);
 }
 
 .topbar-nav {
@@ -38,13 +36,13 @@
   padding: 5px 12px;
   font-size: 13px;
   font-weight: 500;
-  color: #9ca3af;
+  color: var(--ink);
   text-decoration: none;
   border-radius: 6px;
   transition: color 0.15s, background 0.15s;
 }
-.topbar-nav-link:hover { color: #e2e8f0; background: rgba(255,255,255,0.07); }
-.topbar-nav-link--active { color: #e2e8f0; background: rgba(255,255,255,0.1); }
+.topbar-nav-link:hover { background: rgba(31, 29, 43, 0.07); }
+.topbar-nav-link--active, .topbar-nav-link--active:hover { background: rgba(31, 29, 43, 0.13); font-weight: 700; }
 
 .topbar-right {
   display: flex;
@@ -63,7 +61,7 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: #4f46e5;
+  background: var(--accent);
   color: #fff;
   font-size: 13px;
   font-weight: 700;
@@ -75,15 +73,15 @@
   transition: background 0.15s, box-shadow 0.15s;
   margin-left: 4px;
 }
-.topbar-avatar:hover { background: #4338ca; }
-.topbar-avatar--active { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #4f46e5; }
+.topbar-avatar:hover { background: var(--accent-strong); }
+.topbar-avatar--active { box-shadow: 0 0 0 2px var(--brand), 0 0 0 4px var(--accent); }
 
 .btn-download {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 7px 16px;
-  background: #4f46e5;
+  background: var(--accent);
   color: #fff;
   border-radius: 6px;
   font-size: 13px;
@@ -92,7 +90,7 @@
   cursor: pointer;
   transition: background 0.15s;
 }
-.btn-download:hover { background: #4338ca; }
+.btn-download:hover { background: var(--accent-strong); }
 
 /* In the app the bar is slimmer than on the landing page, and links never wrap */
 .topbar--app { height: 56px; }
@@ -130,10 +128,10 @@
     margin-left: auto;
     width: 40px;
     height: 40px;
-    border: 1px solid #3d3d5c;
+    border: 1px solid rgba(31, 29, 43, 0.35);
     border-radius: 8px;
     background: transparent;
-    color: #e2e8f0;
+    color: var(--ink);
     font-size: 18px;
     line-height: 1;
   }
@@ -151,7 +149,7 @@
     flex-direction: column;
     gap: 2px;
     padding: 8px 0;
-    border-top: 1px solid #2d2d44;
+    border-top: 1px solid rgba(31, 29, 43, 0.2);
   }
   /* Page actions: two to a row, toggles and the main button full width */
   .topbar--menu-open .topbar-actions {
@@ -161,7 +159,7 @@
     flex-basis: 100%;
     gap: 6px;
     padding: 8px 0 12px;
-    border-top: 1px solid #2d2d44;
+    border-top: 1px solid rgba(31, 29, 43, 0.2);
   }
   .topbar-actions > .btn-download { grid-column: 1 / -1; }
 

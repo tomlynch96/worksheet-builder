@@ -6,6 +6,7 @@ import { useProfileContext } from '../context/ProfileContext'
 import { useSupabaseWorksheets } from '../hooks/useSupabaseWorksheets'
 import { QUALIFICATION_OFFERINGS, getSpecTopics } from '../data/qualifications'
 import type { WorksheetEntry } from '../hooks/useSupabaseWorksheets'
+import { CourseTag } from '../components/CourseTag'
 import './LibraryPreviewPage.css'
 
 // Extract the level-family prefix from a qualification id, e.g. "alevel" from "alevel-physics"
@@ -262,7 +263,7 @@ export function LibraryPreviewPage() {
           <div className="lp-sidebar-meta">
             <div className="lp-meta-badges">
               {entry.spec_point && <span className="lp-badge lp-badge--spec">{entry.spec_point}</span>}
-              <span className="lp-badge lp-badge--board">{entry.exam_board}</span>
+              <CourseTag qual={entry.qualification_id} board={entry.exam_board} />
               {entry.tier && <span className="lp-badge lp-badge--tier">{entry.tier}</span>}
             </div>
             <h1 className="lp-sidebar-title">{entry.title || 'Untitled'}</h1>

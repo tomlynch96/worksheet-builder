@@ -1,4 +1,4 @@
-.bk-shell { display: flex; flex-direction: column; min-height: 100vh; background: #f9fafb; }
+.bk-shell { display: flex; flex-direction: column; min-height: 100vh; background: var(--page); }
 .bk-main { max-width: 1100px; margin: 0 auto; padding: 32px 24px 80px; width: 100%; box-sizing: border-box; }
 .bk-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 20px; }
 .bk-title { font-size: 24px; font-weight: 800; color: #111827; margin: 0 0 6px; }
@@ -6,8 +6,8 @@
 .bk-muted { color: #6b7280; font-size: 12px; }
 .bk-error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 10px 12px; border-radius: 8px; font-size: 13px; }
 
-.bk-tabs { display: flex; gap: 4px; background: #eef2ff; padding: 3px; border-radius: 8px; flex-shrink: 0; }
-.bk-tabs button { border: none; background: none; padding: 6px 12px; border-radius: 6px; font-weight: 600; font-size: 13px; cursor: pointer; color: #4338ca; }
+.bk-tabs { display: flex; gap: 4px; background: var(--accent-soft); padding: 3px; border-radius: 8px; flex-shrink: 0; }
+.bk-tabs button { border: none; background: none; padding: 6px 12px; border-radius: 6px; font-weight: 600; font-size: 13px; cursor: pointer; color: var(--accent-strong); }
 .bk-tabs button.on { background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
 
 .bk-totals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
@@ -15,8 +15,8 @@
 .bk-total-board { font-weight: 700; color: #374151; font-size: 13px; }
 .bk-total-num { font-size: 26px; font-weight: 800; color: #111827; }
 .bk-total-num span { font-size: 15px; color: #9ca3af; font-weight: 600; }
-.bk-bar { height: 6px; background: #eef2ff; border-radius: 3px; margin: 6px 0 4px; overflow: hidden; }
-.bk-bar div { height: 100%; background: #4f46e5; }
+.bk-bar { height: 6px; background: var(--accent-soft); border-radius: 3px; margin: 6px 0 4px; overflow: hidden; }
+.bk-bar div { height: 100%; background: var(--accent); }
 
 .bk-next { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px 16px; margin-bottom: 20px; }
 .bk-next h2 { font-size: 15px; margin: 0; }
@@ -25,7 +25,7 @@
 .bk-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 8px 0 10px; font-size: 13px; }
 .bk-controls select { padding: 5px 8px; border: 1px solid #d1d5db; border-radius: 6px; font: inherit; }
 .bk-key { color: #6b7280; font-size: 12px; }
-.bk-print { margin-left: auto; background: #4f46e5; color: #fff; border: none; border-radius: 8px; padding: 8px 14px; font-weight: 700; cursor: pointer; }
+.bk-print { margin-left: auto; background: var(--accent); color: #fff; border: none; border-radius: 8px; padding: 8px 14px; font-weight: 700; cursor: pointer; }
 .bk-print:disabled { opacity: .5; cursor: default; }
 
 .bk-table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e5e7eb; font-size: 13px; }
@@ -37,14 +37,14 @@
 .bk-cell { text-align: center; width: 54px; font-weight: 700; color: #9ca3af; }
 .bk-cell--core { color: #b45309; }
 .bk-cell--partial { color: #b45309; }
-.bk-cell--option { color: #7c3aed; font-weight: 600; font-size: 11px; }
+.bk-cell--option { color: var(--accent); font-weight: 600; font-size: 11px; }
 .bk-cell--done { color: #047857; background: #ecfdf5; }
 
 .bk-sheet { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.bk-link { border: none; background: none; padding: 0; color: #4338ca; font: inherit; font-weight: 600; cursor: pointer; text-align: left; }
+.bk-link { border: none; background: none; padding: 0; color: var(--accent-strong); font: inherit; font-weight: 600; cursor: pointer; text-align: left; }
 .bk-link:hover { text-decoration: underline; }
 .bk-mini { border: 1px solid #d1d5db; background: #fff; border-radius: 6px; padding: 2px 8px; font-size: 12px; cursor: pointer; color: #374151; }
-.bk-mini--cand { border-color: #a5b4fc; color: #4338ca; }
+.bk-mini--cand { border-color: var(--accent-line); color: var(--accent-strong); }
 .bk-flag { background: #fef3c7; color: #92400e; border-radius: 4px; padding: 1px 6px; font-size: 11px; margin-left: 6px; }
 
 .bk-chapter { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 16px; margin-bottom: 10px; }

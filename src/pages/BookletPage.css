@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   height: 100vh;
-  background: #f4f3f8;
+  background: var(--page);
 }
 
 .booklet-page {
@@ -65,7 +65,7 @@
 }
 
 .booklet-search:focus {
-  border-color: #6366f1;
+  border-color: var(--accent);
   background: #fff;
 }
 
@@ -93,9 +93,9 @@
 }
 
 .booklet-tab--active {
-  background: #eef2ff;
-  border-color: #6366f1;
-  color: #4f46e5;
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
   font-weight: 600;
 }
 
@@ -120,6 +120,7 @@
 
 .booklet-browser-card {
   display: flex;
+  flex-shrink: 0; /* a long list scrolls instead of squashing its cards */
   align-items: stretch;
   border: 1px solid #e5e7eb;
   border-radius: 10px;
@@ -134,13 +135,8 @@
 }
 
 .booklet-browser-card--added {
-  border-color: #6366f1;
+  border-color: var(--accent);
   background: #fafafa;
-}
-
-.booklet-browser-card-color {
-  width: 5px;
-  flex-shrink: 0;
 }
 
 .booklet-browser-card-body {
@@ -170,7 +166,7 @@
 .booklet-browser-card-qual {
   font-size: 11px;
   color: #9ca3af;
-  margin-top: 1px;
+  margin-top: 5px;
 }
 
 .booklet-browser-card-btn {
@@ -198,6 +194,8 @@
   color: #dc2626;
 }
 
+.booklet-browser-card-qual .course-tag { font-size: 10px; padding: 1px 6px; }
+
 /* Mini worksheet preview */
 
 .booklet-minipage {
@@ -212,6 +210,7 @@
 }
 
 .booklet-miniblock {
+  opacity: 0.6;
   border-radius: 2px;
   width: 100%;
 }
@@ -221,7 +220,7 @@
 .booklet-composer {
   flex: 1;
   overflow-y: auto;
-  background: #f4f3f8;
+  background: var(--page);
 }
 
 .booklet-composer-inner {
@@ -303,7 +302,7 @@
 }
 
 .booklet-input:focus {
-  border-color: #6366f1;
+  border-color: var(--accent);
   background: #fff;
 }
 
@@ -379,7 +378,8 @@
   justify-content: center;
   font-size: 11px;
   font-weight: 700;
-  color: #fff;
+  background: var(--ui-border);
+  color: var(--ink);
   flex-shrink: 0;
 }
 
@@ -447,7 +447,7 @@
 .booklet-download-btn {
   display: inline-block;
   padding: 11px 24px;
-  background: #4f46e5;
+  background: var(--accent);
   color: #fff;
   border: none;
   border-radius: 8px;
@@ -459,7 +459,7 @@
 }
 
 .booklet-download-btn:hover {
-  background: #4338ca;
+  background: var(--accent-strong);
 }
 
 .booklet-download-btn--disabled {
@@ -527,24 +527,24 @@
 }
 
 .booklet-topic-select:focus {
-  border-color: #6366f1;
+  border-color: var(--accent);
   background: #fff;
 }
 
 .booklet-add-all {
   width: 100%;
   padding: 7px 10px;
-  border: 1px dashed #6366f1;
+  border: 1px dashed var(--accent);
   border-radius: 8px;
-  background: #eef2ff;
-  color: #4338ca;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
 }
 
 .booklet-add-all:hover {
-  background: #e0e7ff;
+  background: var(--accent-soft);
 }
 
 /* Worksheet load status */
@@ -563,7 +563,7 @@
   border: none;
   background: none;
   padding: 0;
-  color: #4f46e5;
+  color: var(--accent);
   font-size: 11px;
   text-decoration: underline;
   cursor: pointer;
@@ -668,11 +668,11 @@
 }
 
 .booklet-figure-option:hover:not(:disabled) {
-  border-color: #a5b4fc;
+  border-color: var(--accent-line);
 }
 
 .booklet-figure-option--picked {
-  border: 2px solid #4f46e5;
+  border: 2px solid var(--accent);
   padding: 5px;
 }
 
@@ -688,7 +688,7 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #4f46e5;
+  background: var(--accent);
   color: #fff;
   font-size: 11px;
   font-weight: 700;
@@ -714,8 +714,8 @@
   align-self: flex-start;
   padding: 8px 16px;
   background: #fff;
-  color: #4338ca;
-  border: 1px solid #6366f1;
+  color: var(--accent-strong);
+  border: 1px solid var(--accent);
   border-radius: 8px;
   font-size: 13px;
   font-weight: 600;
@@ -723,7 +723,7 @@
 }
 
 .booklet-cover-btn:hover:not(:disabled) {
-  background: #eef2ff;
+  background: var(--accent-soft);
 }
 
 .booklet-cover-btn:disabled {

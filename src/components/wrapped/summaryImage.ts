@@ -6,7 +6,7 @@ import { SECRET_COPY, AI_COPY } from './copy'
 
 const W = 1080
 const H = 1350
-const FONT = "system-ui, 'Segoe UI', Arial, sans-serif"
+const FONT = "'Worksheet Sans', Arial, sans-serif"
 
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath()

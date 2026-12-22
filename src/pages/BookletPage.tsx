@@ -12,6 +12,8 @@ import type { Worksheet, FigureBlock, HeaderBlock } from '../types/worksheet'
 import { renderDiagram, svgDataUrl } from '../utils/diagramSvg'
 import { generateBookletCover, coverDataUrl, type BookletCover } from '../utils/generateBookletCover'
 import type { CoverArt } from '../components/BookletPrintView'
+import { CourseTag } from '../components/CourseTag'
+import { courseTint } from '../utils/pastels'
 import './BookletPage.css'
 
 const bookletPrintStyle = `
@@ -31,9 +33,6 @@ const bookletPrintStyle = `
   .ws-pages { display: block !important; }
 `
 
-const BOARD_COLORS: Record<string, string> = {
-  AQA: '#1e3a5f', OCR: '#1d4ed8', Edexcel: '#7c2d12', WJEC: '#166534', Pearson: '#0052cc', IB: '#00447c',
-}
 const BLOCK_TYPE_COLORS: Record<string, string> = {
   question: '#16a34a', multiple_choice: '#0891b2', worked_example: '#c2410c',
   information: '#b45309', match_them_up: '#7c3aed', cloze: '#db2777', labelled_diagram: '#a21caf',
@@ -65,13 +64,13 @@ function specTopicOf(e: WorksheetEntry): SpecTopicInfo | null {
   return { key: `${e.exam_board}:${e.qualification_id}|${t.ref}`, ref: t.ref, title: t.title, order: index }
 }
 
-function MiniPage({ worksheet, boardColor }: { worksheet: Worksheet; boardColor: string }) {
+function MiniPage({ worksheet, courseColor }: { worksheet: Worksheet; courseColor: string }) {
   return (
     <div className="booklet-minipage">
       {worksheet.blocks.slice(0, 20).map((block, i) => (
         <div key={i} className="booklet-miniblock" style={{
           background: block.type === 'header'
-            ? boardColor
+            ? courseColor
             : (BLOCK_TYPE_COLORS[block.type] ?? '#9ca3af') + '33',
           height: block.type === 'header' ? 10 : block.type === 'spacer' ? 3 : 5,
           width: block.type === 'header' ? '100%' : block.type === 'spacer' ? '40%' : undefined,
@@ -87,17 +86,15 @@ function WorksheetBrowserCard({ entry, inBooklet, onAdd, onRemove }: {
   onAdd: () => void
   onRemove: () => void
 }) {
-  const color = BOARD_COLORS[entry.exam_board] ?? '#374151'
   const qualLabel = offeringLabel(entry.qualification_id, entry.exam_board)
 
   return (
     <div className={`booklet-browser-card${inBooklet ? ' booklet-browser-card--added' : ''}`}>
-      <div className="booklet-browser-card-color" style={{ background: color }} />
       <div className="booklet-browser-card-body">
         <div className="booklet-browser-card-title">{entry.title || 'Untitled'}</div>
         {entry.topic && <div className="booklet-browser-card-topic">{entry.topic}</div>}
-        {qualLabel && <div className="booklet-browser-card-qual">{qualLabel}</div>}
-        <MiniPage worksheet={entry.worksheet} boardColor={color} />
+        {qualLabel && <div className="booklet-browser-card-qual"><CourseTag qual={entry.qualification_id} board={entry.exam_board} /></div>}
+        <MiniPage worksheet={entry.worksheet} courseColor={courseTint(entry.qualification_id)} />
       </div>
       <button
         type="button"
@@ -121,10 +118,6 @@ function BookletItem({ item, index, status, onRetry, onRemove, onDragStart, onDr
   onDragOver: (e: React.DragEvent, i: number) => void
   onDrop: (i: number) => void
 }) {
-  const color = BOARD_COLORS[item.worksheet.blocks.find(b => b.type === 'header') ?
-    (item.worksheet.blocks.find(b => b.type === 'header') as { examBoard?: string })?.examBoard ?? 'AQA'
-    : 'AQA'] ?? '#374151'
-
   return (
     <div
       className="booklet-item"
@@ -134,7 +127,7 @@ function BookletItem({ item, index, status, onRetry, onRemove, onDragStart, onDr
       onDrop={() => onDrop(index)}
     >
       <div className="booklet-item-handle" title="Drag to reorder">⠿</div>
-      <div className="booklet-item-num" style={{ background: color }}>{index + 1}</div>
+      <div className="booklet-item-num">{index + 1}</div>
       <div className="booklet-item-info">
         <div className="booklet-item-title">{item.title || 'Untitled'}</div>
         {item.topic && <div className="booklet-item-topic">{item.topic}</div>}

@@ -6,6 +6,7 @@ import { useProfileContext } from '../context/ProfileContext'
 import { useSupabaseWorksheets } from '../hooks/useSupabaseWorksheets'
 import { QUALIFICATION_OFFERINGS, getSpecTopics } from '../data/qualifications'
 import type { WorksheetEntry } from '../hooks/useSupabaseWorksheets'
+import { CourseTag } from '../components/CourseTag'
 import './SharePreviewPage.css'
 
 function qualFamily(qualId: string): string {
@@ -156,7 +157,7 @@ export function SharePreviewPage() {
         <aside className="sp-sidebar">
           <div className="sp-meta-badges">
             {entry.spec_point && <span className="sp-badge sp-badge--spec">{entry.spec_point}</span>}
-            <span className="sp-badge sp-badge--board">{entry.exam_board}</span>
+            <CourseTag qual={entry.qualification_id} board={entry.exam_board} />
             {entry.tier && <span className="sp-badge sp-badge--tier">{entry.tier}</span>}
           </div>
           <h1 className="sp-sidebar-title">{entry.title || 'Untitled'}</h1>

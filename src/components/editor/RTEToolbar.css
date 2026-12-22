@@ -5,7 +5,7 @@
   gap: 2px;
   padding: 5px 10px;
   background: #fff;
-  border-bottom: 1px solid #e2e0ea;
+  border-bottom: 1px solid var(--ui-border);
   flex-wrap: wrap;
   flex-shrink: 0;
   min-height: 38px;
@@ -21,7 +21,7 @@
 .rtebar-sep {
   width: 1px;
   height: 18px;
-  background: #e2e0ea;
+  background: var(--ui-border);
   margin: 0 4px;
 }
 
@@ -42,8 +42,8 @@
   transition: background 0.1s, border-color 0.1s, color 0.1s;
   white-space: nowrap;
 }
-.rtebar-btn:hover:not(:disabled) { background: #f0eeff; border-color: #c4b5fd; color: #4f46e5; }
-.rtebar-btn--on { background: #ede9fe; border-color: #a78bfa; color: #4f46e5; }
+.rtebar-btn:hover:not(:disabled) { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent); }
+.rtebar-btn--on { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent); }
 .rtebar-btn:disabled { opacity: 0.35; cursor: default; }
 
 .rtebar-btn--bold      { font-weight: 800; }
@@ -65,7 +65,7 @@
   right: 0;
   z-index: 200;
   background: #fff;
-  border: 1px solid #e2e0ea;
+  border: 1px solid var(--ui-border);
   border-radius: 7px;
   box-shadow: 0 6px 20px rgba(0,0,0,0.12);
   padding: 10px;
@@ -84,7 +84,7 @@
 
 .rtebar-math-input {
   padding: 5px 8px;
-  border: 1px solid #e2e0ea;
+  border: 1px solid var(--ui-border);
   border-radius: 5px;
   font-family: var(--mono);
   font-size: 12px;
@@ -92,12 +92,12 @@
   width: 100%;
   box-sizing: border-box;
 }
-.rtebar-math-input:focus { border-color: #4f46e5; }
+.rtebar-math-input:focus { border-color: var(--accent); }
 
 .rtebar-math-insert {
   align-self: flex-end;
   padding: 5px 12px;
-  background: #4f46e5;
+  background: var(--accent);
   color: #fff;
   border: none;
   border-radius: 5px;
@@ -105,7 +105,7 @@
   font-weight: 500;
   cursor: pointer;
 }
-.rtebar-math-insert:hover { background: #4338ca; }
+.rtebar-math-insert:hover { background: var(--accent-strong); }
 
 .rtebar-chem-popover {
   min-width: 280px;
@@ -119,7 +119,7 @@
   min-height: 22px;
   padding: 4px 8px;
   background: #f8faff;
-  border: 1px solid #e2e0ea;
+  border: 1px solid var(--ui-border);
   border-radius: 4px;
 }
 
@@ -132,13 +132,13 @@
 .rtebar-chem-example {
   font-size: 11px;
   padding: 2px 8px;
-  border: 1px solid #e2e0ea;
+  border: 1px solid var(--ui-border);
   border-radius: 4px;
   background: #f9fafb;
   cursor: pointer;
   color: #374151;
 }
-.rtebar-chem-example:hover { background: #ede9fe; border-color: #a78bfa; color: #4f46e5; }
+.rtebar-chem-example:hover { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent); }
 
 .rtebar-chem-hints {
   display: flex;
@@ -165,7 +165,7 @@
 .rtebar-sym-btn {
   width: 30px;
   height: 30px;
-  border: 1px solid #e2e0ea;
+  border: 1px solid var(--ui-border);
   background: #fff;
   border-radius: 4px;
   font-size: 14px;
@@ -174,13 +174,13 @@
   align-items: center;
   justify-content: center;
 }
-.rtebar-sym-btn:hover { background: #ede9fe; border-color: #a78bfa; }
+.rtebar-sym-btn:hover { background: var(--accent-soft); border-color: var(--accent-line); }
 
 /* ── Autocomplete suggestions ─────────────────────────── */
 .rtebar-suggestions {
   max-height: 200px;
   overflow-y: auto;
-  border: 1px solid #e2e0ea;
+  border: 1px solid var(--ui-border);
   border-radius: 5px;
   background: #fff;
 }
@@ -198,7 +198,7 @@
   border-bottom: 1px solid #f3f4f6;
 }
 .rtebar-suggestion:last-child { border-bottom: none; }
-.rtebar-suggestion:hover { background: #f5f3ff; }
+.rtebar-suggestion:hover { background: var(--accent-soft); }
 
 .rtebar-suggestion-name {
   font-size: 11px;
@@ -215,5 +215,5 @@
 .rtebar-suggestion-formula {
   font-family: var(--mono, monospace);
   font-size: 10px;
-  color: #4f46e5;
+  color: var(--accent);
 }

@@ -7,10 +7,10 @@
   outline-offset: 2px;
 }
 .preview-block-wrap:hover {
-  outline-color: rgba(99, 102, 241, 0.5);
+  outline-color: rgba(31, 29, 43, 0.5);
 }
 .preview-block-wrap--selected {
-  outline-color: #4f46e5;
+  outline-color: var(--accent);
 }
 .preview-block-wrap--selected::after {
   content: 'Editing';
@@ -20,7 +20,7 @@
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.4px;
-  background: #4f46e5;
+  background: var(--accent);
   color: #fff;
   padding: 1px 5px;
   border-radius: 0 2px 0 3px;

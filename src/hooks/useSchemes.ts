@@ -4,7 +4,7 @@ import type { Scheme, SchemeTopic, SchemeTopicWorksheet, RecallCheckin, Browsabl
 
 export function useSchemes(profileId: string | null) {
   const [schemes, setSchemes] = useState<Scheme[]>([])
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(true)
 
   const load = useCallback(async () => {
     if (!profileId || !isConfigured) return
@@ -42,19 +42,63 @@ export function useSchemes(profileId: string | null) {
     return s
   }
 
-  async function rename(id: string, name: string) {
-    if (!isConfigured) return
-    await supabase.from('schemes').update({ name, updated_at: new Date().toISOString() }).eq('id', id)
-    setSchemes(prev => prev.map(s => s.id === id ? { ...s, name } : s))
+  async function update(id: string, changes: Partial<Pick<Scheme, 'name' | 'academic_year'>>): Promise<boolean> {
+    if (!isConfigured) return false
+    const { error } = await supabase.from('schemes').update({ ...changes, updated_at: new Date().toISOString() }).eq('id', id)
+    if (error) return false
+    setSchemes(prev => prev.map(s => s.id === id ? { ...s, ...changes } : s))
+    return true
   }
 
   async function remove(id: string) {
     if (!isConfigured) return
-    await supabase.from('schemes').delete().eq('id', id)
+    const { error } = await supabase.from('schemes').delete().eq('id', id)
+    if (error) return
     setSchemes(prev => prev.filter(s => s.id !== id))
   }
 
-  return { schemes, loading, create, rename, remove, reload: load }
+  return { schemes, loading, create, update, remove, reload: load }
+}
+
+export interface SchemeOverview {
+  topics: Pick<SchemeTopic, 'id' | 'week_start' | 'week_end' | 'topic_ref' | 'topic_label'>[]
+  worksheetCount: number
+  checkinCount: number
+}
+
+/** What each scheme holds, for the list of schemes: enough to draw its year, not its worksheets. */
+export function useSchemeOverviews(schemes: Scheme[]): Map<string, SchemeOverview> | null {
+  const [overviews, setOverviews] = useState<Map<string, SchemeOverview> | null>(null)
+  const ids = schemes.map(s => s.id).sort().join(',')
+
+  useEffect(() => {
+    if (!ids || !isConfigured) return
+    let stale = false
+    const list = ids.split(',')
+    Promise.all([
+      supabase.from('scheme_topics')
+        .select('id, scheme_id, week_start, week_end, topic_ref, topic_label, scheme_topic_worksheets(id)')
+        .in('scheme_id', list),
+      supabase.from('recall_checkins').select('scheme_id').in('scheme_id', list),
+    ]).then(([topicsRes, checkinsRes]) => {
+      if (stale || !topicsRes.data) return
+      const map = new Map<string, SchemeOverview>(list.map(id => [id, { topics: [], worksheetCount: 0, checkinCount: 0 }]))
+      for (const { scheme_id, scheme_topic_worksheets, ...topic } of topicsRes.data) {
+        const o = map.get(scheme_id as string)
+        if (!o) continue
+        o.topics.push(topic as SchemeOverview['topics'][number])
+        o.worksheetCount += (scheme_topic_worksheets as unknown[] | null)?.length ?? 0
+      }
+      for (const c of checkinsRes.data ?? []) {
+        const o = map.get(c.scheme_id as string)
+        if (o) o.checkinCount++
+      }
+      setOverviews(map)
+    })
+    return () => { stale = true }
+  }, [ids])
+
+  return overviews
 }
 
 export function useSchemeDetail(schemeId: string | null) {
@@ -125,35 +169,28 @@ export function useSchemeDetail(schemeId: string | null) {
     return topic
   }
 
-  async function moveTopic(topicId: string, weekStart: number) {
-    if (!isConfigured) return
-    const topic = topics.find(t => t.id === topicId)
-    if (!topic) return
-    const span = topic.week_end - topic.week_start
-    const weekEnd = weekStart + span
-    await supabase.from('scheme_topics').update({ week_start: weekStart, week_end: weekEnd }).eq('id', topicId)
+  /** Shown straight away, and put back to what is saved if the save fails. */
+  async function setTopicWeeks(topicId: string, weekStart: number, weekEnd: number): Promise<boolean> {
+    if (!isConfigured) return false
     setTopics(prev => prev.map(t => t.id === topicId ? { ...t, week_start: weekStart, week_end: weekEnd } : t))
+    const { error } = await supabase.from('scheme_topics').update({ week_start: weekStart, week_end: weekEnd }).eq('id', topicId)
+    if (error) await load()
+    return !error
   }
 
-  async function resizeTopic(topicId: string, weekEnd: number) {
-    if (!isConfigured) return
-    const topic = topics.find(t => t.id === topicId)
-    if (!topic) return
-    const clampedEnd = Math.max(weekEnd, topic.week_start)
-    await supabase.from('scheme_topics').update({ week_end: clampedEnd }).eq('id', topicId)
-    setTopics(prev => prev.map(t => t.id === topicId ? { ...t, week_end: clampedEnd } : t))
-  }
-
-  async function removeTopic(topicId: string) {
-    if (!isConfigured) return
-    await supabase.from('scheme_topics').delete().eq('id', topicId)
+  async function removeTopic(topicId: string): Promise<boolean> {
+    if (!isConfigured) return false
+    const { error } = await supabase.from('scheme_topics').delete().eq('id', topicId)
+    if (error) return false
     setTopics(prev => prev.filter(t => t.id !== topicId))
+    return true
   }
 
-  async function addWorksheet(topicId: string, worksheetId: string, title?: string, topic?: string): Promise<SchemeTopicWorksheet | null> {
+  /** `offset` counts up when several are added at once, because `topics` only updates between renders. */
+  async function addWorksheet(topicId: string, worksheetId: string, title?: string, topic?: string, offset = 0): Promise<SchemeTopicWorksheet | null> {
     if (!isConfigured) return null
     const existing = topics.find(t => t.id === topicId)
-    const position = existing?.worksheets?.length ?? 0
+    const position = Math.max(-1, ...(existing?.worksheets ?? []).map(w => w.position)) + 1 + offset
     const { data, error } = await supabase
       .from('scheme_topic_worksheets')
       .insert({ scheme_topic_id: topicId, worksheet_id: worksheetId, position })
@@ -204,7 +241,7 @@ export function useSchemeDetail(schemeId: string | null) {
 
   return {
     topics, checkins, loading,
-    addTopic, moveTopic, resizeTopic, removeTopic,
+    addTopic, setTopicWeeks, removeTopic,
     addWorksheet, removeWorksheet, reorderWorksheets,
     saveCheckin,
     reload: load,

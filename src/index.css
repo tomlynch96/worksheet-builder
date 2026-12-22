@@ -34,23 +34,42 @@
 }
 
 :root {
-  --sans: system-ui, 'Segoe UI', Arial, sans-serif;
   --mono: ui-monospace, Consolas, monospace;
   /* Printed worksheet font: Atkinson Hyperlegible Next with an unslashed 0
      (built by scripts/build-worksheet-font.py). It has a serifed capital I and
      a tailed lowercase l, and its letter widths are within 1% of Arial, so
      lines wrap and pages break where they did before. */
   --worksheet-font: 'Worksheet Sans', Arial, 'Helvetica Neue', sans-serif;
+  /* The site uses the same font as the sheets. It has two weights, 400 and 700. */
+  --sans: var(--worksheet-font);
+
+  /* Every page sits on the same warm paper colour.
+     Set on the page wrappers, not on the document, so it can never reach a printed sheet. */
+  --page: #faf7f0;
+  --page-desk: #e9e3d5;   /* around the white sheet in the editor */
+  --page-tint: #f3eee2;   /* hover and quiet panels on the page */
+
+  /* "School bus": yellow for the top bar and highlights, ink for buttons and links.
+     On a dark background the main button is yellow (--brand) with ink text. */
+  --brand: #ffd02e;
+  --brand-strong: #f2bf0c;
+  --ink: #1f1d2b;
+  --accent: var(--ink);
+  --accent-strong: #3a3748;
+  --accent-line: #e0b83c;
+  --accent-soft: #fff1c2;
+  --accent-text: #8a6500;   /* small yellow icons and text on a light background */
 
   /* Editor UI colours */
-  --ui-bg: #f8f7fb;
-  --ui-border: #e2e0ea;
+  --ui-bg: var(--page);
+  --ui-border: #e2dccf;
   --ui-text: #374151;
   --ui-text-muted: #6b7280;
-  --ui-accent: #4f46e5;
-  --ui-accent-hover: #4338ca;
+  --ui-accent: var(--accent);
+  --ui-accent-hover: var(--accent-strong);
   --ui-danger: #dc2626;
 
+  accent-color: var(--ink);
   font-family: var(--sans);
   font-size: 14px;
   color: var(--ui-text);

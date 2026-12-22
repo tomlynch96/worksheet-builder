@@ -1,0 +1,39 @@
+/* ── The whole year, on a scheme's own page ── */
+.ystrip-scroll { overflow-x: auto; padding-bottom: 4px; }
+.ystrip { min-width: 860px; user-select: none; }
+.ystrip-months, .ystrip-weeks, .ystrip-grid, .ystrip-recall { display: grid; grid-template-columns: repeat(39, minmax(0, 1fr)); }
+.ystrip-months { font-size: 14px; font-weight: 700; white-space: nowrap; }
+.ystrip-weeks { padding: 2px 0 4px; font-size: 12px; color: var(--ink-soft); text-align: center; font-variant-numeric: tabular-nums; }
+.ystrip-week--now { border-radius: 3px; background: #b91c1c; color: #fff; font-weight: 700; }
+
+.ystrip-grid { position: relative; grid-template-rows: repeat(var(--ystrip-rows), 52px); row-gap: 4px; padding: 4px 0; border-top: 1px solid var(--rule-strong); border-bottom: 1px solid var(--rule-strong); }
+.ystrip-cell { grid-row: 1 / -1; margin: -4px 0; padding: 0; border: none; border-left: 1px solid var(--rule); background: none; }
+.ystrip-cell:first-child { border-left-color: transparent; }
+.ystrip-cell--term { border-left: 2px dashed var(--rule-strong); }
+.ystrip-cell--now { background: rgba(185, 28, 28, 0.07); }
+.ystrip-cell:hover { background: rgba(31, 29, 43, 0.12); }
+
+.ystrip-topic { position: relative; z-index: 1; display: flex; min-width: 0; margin: 0 1px; border-radius: 4px; }
+.ystrip-topic--dragging { z-index: 2; box-shadow: 0 6px 18px rgba(31, 29, 43, 0.22); }
+.ystrip-topic-btn { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 4px 8px; border: none; border-radius: 4px; background: none; color: var(--ink); font: inherit; font-size: 13px; line-height: 1.25; text-align: left; cursor: grab; }
+.ystrip-topic-btn > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ystrip-topic-btn:hover { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.ystrip-topic--dragging .ystrip-topic-btn { cursor: grabbing; }
+.ystrip-resize { position: absolute; top: 0; bottom: 0; right: 0; width: 9px; cursor: ew-resize; }
+.ystrip-resize::after { content: ''; position: absolute; top: 32%; bottom: 32%; right: 3px; border-right: 2px solid rgba(31, 29, 43, 0.35); }
+
+.ystrip-dot { display: flex; justify-content: center; align-items: center; height: 30px; padding: 0; border: none; background: none; }
+.ystrip-dot i { width: 5px; height: 5px; border-radius: 50%; background: var(--rule-strong); }
+.ystrip-dot:hover i { width: 12px; height: 12px; background: var(--accent-line); }
+.ystrip-dot--done i, .ystrip-dot--done:hover i { width: 12px; height: 12px; background: var(--click); }
+
+/* Fingers scroll the strip, so there is nothing to drag */
+@media (hover: none) {
+  .ystrip-topic-btn { cursor: pointer; }
+  .ystrip-resize { display: none; }
+}
+
+/* ── Its small version, in the list of schemes ── */
+.mini-year { position: relative; height: 26px; border-radius: 3px; background: var(--paper-tint); overflow: hidden; }
+.mini-year-bar { position: absolute; display: flex; align-items: center; justify-content: center; box-sizing: border-box; border-right: 2px solid var(--paper); font-size: 12px; font-weight: 700; color: var(--ink); overflow: hidden; }
+.mini-year-now { position: absolute; top: 0; bottom: 0; width: 2px; background: #b91c1c; }

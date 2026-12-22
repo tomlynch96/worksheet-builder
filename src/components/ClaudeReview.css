@@ -22,7 +22,7 @@
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: #7c3aed;
+  color: var(--accent);
   margin: 0 0 6px;
 }
 
@@ -71,7 +71,7 @@
 }
 
 .crv-btn--primary {
-  background: #4f46e5;
+  background: var(--accent);
   color: #fff;
 }
 
@@ -87,16 +87,16 @@
   justify-content: space-between;
   gap: 12px;
   padding: 7px 16px;
-  background: #f5f3ff;
-  border-bottom: 1px solid #ddd6fe;
+  background: var(--accent-soft);
+  border-bottom: 1px solid var(--accent-line);
   font-size: 13px;
-  color: #4c1d95;
+  color: var(--accent-strong);
 }
 
 .crv-bar-btn {
   background: #fff;
-  border: 1px solid #c4b5fd;
-  color: #4c1d95;
+  border: 1px solid var(--accent-line);
+  color: var(--accent-strong);
   border-radius: 6px;
   padding: 4px 10px;
   font-size: 12px;

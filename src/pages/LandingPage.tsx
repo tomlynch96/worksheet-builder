@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import '../components/layout/Topbar.css'
 import './LandingPage.css'
 
@@ -10,7 +10,7 @@ const WORKSHEET_PDF_URL = '/example-worksheet/animal-cells.pdf'
 const pageImageUrl = (n: number) => `/example-worksheet/page-${n}.png`
 
 function PdfClickThrough() {
-  const [page, setPage] = useState(1)
+  const [page, setPage] = useState(3) // page 1 is already on show in the hero
   const go = (delta: number) => setPage(p => Math.min(WORKSHEET_PAGE_COUNT, Math.max(1, p + delta)))
 
   return (
@@ -96,16 +96,30 @@ function PhilosophySummary() {
   )
 }
 
-// ── Framed screenshot ───────────────────────────────────────────────────────
+// ── Hand-drawn artwork: Tom's doodles, cut from the original hero drawing ────
 
-function Shot({ src, alt, caption, crop, maxWidth }: { src: string; alt: string; caption?: string; crop?: string; maxWidth?: number }) {
+type DoodleName =
+  | 'asterisks' | 'bulb' | 'plane' | 'rocket' | 'shooting-star' | 'smiley' | 'squiggle' | 'star' | 'sun'
+
+function Doodle({ name, className = '' }: { name: DoodleName; className?: string }) {
+  return <img src={`/doodles/${name}.svg`} alt="" aria-hidden="true" className={`doodle ${className}`} />
+}
+
+// Numbers drawn as pen strokes, to match the doodles
+const NUMBER_STROKES = [
+  'M25 23 C29 20 32 17 34 13 C34 25 33 37 34 49',
+  'M21 22 C23 12 39 11 39 22 C39 32 27 39 20 48 C28 46 35 47 43 47',
+  'M21 16 C28 11 40 13 38 22 C37 28 31 30 27 30 C34 29 42 33 40 41 C38 50 25 51 19 45',
+  'M33 12 C30 21 26 29 20 37 C28 36 36 37 44 36 M36 26 C35 34 36 42 35 51',
+  'M40 14 C35 15 30 14 25 15 C25 20 23 25 23 30 C30 25 41 28 41 37 C41 48 27 52 20 45',
+]
+
+function DrawnNumber({ n }: { n: number }) {
   return (
-    <figure className="shot" style={maxWidth ? { maxWidth } : undefined}>
-      <div className="shot-frame" style={crop ? { aspectRatio: crop } : undefined}>
-        <img src={src} alt={alt} className={`shot-img${crop ? ' shot-img--crop' : ''}`} />
-      </div>
-      {caption && <figcaption className="shot-caption">{caption}</figcaption>}
-    </figure>
+    <svg className="drawn-number" viewBox="0 0 64 64" aria-hidden="true">
+      <path className="drawn-number-ring" d="M35 4 C17 2 4 15 5 33 C6 51 21 61 37 58 C53 55 62 42 59 27 C56 12 43 4 27 6" />
+      <path d={NUMBER_STROKES[n - 1]} />
+    </svg>
   )
 }
 
@@ -117,87 +131,86 @@ interface ProblemSectionProps {
   title: string
   problem: ReactNode
   approach: ReactNode[]
-  media: ReactNode
+  image: { src: string; alt: string; caption: string; width: number; height: number }
+  doodle: DoodleName
   reverse?: boolean
-  tint?: boolean
   children?: ReactNode
 }
 
-function ProblemSection({ id, number, title, problem, approach, media, reverse, tint, children }: ProblemSectionProps) {
+function ProblemSection({ id, number, title, problem, approach, image, doodle, reverse, children }: ProblemSectionProps) {
   return (
-    <section className={`problem${tint ? ' problem--tint' : ''}`} id={id}>
-      <div className={`problem-inner${reverse ? ' problem-inner--reverse' : ''}`}>
+    <section className={`problem${reverse ? ' problem--reverse' : ''}`} id={id}>
+      <Doodle name={doodle} className="problem-doodle" />
+      <div className="problem-inner">
         <div className="problem-copy">
-          <span className="problem-number">{String(number).padStart(2, '0')}</span>
+          <DrawnNumber n={number} />
           <h2 className="problem-title">{title}</h2>
-
-          <p className="problem-label">The problem</p>
           <p className="problem-text">{problem}</p>
-
-          <p className="problem-label problem-label--approach">What I'm doing about it</p>
+          <h3 className="problem-label">What I'm doing about it</h3>
           <ul className="problem-approach">
             {approach.map((item, i) => <li key={i}>{item}</li>)}
           </ul>
         </div>
-        <div className="problem-media">{media}</div>
+        <figure className="shot">
+          <img src={image.src} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" className="shot-img" />
+          <figcaption className="shot-caption">{image.caption}</figcaption>
+        </figure>
       </div>
       {children}
     </section>
   )
 }
 
-// ── Hero background: pinned to the viewport but clipped to the hero, fades in
-//    once loaded and fades out as you scroll down ──────────────────────────
+// ── Top bar: in-page links, with the one for the section in view highlighted ──
 
-const HERO_BG_URL = '/Background.svg'
+const NAV_LINKS = [
+  { id: 'example', label: 'Example' },
+  { id: 'problems', label: 'The problems' },
+  { id: 'experiments', label: 'Experiments' },
+  { id: 'why', label: 'Why paper' },
+]
 
-function HeroBackground() {
-  const scrollRef = useRef<HTMLDivElement>(null)
-  const [loaded, setLoaded] = useState(false)
-
-  useEffect(() => {
-    const img = new Image()
-    img.onload = () => setLoaded(true)
-    img.src = HERO_BG_URL
-  }, [])
-
-  useEffect(() => {
-    // Browsers with scroll-driven animations fade it in CSS, in step with scrolling
-    if (CSS.supports('animation-timeline: scroll()')) return
-    let frame = 0
-    const update = () => {
-      frame = 0
-      const el = scrollRef.current
-      if (!el) return
-      // Fully faded by the time you've scrolled most of a screen
-      const progress = Math.min(1, window.scrollY / (window.innerHeight * 0.7))
-      el.style.opacity = String(1 - progress)
-    }
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update)
-    }
-    update()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
-    return () => {
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
-      if (frame) cancelAnimationFrame(frame)
-    }
-  }, [])
-
-  return (
-    <div className="landing-hero-bg" aria-hidden="true">
-      <div className="landing-hero-bg-pin">
-        <div ref={scrollRef} className="landing-hero-bg-scroll">
-          <div className={`landing-hero-bg-art${loaded ? ' landing-hero-bg-art--loaded' : ''}`} />
-        </div>
-      </div>
-    </div>
-  )
+// Sections that belong to each nav link (the problems run from the contents list to problem 4)
+const NAV_SECTIONS: Record<string, string> = {
+  example: 'example',
+  problems: 'problems',
+  formatting: 'problems',
+  sharing: 'problems',
+  learning: 'problems',
+  quality: 'problems',
+  experiments: 'experiments',
+  why: 'why',
 }
 
-// ── Landing page ─────────────────────────────────────────────────────────────
+function useActiveSection() {
+  const [active, setActive] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return
+    const visible = new Map<string, number>()
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) visible.set(entry.target.id, entry.boundingClientRect.top)
+        else visible.delete(entry.target.id)
+      }
+      // The topmost section crossing the band in the middle of the screen wins
+      let best: string | null = null
+      let bestTop = Infinity
+      for (const [id, top] of visible) {
+        if (top < bestTop) { best = id; bestTop = top }
+      }
+      setActive(best ? NAV_SECTIONS[best] ?? null : null)
+    }, { rootMargin: '-45% 0px -50% 0px' })
+
+    for (const id of Object.keys(NAV_SECTIONS)) {
+      const el = document.getElementById(id)
+      if (el) observer.observe(el)
+    }
+    return () => observer.disconnect()
+  }, [])
+
+  return active
+}
 
 const PROBLEMS = [
   { id: 'formatting', label: 'The formatting fights you' },
@@ -208,40 +221,79 @@ const PROBLEMS = [
 ]
 
 export function LandingPage() {
+  const activeSection = useActiveSection()
+
   return (
     <div className="landing" id="top">
 
       {/* ── Top bar: same as the main app's topbar, different links ── */}
-      <header className="topbar">
+      <header className="topbar topbar--app">
         <a href="#top" className="topbar-brand">
           <span className="topbar-logo-clip">
             <img src="/logo.svg" className="topbar-logo" alt="The Worksheet Project" />
           </span>
         </a>
-        <nav className="topbar-nav">
-          <a className="topbar-nav-link" href="#problems">The problems</a>
-          <a className="topbar-nav-link" href="#experiments">Experiments</a>
-          <a className="topbar-nav-link" href="#why">Why paper</a>
+        <nav className="topbar-nav" aria-label="On this page">
+          {NAV_LINKS.map(link => (
+            <a
+              key={link.id}
+              className={`topbar-nav-link${activeSection === link.id ? ' topbar-nav-link--active' : ''}`}
+              href={`#${link.id}`}
+              aria-current={activeSection === link.id ? 'location' : undefined}
+            >
+              {link.label}
+            </a>
+          ))}
         </nav>
         <div className="topbar-right">
-          <a className="btn-download" href="/onboarding">Log in / Sign up</a>
+          <a className="landing-login" href="/onboarding">Log in</a>
+          <a className="btn-download" href="/onboarding">Sign up</a>
         </div>
       </header>
 
       {/* ── Hero ── */}
       <section className="landing-hero" id="tagline">
-        <HeroBackground />
-        <div className="landing-hero-copy">
-          <h1 className="landing-tagline-title">
-            Teachers already use AI to make worksheets. What if that effort added up?
-          </h1>
-          <p className="landing-tagline-sub">
-            The Worksheet Project is my open experiment in AI-assisted resource creation.
-            It builds on teachers' work instead of throwing it away.
+        <Doodle name="asterisks" className="hero-asterisks" />
+        <Doodle name="sun" className="hero-sun" />
+        <div className="landing-hero-inner">
+          <div className="landing-hero-copy">
+            <h1 className="landing-tagline-title">
+              Teachers already use AI to make worksheets. What if that effort added up?
+            </h1>
+            <p className="landing-tagline-sub">
+              The Worksheet Project is my open experiment in AI-assisted resource creation.
+              It builds on teachers' work instead of throwing it away.
+            </p>
+            <p className="landing-tagline-sub">
+              You build each science worksheet block by block, mark scheme included, and print it on A4.
+            </p>
+            <div className="landing-hero-actions">
+              <a className="landing-cta" href="/onboarding">Sign up</a>
+              <a className="landing-hero-link" href="#example">See an example worksheet ↓</a>
+            </div>
+          </div>
+          <div className="hero-paper">
+            <img src={pageImageUrl(4)} alt="" className="hero-sheet hero-sheet--under" />
+            <img
+              src={pageImageUrl(1)}
+              alt="A printed Animal Cells worksheet with key information, a labelled cell diagram and a matching question"
+              className="hero-sheet"
+            />
+            <Doodle name="plane" className="hero-plane" />
+          </div>
+        </div>
+      </section>
+
+      {/* ── Example output: what it actually makes ── */}
+      <section className="landing-example" id="example">
+        <div className="landing-example-inner">
+          <h2 className="landing-section-title">Here's what it makes</h2>
+          <p className="landing-section-sub">
+            A real worksheet built in the tool. Click through the pages, or open the full PDF.
           </p>
-          <div className="landing-hero-actions">
-            <a className="landing-cta" href="/onboarding">Sign up</a>
-            <a className="landing-hero-link" href="#problems">Read what I'm trying ↓</a>
+          <div className="landing-showcase">
+            <PdfClickThrough />
+            <PhilosophySummary />
           </div>
         </div>
       </section>
@@ -260,8 +312,9 @@ export function LandingPage() {
             {PROBLEMS.map((p, i) => (
               <li key={p.id}>
                 <a href={`#${p.id}`}>
-                  <span className="landing-contents-num">{String(i + 1).padStart(2, '0')}</span>
+                  <DrawnNumber n={i + 1} />
                   {p.label}
+                  <span className="landing-contents-arrow" aria-hidden="true">↓</span>
                 </a>
               </li>
             ))}
@@ -280,19 +333,20 @@ export function LandingPage() {
           'What you see on the page is exactly what prints.',
           'AI requests deal with one block at a time, so nothing elsewhere on the worksheet changes underneath you.',
         ]}
-        media={
-          <div className="media-stack">
-            <Shot src="/features/blocks.png" alt="The block picker menu showing question types like Multiple choice, Cloze activity and Worked example" caption="You choose the next block, so you make the pedagogical decision." />
-            <Shot src="/features/mark-scheme.png" alt="A toggle switching between the worksheet view and the mark scheme view" caption="One toggle between the worksheet and its mark scheme." maxWidth={300} />
-          </div>
-        }
+        doodle="squiggle"
+        image={{
+          src: '/features/blocks.webp',
+          alt: 'The block menu, listing question types such as Multiple choice, Cloze activity and Labelled diagram',
+          caption: 'You choose the next block, so you make the pedagogical decision.',
+          width: 1240,
+          height: 957,
+        }}
       />
 
       <ProblemSection
         id="sharing"
         number={2}
         title="Everyone starts from scratch"
-        tint
         reverse
         problem="Teachers up and down the country make the same worksheet on the same topic, independently, every week. We keep producing mediocre resources instead of our efforts building towards something excellent for everyone."
         approach={[
@@ -300,12 +354,14 @@ export function LandingPage() {
           'Anyone can copy a worksheet into their own library and develop it further.',
           'Diagrams the AI draws are added automatically to an open, searchable library, where they can be adjusted (changing the values, for example) and reused.',
         ]}
-        media={
-          <div className="media-stack">
-            <Shot src="/features/public-library.png" alt="The public library: worksheet cards tagged by spec point, exam board and tier" caption="The public library, filterable by spec point." crop="16 / 10" />
-            <Shot src="/features/diagram-library.png" alt="The diagram studio library with searchable gravitational field diagrams" caption="The shared diagram library." />
-          </div>
-        }
+        doodle="star"
+        image={{
+          src: '/features/library.webp',
+          alt: 'The public library: worksheet cards tagged by spec point, exam board and tier',
+          caption: 'The public library, filterable by spec point.',
+          width: 1240,
+          height: 850,
+        }}
       />
 
       <ProblemSection
@@ -318,16 +374,20 @@ export function LandingPage() {
           'AI reads those notes, generates insights about your style, and feeds them into the prompt whenever you generate a new worksheet.',
           'A star rating pulls the best resources through as exemplars for the prompt.',
         ]}
-        media={
-          <Shot src="/features/insights.png" alt="The Edit Insights page showing an active feedback loop and AI-written insights about editing patterns" caption="Edit Insights: what the AI has learned from my own annotations." />
-        }
+        doodle="bulb"
+        image={{
+          src: '/features/insights.webp',
+          alt: 'AI-written insights about how a teacher edits their worksheets',
+          caption: 'What the AI has learned from my own annotations.',
+          width: 1240,
+          height: 538,
+        }}
       />
 
       <ProblemSection
         id="quality"
         number={4}
         title="Convenience beats excellence"
-        tint
         reverse
         problem="Most platforms cater for convenience: one click, a whole worksheet, done. That's quick, but it rarely produces something genuinely excellent, and that's what's worth sharing."
         approach={[
@@ -336,19 +396,15 @@ export function LandingPage() {
           'Graph and data blocks allow the careful embedding of key skills.',
           'Lists of bottom-line numerical answers encourage effective self-assessment and boost confidence.',
         ]}
-        media={
-          <div className="media-stack">
-            <Shot src="/features/graph.png" alt="A graph question editor with a data table and blank labelled axes ready for pupils to plot" caption="Graph blocks: AI seeds the data, you decide how much pupils do with it." />
-            <Shot src="/features/worked-examples.png" alt="A worked example editor showing a step-by-step model answer" caption="Worked examples model the process before pupils try it." />
-            <Shot src="/features/numerical-answers.png" alt="A numerical answers box with a scrambled list of possible answers" caption="Numerical answers for pupils to check against." crop="1378 / 300" />
-          </div>
-        }
-      >
-        <div className="landing-showcase" id="example">
-          <PdfClickThrough />
-          <PhilosophySummary />
-        </div>
-      </ProblemSection>
+        doodle="shooting-star"
+        image={{
+          src: '/features/graph.webp',
+          alt: 'A question with a part-finished results table and a blank graph grid for pupils to plot on',
+          caption: 'Graph blocks: AI seeds the data, you decide how much pupils do with it.',
+          width: 1240,
+          height: 1226,
+        }}
+      />
 
       <ProblemSection
         id="experiments"
@@ -360,13 +416,14 @@ export function LandingPage() {
           'A booklet generator that combines several worksheets into a single printed booklet.',
           'Schemes of learning: plan topics across the year, and recall questions on everything learnt so far are generated in an instant.',
         ]}
-        media={
-          <div className="media-stack">
-            <Shot src="/features/schemes.png" alt="A scheme of learning calendar with topics laid out across weeks and recall points marked" caption="Schemes of learning, with recall points along the year." />
-            <Shot src="/features/follow-ups.png" alt="A bubble-sheet follow-up quiz with a QR code to scan and mark" caption="Follow-up quizzes, scanned and marked automatically." />
-            <Shot src="/features/booklet.png" alt="The booklet composer with a worksheet list and contents page" caption="The booklet composer." />
-          </div>
-        }
+        doodle="rocket"
+        image={{
+          src: '/features/quiz.webp',
+          alt: 'A pupil answer sheet marked through a phone camera, with ticks and a cross drawn over the answers',
+          caption: 'Hold your phone over an answer sheet and it is marked on the spot.',
+          width: 776,
+          height: 634,
+        }}
       >
         <div className="landing-videos">
           <h3 className="landing-videos-title">See it in action</h3>
@@ -378,6 +435,7 @@ export function LandingPage() {
                   title="Graph features"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                   allowFullScreen
+                  loading="lazy"
                 />
               </div>
               <p className="landing-video-card-title">Graph features</p>
@@ -389,6 +447,7 @@ export function LandingPage() {
                   title="Follow-up quizzes"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                   allowFullScreen
+                  loading="lazy"
                 />
               </div>
               <p className="landing-video-card-title">Follow-up quizzes</p>
@@ -421,9 +480,23 @@ export function LandingPage() {
 
       {/* ── Closing call to action ── */}
       <section className="landing-close">
+        <Doodle name="smiley" className="close-smiley" />
         <h2 className="landing-close-title">Try it, and help shape what it becomes.</h2>
         <a className="landing-cta" href="/onboarding">Sign up</a>
+        <p className="landing-close-login">
+          Already have an account? <a href="/onboarding">Log in</a>
+        </p>
       </section>
+
+      <footer className="landing-footer">
+        <a href="#top" className="landing-footer-brand">
+          <img src="/logo.svg" className="landing-footer-logo" alt="The Worksheet Project" />
+        </a>
+        <nav className="landing-footer-links" aria-label="Footer">
+          {NAV_LINKS.map(link => <a key={link.id} href={`#${link.id}`}>{link.label}</a>)}
+          <a href="#top">Back to top ↑</a>
+        </nav>
+      </footer>
 
     </div>
   )

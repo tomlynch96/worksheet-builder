@@ -24,13 +24,13 @@
 .sr-modal { max-width: 640px; max-height: calc(100vh - 40px); }
 .sr-dialog { max-width: 460px; }
 
-.sr-title { margin: 0; font-size: 20px; font-weight: 700; color: #1a1a2e; line-height: 1.3; }
-.sr-dialog-title { margin: 0; font-size: 16px; font-weight: 700; color: #1a1a2e; }
+.sr-title { margin: 0; font-size: 20px; font-weight: 700; color: var(--ink); line-height: 1.3; }
+.sr-dialog-title { margin: 0; font-size: 16px; font-weight: 700; color: var(--ink); }
 .sr-text { margin: 0; font-size: 14px; line-height: 1.6; color: #374151; }
 .sr-text--small { font-size: 13px; color: #6b7280; }
 .sr-context { margin: 0; font-size: 12px; color: #6b7280; }
 
-.sr-summary { margin: 0; padding: 12px 16px 12px 32px; background: #f5f3ff; border-radius: 10px; font-size: 14px; color: #374151; display: flex; flex-direction: column; gap: 6px; }
+.sr-summary { margin: 0; padding: 12px 16px 12px 32px; background: var(--accent-soft); border-radius: 10px; font-size: 14px; color: #374151; display: flex; flex-direction: column; gap: 6px; }
 
 .sr-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
 
@@ -46,12 +46,12 @@
 }
 .sr-btn:hover:not(:disabled) { background: #f9fafb; }
 .sr-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.sr-btn--primary { background: var(--ui-accent, #4f46e5); border-color: var(--ui-accent, #4f46e5); color: #fff; font-weight: 600; }
-.sr-btn--primary:hover:not(:disabled) { background: var(--ui-accent-hover, #4338ca); }
+.sr-btn--primary { background: var(--ui-accent, var(--accent)); border-color: var(--ui-accent, var(--accent)); color: #fff; font-weight: 600; }
+.sr-btn--primary:hover:not(:disabled) { background: var(--ui-accent-hover, var(--accent-strong)); }
 .sr-btn--ghost { border-color: transparent; background: transparent; color: #6b7280; }
 .sr-btn--sm { padding: 4px 10px; font-size: 12px; }
 
-.sr-link { background: none; border: none; padding: 0; font-size: 12px; font-family: inherit; color: var(--ui-accent, #4f46e5); text-decoration: underline; cursor: pointer; }
+.sr-link { background: none; border: none; padding: 0; font-size: 12px; font-family: inherit; color: var(--ui-accent, var(--accent)); text-decoration: underline; cursor: pointer; }
 
 .sr-label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #4b5563; }
 .sr-input { padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 13px; font-family: inherit; font-weight: 400; color: #1f2937; width: 100%; box-sizing: border-box; }

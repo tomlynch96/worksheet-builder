@@ -14,12 +14,12 @@
 .scan-ed-info { font-size: 12px; color: #6b7280; margin-top: 2px; }
 .scan-ed-choices { display: flex; gap: 4px; }
 .scan-ed-choice { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid #d1d5db; background: #fff; color: #374151; font-size: 13px; font-weight: 700; cursor: pointer; padding: 0; }
-.scan-ed-choice--on { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+.scan-ed-choice--on { background: var(--accent); border-color: var(--accent); color: #fff; }
 .scan-ed-error { margin: 0; padding: 10px 16px; color: #dc2626; font-size: 13px; }
 .scan-ed-actions { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid #e5e7eb; }
 .scan-ed-btn { border: 1px solid #d1d5db; background: #fff; color: #374151; border-radius: 8px; padding: 10px 14px; font-size: 14px; font-weight: 600; cursor: pointer; }
 .scan-ed-btn--delete { color: #dc2626; border-color: #fca5a5; margin-right: auto; }
-.scan-ed-btn--save { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+.scan-ed-btn--save { background: var(--accent); border-color: var(--accent); color: #fff; }
 .scan-ed-btn:disabled { opacity: 0.6; }
 
 @media screen and (max-width: 520px) {

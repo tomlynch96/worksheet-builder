@@ -17,7 +17,7 @@
 
 .fu-title-input:focus {
   outline: none;
-  border-color: #818cf8;
+  border-color: var(--accent-line);
   box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.15);
 }
 

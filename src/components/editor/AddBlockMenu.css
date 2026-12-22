@@ -14,7 +14,7 @@
   transition: background 0.15s, border-color 0.15s;
 }
 .add-block-trigger:hover {
-  background: #ede9fe;
+  background: var(--accent-soft);
   border-color: var(--ui-accent);
 }
 
@@ -51,7 +51,7 @@
   cursor: pointer;
   transition: background 0.1s;
 }
-.add-block-option:hover { background: #f5f3ff; }
+.add-block-option:hover { background: var(--accent-soft); }
 
 .add-block-dot {
   width: 8px;
@@ -94,12 +94,12 @@
   border: none;
   border-left: 1px solid #f3f4f6;
   background: none;
-  color: #a78bfa;
+  color: var(--accent-text);
   font-size: 13px;
   cursor: pointer;
   transition: background 0.1s, color 0.1s;
 }
-.add-block-ai-btn:hover { background: #f5f3ff; color: #4f46e5; }
+.add-block-ai-btn:hover { background: var(--accent-soft); color: var(--accent); }
 
 /* ── AI fill sub-panel ── */
 .add-block-ai-panel {
@@ -140,7 +140,7 @@
   outline: none;
   transition: border-color 0.15s;
 }
-.add-block-ai-input:focus { border-color: #4f46e5; }
+.add-block-ai-input:focus { border-color: var(--accent); }
 .add-block-ai-input:disabled { background: #f9fafb; }
 
 .add-block-ai-error {
@@ -155,7 +155,7 @@
 
 .add-block-ai-submit {
   padding: 7px 12px;
-  background: #4f46e5;
+  background: var(--accent);
   color: #fff;
   border: none;
   border-radius: 6px;
@@ -168,8 +168,8 @@
   gap: 6px;
   transition: background 0.15s;
 }
-.add-block-ai-submit:hover:not(:disabled) { background: #4338ca; }
-.add-block-ai-submit:disabled { background: #a5b4fc; cursor: not-allowed; }
+.add-block-ai-submit:hover:not(:disabled) { background: var(--accent-strong); }
+.add-block-ai-submit:disabled { background: var(--accent-line); cursor: not-allowed; }
 
 .add-block-ai-spinner {
   display: inline-block;
