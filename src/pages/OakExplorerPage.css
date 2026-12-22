@@ -65,7 +65,7 @@
 }
 
 .oak-ex-toggle-btn--active {
-  background: #4f46e5;
+  background: var(--accent);
   color: #fff;
 }
 
@@ -81,7 +81,7 @@
 }
 
 .oak-ex-select:focus {
-  border-color: #6366f1;
+  border-color: var(--accent);
   background: #fff;
 }
 
@@ -195,8 +195,8 @@
 
 .oak-ex-item:hover { background: #f3f4f6; }
 
-.oak-ex-item--selected { background: #eef2ff; }
-.oak-ex-item--selected .oak-ex-item-title { color: #4f46e5; font-weight: 600; }
+.oak-ex-item--selected { background: var(--accent-soft); }
+.oak-ex-item--selected .oak-ex-item-title { color: var(--accent); font-weight: 600; }
 
 .oak-ex-item--dim { opacity: 0.5; cursor: default; }
 
@@ -230,7 +230,7 @@
 
 .oak-ex-detail-outcome {
   font-size: 12px;
-  color: #4f46e5;
+  color: var(--accent);
   font-style: italic;
   line-height: 1.4;
 }
@@ -295,8 +295,8 @@
 .oak-ex-detail-qtype {
   font-size: 10px;
   font-weight: 700;
-  color: #6366f1;
-  background: #eef2ff;
+  color: var(--accent);
+  background: var(--accent-soft);
   border-radius: 4px;
   padding: 1px 5px;
   white-space: nowrap;
@@ -306,7 +306,7 @@
 
 /* Raw JSON viewer */
 .oak-ex-raw {
-  background: #1e1e2e;
+  background: var(--ink);
   border-radius: 12px;
   overflow: hidden;
 }
@@ -316,10 +316,10 @@
   justify-content: space-between;
   align-items: center;
   padding: 10px 16px;
-  background: #2a2a3e;
+  background: var(--ink);
   font-size: 12px;
   font-weight: 700;
-  color: #a5b4fc;
+  color: var(--accent-text);
 }
 
 .oak-ex-raw-close {

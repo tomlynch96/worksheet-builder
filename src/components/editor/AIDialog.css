@@ -38,7 +38,7 @@
 .ai-dialog-title {
   font-size: 14px;
   font-weight: 700;
-  color: #4f46e5;
+  color: var(--accent);
 }
 
 .ai-dialog-close {
@@ -78,7 +78,7 @@
   outline: none;
   transition: border-color 0.15s;
 }
-.ai-dialog-textarea:focus { border-color: #4f46e5; }
+.ai-dialog-textarea:focus { border-color: var(--accent); }
 .ai-dialog-textarea:disabled { background: #f9fafb; color: #9ca3af; }
 
 .ai-dialog-error {
@@ -117,7 +117,7 @@
 
 .ai-dialog-submit {
   padding: 8px 16px;
-  background: #4f46e5;
+  background: var(--accent);
   color: #fff;
   border: none;
   border-radius: 7px;
@@ -129,8 +129,8 @@
   gap: 6px;
   transition: background 0.15s;
 }
-.ai-dialog-submit:hover:not(:disabled) { background: #4338ca; }
-.ai-dialog-submit:disabled { background: #a5b4fc; cursor: not-allowed; }
+.ai-dialog-submit:hover:not(:disabled) { background: var(--accent-strong); }
+.ai-dialog-submit:disabled { background: var(--accent-line); cursor: not-allowed; }
 
 .ai-dialog-spinner {
   display: inline-block;

@@ -27,8 +27,8 @@
   gap: 20px;
   padding: 28px 32px 24px;
   border-bottom: 1px solid #f3f4f6;
-  background: #1a1a2e;
-  color: #fff;
+  background: var(--brand);
+  color: var(--ink);
 }
 
 .profile-header-info {
@@ -37,14 +37,14 @@
 
 .profile-email {
   font-size: 13px;
-  color: rgba(255,255,255,0.6);
+  color: var(--ink);
   margin: 2px 0 4px;
 }
 
 .profile-signout {
-  background: rgba(255,255,255,0.1);
-  border: 1px solid rgba(255,255,255,0.2);
-  color: #fff;
+  background: transparent;
+  border: 1px solid var(--ink);
+  color: var(--ink);
   padding: 6px 14px;
   border-radius: 8px;
   font-size: 13px;
@@ -54,7 +54,7 @@
 }
 
 .profile-signout:hover:not(:disabled) {
-  background: rgba(255,255,255,0.18);
+  background: rgba(31, 29, 43, 0.08);
 }
 
 .profile-signout:disabled {
@@ -65,7 +65,8 @@
 .profile-avatar {
   width: 52px;
   height: 52px;
-  background: #4f46e5;
+  background: var(--ink);
+  color: #fff;
   border-radius: 14px;
   font-size: 22px;
   font-weight: 700;
@@ -80,12 +81,12 @@
   font-size: 18px;
   font-weight: 700;
   margin: 0 0 3px;
-  color: #f1f5f9;
+  color: var(--ink);
 }
 
 .profile-subtitle {
   font-size: 13px;
-  color: #94a3b8;
+  color: var(--ink);
   margin: 0;
 }
 
@@ -126,7 +127,7 @@
   width: 100%;
   box-sizing: border-box;
 }
-.profile-input:focus { border-color: #4f46e5; }
+.profile-input:focus { border-color: var(--accent); }
 
 .profile-textarea {
   padding: 9px 12px;
@@ -142,7 +143,7 @@
   font-family: inherit;
   line-height: 1.5;
 }
-.profile-textarea:focus { border-color: #4f46e5; }
+.profile-textarea:focus { border-color: var(--accent); }
 
 /* ── Course grid ── */
 .profile-course-grid {
@@ -199,8 +200,8 @@
   align-items: center;
   justify-content: center;
 }
-.profile-board-btn:hover { border-color: #a5b4fc; background: #eef2ff; }
-.profile-board-btn--on { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+.profile-board-btn:hover { border-color: var(--accent-line); background: var(--accent-soft); }
+.profile-board-btn--on { background: var(--accent); border-color: var(--accent); color: #fff; }
 
 /* ── KS3 section ── */
 .profile-ks3-section {
@@ -263,12 +264,12 @@
 .profile-btn--cancel:hover { background: #e5e7eb; }
 
 .profile-btn--save {
-  background: #4f46e5;
+  background: var(--accent);
   color: #fff;
   min-width: 130px;
 }
-.profile-btn--save:hover { background: #4338ca; }
-.profile-btn--save:disabled { background: #a5b4fc; cursor: not-allowed; }
+.profile-btn--save:hover { background: var(--accent-strong); }
+.profile-btn--save:disabled { background: var(--accent-line); cursor: not-allowed; }
 
 /* ── Phone layout ── */
 @media screen and (max-width: 760px) {

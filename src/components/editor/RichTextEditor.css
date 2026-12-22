@@ -34,7 +34,7 @@
 .math-node {
   display: inline;
   cursor: default;
-  background: #f0f4ff;
+  background: var(--accent-soft);
   border-radius: 3px;
   padding: 0 2px;
 }

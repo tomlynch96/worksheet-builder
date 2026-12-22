@@ -11,7 +11,7 @@
 .ystrip-cell:first-child { border-left-color: transparent; }
 .ystrip-cell--term { border-left: 2px dashed var(--rule-strong); }
 .ystrip-cell--now { background: rgba(185, 28, 28, 0.07); }
-.ystrip-cell:hover { background: rgba(79, 70, 229, 0.12); }
+.ystrip-cell:hover { background: rgba(31, 29, 43, 0.12); }
 
 .ystrip-topic { position: relative; z-index: 1; display: flex; min-width: 0; margin: 0 1px; border-radius: 4px; }
 .ystrip-topic--dragging { z-index: 2; box-shadow: 0 6px 18px rgba(31, 29, 43, 0.22); }
@@ -24,7 +24,7 @@
 
 .ystrip-dot { display: flex; justify-content: center; align-items: center; height: 30px; padding: 0; border: none; background: none; }
 .ystrip-dot i { width: 5px; height: 5px; border-radius: 50%; background: var(--rule-strong); }
-.ystrip-dot:hover i { width: 12px; height: 12px; background: #a5a0f0; }
+.ystrip-dot:hover i { width: 12px; height: 12px; background: var(--accent-line); }
 .ystrip-dot--done i, .ystrip-dot--done:hover i { width: 12px; height: 12px; background: var(--click); }
 
 /* Fingers scroll the strip, so there is nothing to drag */

@@ -2,7 +2,7 @@
   position: fixed;
   bottom: 24px;
   right: 24px;
-  background: #1a1a2e;
+  background: var(--ink);
   color: #f1f5f9;
   border-radius: 12px;
   padding: 14px 18px;
@@ -55,10 +55,10 @@
 }
 
 .annotate-nudge-btn--primary {
-  background: #7c3aed;
-  color: #fff;
+  background: var(--brand);
+  color: var(--ink);
 }
-.annotate-nudge-btn--primary:hover { background: #6d28d9; }
+.annotate-nudge-btn--primary:hover { background: var(--brand-strong); }
 
 .annotate-nudge-btn--ghost {
   background: rgba(255,255,255,0.08);

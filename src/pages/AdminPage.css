@@ -21,7 +21,7 @@
 .admin-title {
   font-size: 22px;
   font-weight: 700;
-  color: #1a1a2e;
+  color: var(--ink);
   margin: 0 0 4px;
 }
 
@@ -48,7 +48,7 @@
   outline: none;
   background: #fff;
 }
-.admin-search:focus { border-color: #4f46e5; }
+.admin-search:focus { border-color: var(--accent); }
 
 .admin-select {
   padding: 8px 12px;
@@ -59,7 +59,7 @@
   outline: none;
   cursor: pointer;
 }
-.admin-select:focus { border-color: #4f46e5; }
+.admin-select:focus { border-color: var(--accent); }
 
 .admin-empty {
   text-align: center;
@@ -101,7 +101,7 @@
 
 .admin-cell-title {
   font-weight: 600;
-  color: #1a1a2e;
+  color: var(--ink);
   max-width: 260px;
   white-space: nowrap;
   overflow: hidden;
@@ -164,7 +164,7 @@
 .admin-section-title {
   font-size: 16px;
   font-weight: 700;
-  color: #1a1a2e;
+  color: var(--ink);
   margin: 0 0 6px;
 }
 
@@ -198,7 +198,7 @@
   box-sizing: border-box;
   transition: border-color 0.15s;
 }
-.admin-input:focus { border-color: #4f46e5; }
+.admin-input:focus { border-color: var(--accent); }
 
 .admin-textarea {
   width: 100%;
@@ -214,7 +214,7 @@
   line-height: 1.6;
   transition: border-color 0.15s;
 }
-.admin-textarea:focus { border-color: #4f46e5; }
+.admin-textarea:focus { border-color: var(--accent); }
 
 .admin-field-actions {
   display: flex;
@@ -222,7 +222,7 @@
 }
 
 .admin-save-btn {
-  background: #4f46e5;
+  background: var(--accent);
   color: #fff;
   border: none;
   border-radius: 8px;
@@ -232,7 +232,7 @@
   cursor: pointer;
   transition: background 0.15s;
 }
-.admin-save-btn:hover:not(:disabled) { background: #4338ca; }
+.admin-save-btn:hover:not(:disabled) { background: var(--accent-strong); }
 .admin-save-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
 /* ── Stat cards ── */
@@ -262,7 +262,7 @@
 .admin-stat-value {
   font-size: 28px;
   font-weight: 700;
-  color: #1a1a2e;
+  color: var(--ink);
   line-height: 1.1;
 }
 
@@ -297,7 +297,7 @@
 .admin-breakdown-title {
   font-size: 13px;
   font-weight: 700;
-  color: #1a1a2e;
+  color: var(--ink);
   margin: 0 0 14px;
   letter-spacing: 0.04em;
   font-size: 11px;
@@ -334,7 +334,7 @@
 
 .admin-bar-fill {
   height: 100%;
-  background: #4f46e5;
+  background: var(--accent);
   border-radius: 4px;
   transition: width 0.3s ease;
   min-width: 4px;

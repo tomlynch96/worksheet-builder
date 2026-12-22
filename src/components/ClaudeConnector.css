@@ -26,8 +26,8 @@
 }
 
 .cc-created {
-  background: #f5f3ff;
-  border: 1px solid #ddd6fe;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
   border-radius: 10px;
   padding: 14px 16px;
   margin-bottom: 12px;
@@ -36,7 +36,7 @@
 .cc-created-title {
   font-size: 13px;
   font-weight: 700;
-  color: #4c1d95;
+  color: var(--accent-strong);
   margin: 0 0 8px;
 }
 
@@ -74,7 +74,7 @@
 
 .cc-done {
   margin-top: 14px;
-  background: #4f46e5;
+  background: var(--accent);
   color: #fff;
   border: none;
   border-radius: 7px;
@@ -107,7 +107,7 @@
 
 .cc-advanced > summary {
   cursor: pointer;
-  color: #4f46e5;
+  color: var(--accent);
   font-weight: 600;
   margin-bottom: 10px;
 }

@@ -21,8 +21,8 @@ const STEPS: StepDef[] = [
   {
     targetId: 'add-block',
     icon: '+',
-    color: '#4f46e5',
-    bg: '#eef2ff',
+    color: 'var(--accent)',
+    bg: 'var(--accent-soft)',
     title: 'Add a block',
     body: 'Click "+ Add block" at the bottom of the editor panel to open the block menu.',
     autoAdvanceSelector: '[data-tutorial-id="block-option-question"]',
@@ -30,8 +30,8 @@ const STEPS: StepDef[] = [
   {
     targetId: 'block-option-question',
     icon: '+',
-    color: '#4f46e5',
-    bg: '#eef2ff',
+    color: 'var(--accent)',
+    bg: 'var(--accent-soft)',
     title: 'Select Question',
     body: 'Click "Question" to add your first question block to the worksheet.',
     autoAdvanceSelector: '.pr-question',
@@ -39,8 +39,8 @@ const STEPS: StepDef[] = [
   {
     targetId: 'ai-fill',
     icon: '✦',
-    color: '#7c3aed',
-    bg: '#f5f3ff',
+    color: 'var(--accent)',
+    bg: 'var(--accent-soft)',
     title: 'AI fill',
     body: 'Select a block, then click ✦ to ask AI to fill or rewrite it. Describe what you want and AI generates the content. Perfect for rapid iteration on individual questions.',
   },

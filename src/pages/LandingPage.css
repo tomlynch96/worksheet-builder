@@ -1,15 +1,14 @@
 
-/* Paper look: warm off-white page, near-black ink, thin ruled lines. Purple is
-   only for things you can click, so the sign-up button stands out. */
+/* Paper look: warm off-white page, near-black ink, thin ruled lines. Yellow
+   is the site's own colour; ink buttons are the things to click. */
 .landing {
   --landing-bar: 56px; /* sticky top bar: everything that pins or scrolls under it uses this */
   --paper: var(--page);
-  --ink: #1f1d2b;
   --ink-soft: #57534e;
   --rule: #e2dccf;
   --pencil: #3f3b3c;
-  --click: #4f46e5;
-  --click-dark: #4338ca;
+  --click: var(--accent);
+  --click-dark: var(--accent-strong);
   --display: var(--sans);
 
   font-family: var(--sans);
@@ -68,12 +67,12 @@
   padding: 7px 12px;
   font-size: 13px;
   font-weight: 500;
-  color: #e2e8f0;
+  color: var(--ink);
   text-decoration: none;
   border-radius: 6px;
   transition: background 0.15s;
 }
-.landing-login:hover { background: rgba(255, 255, 255, 0.08); }
+.landing-login:hover { background: rgba(31, 29, 43, 0.07); }
 
 /* ── Buttons and links ── */
 .landing-cta {
@@ -540,7 +539,7 @@
 .landing-close-login a { color: var(--click-dark); font-weight: 600; }
 
 .landing-footer {
-  background: #1a1a2e;
+  background: var(--ink);
   padding: 24px;
   display: flex;
   align-items: center;

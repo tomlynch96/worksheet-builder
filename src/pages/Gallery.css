@@ -12,7 +12,7 @@
 .gallery-heading {
   font-size: 22px;
   font-weight: 700;
-  color: #1a1a2e;
+  color: var(--ink);
   margin: 0 0 6px;
 }
 

@@ -40,7 +40,7 @@
 .onboarding-title {
   font-size: 22px;
   font-weight: 700;
-  color: #1a1a2e;
+  color: var(--ink);
   margin: 0;
 }
 
@@ -74,7 +74,7 @@
   outline: none;
   transition: border-color 0.15s;
 }
-.onboarding-input:focus { border-color: #4f46e5; }
+.onboarding-input:focus { border-color: var(--accent); }
 
 /* ── Course grid ── */
 .onboarding-courses {
@@ -135,12 +135,12 @@
   margin: 0 auto;
 }
 .onboarding-board-btn:hover {
-  border-color: #a5b4fc;
-  background: #eef2ff;
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
 }
 .onboarding-board-btn--on {
-  background: #4f46e5;
-  border-color: #4f46e5;
+  background: var(--accent);
+  border-color: var(--accent);
   color: #fff;
 }
 
@@ -161,7 +161,7 @@
 
 .onboarding-submit {
   padding: 12px;
-  background: #4f46e5;
+  background: var(--accent);
   color: #fff;
   border: none;
   border-radius: 8px;
@@ -170,8 +170,8 @@
   cursor: pointer;
   transition: background 0.15s;
 }
-.onboarding-submit:hover { background: #4338ca; }
-.onboarding-submit:disabled { background: #a5b4fc; cursor: not-allowed; }
+.onboarding-submit:hover { background: var(--accent-strong); }
+.onboarding-submit:disabled { background: var(--accent-line); cursor: not-allowed; }
 
 .onboarding-code {
   background: #f3f4f6;
@@ -207,7 +207,7 @@
 .onboarding-sent-heading {
   font-size: 18px;
   font-weight: 700;
-  color: #1a1a2e;
+  color: var(--ink);
   margin: 0;
 }
 
@@ -220,7 +220,7 @@
 
 .onboarding-retry {
   font-size: 13px;
-  color: #4f46e5;
+  color: var(--accent);
   background: none;
   border: none;
   cursor: pointer;
@@ -278,8 +278,8 @@
   transition: border-color 0.15s, background 0.15s;
 }
 .onboarding-sso-btn:hover {
-  border-color: #4f46e5;
-  background: #f5f3ff;
+  border-color: var(--accent);
+  background: var(--accent-soft);
 }
 
 .onboarding-sso-btn--disabled {
@@ -396,7 +396,7 @@
   transition: border-color 0.15s;
   white-space: nowrap;
 }
-.profile-linked-btn:hover { border-color: #4f46e5; color: #4f46e5; }
+.profile-linked-btn:hover { border-color: var(--accent); color: var(--accent); }
 .profile-linked-error { font-size: 12px; color: #dc2626; margin: 4px 0 0; }
 
 /* ── Custom board ── */
@@ -418,7 +418,7 @@
   text-align: center;
   transition: border-color 0.15s, color 0.15s;
 }
-.onboarding-custom-board-trigger:hover { border-color: #4f46e5; color: #4f46e5; }
+.onboarding-custom-board-trigger:hover { border-color: var(--accent); color: var(--accent); }
 
 .onboarding-custom-board-form {
   background: #f9fafb;
@@ -446,8 +446,8 @@
   background: #fff;
   transition: border-color 0.12s;
 }
-.onboarding-custom-subject:has(input:checked) { border-color: #4f46e5; color: #4f46e5; background: #eef2ff; }
-.onboarding-custom-subject input { accent-color: #4f46e5; }
+.onboarding-custom-subject:has(input:checked) { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.onboarding-custom-subject input { accent-color: var(--accent); }
 
 .onboarding-custom-board-actions {
   display: flex;

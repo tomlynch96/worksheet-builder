@@ -176,7 +176,7 @@
 .mcq-btn-cancel:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .mcq-btn-generate {
-  background: #4f46e5;
+  background: var(--accent);
   color: #fff;
   border: none;
   border-radius: 8px;
@@ -187,7 +187,7 @@
   transition: background 0.15s;
 }
 
-.mcq-btn-generate:hover:not(:disabled) { background: #4338ca; }
+.mcq-btn-generate:hover:not(:disabled) { background: var(--accent-strong); }
 .mcq-btn-generate:disabled { opacity: 0.6; cursor: not-allowed; }
 
 /* ── Review body ── */
@@ -209,7 +209,7 @@
   transition: border-color 0.15s;
 }
 
-.mcq-review-card:hover { border-color: #c7d2fe; }
+.mcq-review-card:hover { border-color: var(--accent-line); }
 
 .mcq-review-card--replacing {
   opacity: 0.6;
@@ -249,7 +249,7 @@
 
 .mcq-review-qtext:focus {
   outline: none;
-  border-color: #818cf8;
+  border-color: var(--accent-line);
   box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.15);
 }
 
@@ -272,8 +272,8 @@
 }
 
 .mcq-review-replace-btn:hover:not(:disabled) {
-  border-color: #818cf8;
-  color: #4f46e5;
+  border-color: var(--accent-line);
+  color: var(--accent);
 }
 
 /* ── Options ── */
@@ -320,7 +320,7 @@
 
 .mcq-review-option-input:focus {
   outline: none;
-  border-color: #818cf8;
+  border-color: var(--accent-line);
   box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.15);
 }
 
@@ -344,7 +344,7 @@
   width: 12px;
   height: 12px;
   border: 2px solid #d1d5db;
-  border-top-color: #4f46e5;
+  border-top-color: var(--accent);
   border-radius: 50%;
   animation: mcq-spin 0.7s linear infinite;
 }

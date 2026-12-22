@@ -133,7 +133,7 @@
 }
 
 .oak-dir-lesson--selected {
-  background: #eef2ff;
+  background: var(--accent-soft);
 }
 
 .oak-dir-lesson-btn {
@@ -154,7 +154,7 @@
 }
 
 .oak-dir-lesson--selected .oak-dir-lesson-btn {
-  color: #4f46e5;
+  color: var(--accent);
   font-weight: 600;
 }
 
@@ -215,12 +215,12 @@
 }
 
 .oak-dir-action-btn--seed {
-  background: #4f46e5;
+  background: var(--accent);
   color: #fff;
 }
 
 .oak-dir-action-btn--seed:hover:not(:disabled) {
-  background: #4338ca;
+  background: var(--accent-strong);
 }
 
 .oak-dir-action-btn--import {
@@ -271,8 +271,8 @@
 }
 
 .oak-dir-search:focus {
-  border-color: #4f46e5;
-  box-shadow: 0 0 0 2px rgba(79,70,229,0.12);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(31, 29, 43, 0.12);
 }
 
 .oak-dir-search-loading {

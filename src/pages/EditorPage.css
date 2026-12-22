@@ -86,7 +86,7 @@
   border: none;
   border-right: 1px solid var(--ui-border);
   cursor: pointer;
-  color: #4b3f8f;
+  color: var(--accent);
   font: inherit;
 }
 .panel-editor-rail:hover { background: var(--page-tint); }
@@ -135,8 +135,8 @@
   .editor-mobile-tabs {
     display: flex;
     flex-shrink: 0;
-    border-top: 1px solid #2d2d44;
-    background: #1a1a2e;
+    border-top: 1px solid var(--ink);
+    background: var(--ink);
     padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
     gap: 6px;
   }
@@ -150,7 +150,7 @@
     font-size: 14px;
     font-weight: 600;
   }
-  .editor-mobile-tab--active { background: #4f46e5; color: #fff; }
+  .editor-mobile-tab--active { background: var(--brand); color: var(--ink); }
 
   .editor-save-status { width: auto; text-align: left; }
 }

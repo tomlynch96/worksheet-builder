@@ -1,14 +1,13 @@
 /* Schemes of work. Same paper look as the landing page: warm page, thin ruled lines instead of
-   boxes, highlighter tints for topics, and purple only on things you can click. */
+   boxes, highlighter tints for topics, and ink for things you can click. */
 .schemes {
   --paper: var(--page);
   --paper-tint: var(--page-tint);
-  --ink: #1f1d2b;
   --ink-soft: #57534e;
   --rule: #e2dccf;
   --rule-strong: #c9c1b0;
-  --click: #4f46e5;
-  --click-dark: #4338ca;
+  --click: var(--accent);
+  --click-dark: var(--accent-strong);
 
   min-height: 100vh;
   background: var(--paper);

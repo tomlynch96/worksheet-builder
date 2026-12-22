@@ -3,7 +3,7 @@ import { TOTAL_WEEKS } from './schoolYear'
 
 type Span = Pick<SchemeTopic, 'id' | 'week_start' | 'week_end'>
 
-/** Highlighter tints for topics. Not purple: that is kept for things you can click. */
+/** Highlighter tints for topics, light enough for ink text. */
 const TINTS = ['#f7df8e', '#c5dfb8', '#bcd9ea', '#f4c6b0', '#d9d2bd', '#b9ded6']
 
 export function sortTopics<T extends Span>(topics: T[]): T[] {

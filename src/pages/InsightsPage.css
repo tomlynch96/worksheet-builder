@@ -21,7 +21,7 @@
 .insights-title {
   font-size: 24px;
   font-weight: 700;
-  color: #1a1a2e;
+  color: var(--ink);
   margin: 0 0 6px;
 }
 
@@ -47,10 +47,10 @@
   color: #374151;
   transition: all 0.12s;
 }
-.insights-filter:hover { border-color: #a5b4fc; }
+.insights-filter:hover { border-color: var(--accent-line); }
 .insights-filter--on {
-  background: #4f46e5;
-  border-color: #4f46e5;
+  background: var(--accent);
+  border-color: var(--accent);
   color: #fff;
 }
 
@@ -87,7 +87,7 @@
 .insights-card-value {
   font-size: 28px;
   font-weight: 700;
-  color: #1a1a2e;
+  color: var(--ink);
   line-height: 1;
   margin-bottom: 6px;
 }
@@ -342,7 +342,7 @@
 .insights-ai-title {
   font-size: 18px;
   font-weight: 700;
-  color: #1a1a2e;
+  color: var(--ink);
   margin: 0 0 4px;
 }
 
@@ -356,7 +356,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  background: #7c3aed;
+  background: var(--accent);
   color: #fff;
   border: none;
   border-radius: 8px;
@@ -368,7 +368,7 @@
   flex-shrink: 0;
   transition: background 0.15s;
 }
-.insights-ai-generate-btn:hover:not(:disabled) { background: #6d28d9; }
+.insights-ai-generate-btn:hover:not(:disabled) { background: var(--accent); }
 .insights-ai-generate-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
 .insights-ai-spinner {
@@ -400,8 +400,8 @@
 }
 
 .insights-ai-result {
-  background: #fafafe;
-  border: 1px solid #ede9fe;
+  background: var(--page);
+  border: 1px solid var(--ui-border);
   border-radius: 10px;
   padding: 18px 20px;
   display: flex;
@@ -467,8 +467,8 @@
 .insights-ann-chip-count {
   font-size: 11px;
   font-weight: 700;
-  color: #7c3aed;
-  background: #ede9fe;
+  color: var(--accent);
+  background: var(--accent-soft);
   border-radius: 10px;
   padding: 1px 6px;
 }
