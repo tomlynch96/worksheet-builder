@@ -28,6 +28,8 @@ Teachers can plan and write worksheets with Claude, and Claude saves them straig
 2. Set **Name** to The Worksheet Project and **URL** to `https://<site>/api/mcp`. Leave sign-in switched on, and leave the OAuth client on the recommended default.
 3. Click **Add**, then **Connect**. Claude sends you to `https://<site>/oauth/authorize`: log in if asked, then click **Allow**, and you're returned to Claude.
 
+**ChatGPT** (paid plans, Developer mode): Settings → Apps & Connectors → Advanced → turn on **Developer mode**, then create a connector with the same `https://<site>/api/mcp` URL and OAuth sign-in. ChatGPT registers itself automatically (or by its client metadata document) and returns to `https://chatgpt.com/...`, which `api/_lib/oauth.ts` allows. OpenAI's help pages say full write tools may be limited to Business/Enterprise on some plans, so `save_worksheet` is the call to check first.
+
 **Claude Code:**
 
 ```bash

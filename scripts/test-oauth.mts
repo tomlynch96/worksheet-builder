@@ -128,7 +128,15 @@ const tampered = new URL(p3.authUrl!); tampered.searchParams.set('redirect_uri',
 const bad = await fetch(`${origin}/api/oauth/authorize-info${tampered.search}`)
 ok(bad.status === 400, 'a redirect address that wasn’t registered is refused (and not redirected to)')
 const evilReg = await post('/api/oauth/register', { client_name: 'Evil', redirect_uris: ['https://evil.example/cb'] })
-ok(evilReg.status === 400 && (await evilReg.json() as any).error === 'invalid_redirect_uri', 'registration only allows Claude or local redirect addresses')
+ok(evilReg.status === 400 && (await evilReg.json() as any).error === 'invalid_redirect_uri', 'registration only allows Claude, ChatGPT or local redirect addresses')
+
+console.log('\nSign in with automatic registration (ChatGPT style)')
+const CHATGPT_CALLBACK = 'https://chatgpt.com/connector_platform_oauth_redirect'
+const chatgpt = new TestProvider(CHATGPT_CALLBACK)
+const g = await signIn(chatgpt)
+ok(g.back.origin + g.back.pathname === CHATGPT_CALLBACK, 'Allow returns to chatgpt.com’s callback')
+ok((await g.client.listTools()).tools.length === 18, 'ChatGPT-style client can use the tools')
+await g.client.close()
 
 console.log('\nSign in with Claude’s published identity (claude.ai style)')
 const claude = new TestProvider(CLAUDE_CALLBACK, CLAUDE_METADATA_URL)
@@ -139,7 +147,7 @@ ok(b.back.origin + b.back.pathname === CLAUDE_CALLBACK, 'Allow returns to claude
 ok((await b.client.listTools()).tools.length === 18, 'claude.ai-style client can use the tools')
 ok(db.tokens.some(t => t.kind === 'oauth' && t.name === 'Claude' && !t.revoked_at), 'connection listed as “Claude”')
 const evilDoc = new URL(claude.authUrl!); evilDoc.searchParams.set('client_id', 'https://evil.example/meta.json')
-ok((await fetch(`${origin}/api/oauth/authorize-info${evilDoc.search}`)).status === 400, 'metadata documents only accepted from Anthropic domains')
+ok((await fetch(`${origin}/api/oauth/authorize-info${evilDoc.search}`)).status === 400, 'metadata documents only accepted from Claude and ChatGPT domains')
 
 console.log('\nPersonal tokens still work')
 ok((await mcpList('wsp_test_token_abc')).status === 200, 'Authorization: Bearer personal token')

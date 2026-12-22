@@ -64,7 +64,7 @@ export function OAuthAuthorizePage() {
       <>
         <h1 className="oa-title">Can’t connect</h1>
         <p className="oa-text">{error}</p>
-        <p className="oa-text oa-muted">Go back to Claude and try connecting again.</p>
+        <p className="oa-text oa-muted">Go back to the app and try connecting again.</p>
       </>
     )
   } else if (!info || loading) {

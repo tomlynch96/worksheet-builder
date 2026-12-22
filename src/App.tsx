@@ -21,6 +21,7 @@ import { MCQuizPage } from './pages/MCQuizPage'
 import { ExamBuilderPage } from './pages/ExamBuilderPage'
 import { OAuthAuthorizePage } from './pages/OAuthAuthorizePage'
 import { WrappedPage } from './pages/WrappedPage'
+import { PaperPhysicsPage } from './pages/PaperPhysicsPage'
 import { BooksPage } from './pages/BooksPage'
 import { SpecRefNotice } from './components/SpecRefNotice'
 import './App.css'
@@ -72,6 +73,7 @@ export default function App() {
           <Route path="/admin" element={<AuthGate><AdminPage /></AuthGate>} />
           <Route path="/wrapped" element={<AuthGate><WrappedPage /></AuthGate>} />
           <Route path="/follow-ups" element={<AuthGate><FollowUpsPage /></AuthGate>} />
+          <Route path="/paper-physics" element={<AuthGate><PaperPhysicsPage /></AuthGate>} />
           <Route path="/books" element={<AuthGate adminOnly><BooksPage /></AuthGate>} />
           <Route path="/schemes" element={<AuthGate><SchemesPage /></AuthGate>} />
           <Route path="/schemes/:id" element={<AuthGate><SchemeEditorPage /></AuthGate>} />
