@@ -457,10 +457,10 @@ export function EditorPage() {
   const sheetTitle = (worksheet.blocks.find(b => b.type === 'header') as HeaderBlock | undefined)?.title || 'Untitled worksheet'
   const linesShown = answerLinesShown(worksheet)
   const actions: PageAction[] = [
-    // First, and always a button: teachers switch this constantly
+    // First, and a button even on a phone: teachers switch this constantly
     {
       label: linesShown ? 'Hide lines' : 'Show lines',
-      place: 'bar', title: linesShown ? 'Hide the answer lines' : 'Show the answer lines', onClick: () => dispatch({ type: 'TOGGLE_LINES' }),
+      place: 'bar', pinned: true, title: linesShown ? 'Hide the answer lines' : 'Show the answer lines', onClick: () => dispatch({ type: 'TOGGLE_LINES' }),
     },
     {
       label: shareToast === 'copied' ? '✓ Link copied' : 'Share',

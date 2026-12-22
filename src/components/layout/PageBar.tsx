@@ -10,6 +10,8 @@ export interface PageAction extends MenuItem {
   place: 'bar' | 'menu'
   active?: boolean
   title?: string
+  /** Stays a button on a phone too. There is room for one at most. */
+  pinned?: boolean
 }
 
 /**
@@ -51,7 +53,7 @@ export function PageBar({ title, back, tabs = [], actions = [], main, status, co
           <button
             key={a.label}
             type="button"
-            className={`pagebar-btn pagebar-btn--plain${a.active ? ' pagebar-btn--active' : ''}`}
+            className={`pagebar-btn pagebar-btn--plain${a.pinned ? ' pagebar-btn--pinned' : ''}${a.active ? ' pagebar-btn--active' : ''}`}
             title={a.title}
             disabled={a.disabled}
             onClick={a.onClick}
@@ -67,7 +69,7 @@ export function PageBar({ title, back, tabs = [], actions = [], main, status, co
               trigger="⋯"
               triggerClass="pagebar-btn pagebar-btn--more"
               label="More actions"
-              items={[...inBar.map(a => ({ ...a, phoneOnly: true })), ...inMenu]}
+              items={[...inBar.filter(a => !a.pinned).map(a => ({ ...a, phoneOnly: true })), ...inMenu]}
             />
           </div>
         )}
