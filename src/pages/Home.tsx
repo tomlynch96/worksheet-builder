@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { CourseTag } from '../components/CourseTag'
+import { FeatureTiles } from '../components/FeatureTiles'
 import { Topbar } from '../components/layout/Topbar'
 import { NewSheetWizard } from '../components/NewSheetWizard'
 import { WelcomeModal } from '../components/WelcomeModal'
@@ -77,6 +78,8 @@ export function Home() {
       <Topbar />
 
       <main className="home-main">
+        <FeatureTiles />
+
         <section className="home-hello">
           <div>
             <h1>Hello{profile?.name && profile.name !== 'Teacher' ? `, ${profile.name}` : ''}</h1>

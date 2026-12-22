@@ -1,0 +1,27 @@
+.feature-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+
+.feature-tile { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 22px 24px 20px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; overflow: hidden; }
+.feature-tile--soon { background: var(--accent-soft); border-style: dashed; }
+
+.feature-tile-tag { align-self: flex-start; padding: 3px 10px; border-radius: 999px; background: var(--brand); color: var(--ink); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.feature-tile-tag--soon { background: var(--ink); color: #fff; }
+
+.feature-tile-title { margin: 0; padding-right: 64px; font-size: 24px; font-weight: 700; line-height: 1.2; color: var(--ink); }
+.feature-tile-text { margin: 0; padding-right: 48px; font-size: 15px; line-height: 1.45; color: var(--home-soft, #57534e); }
+
+.feature-tile-steps { margin: 2px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.45; color: var(--ink); }
+.feature-tile-code-row { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.feature-tile-code { flex: 1; min-width: 0; padding: 5px 8px; border: 1px solid var(--ui-border); border-radius: 6px; background: var(--page); font-family: var(--mono); font-size: 13px; overflow-x: auto; white-space: nowrap; }
+.feature-tile-copy { padding: 5px 12px; border: 2px solid var(--ink); border-radius: 7px; background: var(--ink); color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.feature-tile-copy:hover { background: var(--accent-strong); }
+
+.feature-tile-link { margin-top: auto; padding-top: 4px; font-size: 14px; color: var(--ink); }
+
+.feature-tile-doodle { position: absolute; top: 16px; right: 18px; height: 56px; opacity: 0.9; pointer-events: none; }
+
+@media screen and (max-width: 760px) {
+  .feature-tiles { grid-template-columns: 1fr; gap: 14px; }
+  .feature-tile { padding: 18px 16px 16px; }
+  .feature-tile-title { font-size: 20px; }
+  .feature-tile-doodle { height: 44px; }
+}
