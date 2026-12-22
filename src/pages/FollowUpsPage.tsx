@@ -122,9 +122,6 @@ export function FollowUpsPage() {
           <button className="admin-save-btn fu-new-btn" onClick={() => setShowModal(true)}>
             + New follow up
           </button>
-          <button className="admin-save-btn fu-new-btn fu-mark-btn" onClick={() => navigate('/mark')}>
-            Mark with camera
-          </button>
         </div>
 
         <div className="fu-tabs">
