@@ -494,6 +494,7 @@ export function LandingPage() {
         </a>
         <nav className="landing-footer-links" aria-label="Footer">
           {NAV_LINKS.map(link => <a key={link.id} href={`#${link.id}`}>{link.label}</a>)}
+          <a href="/paper-physics">Paper Physics</a>
           <a href="#top">Back to top ↑</a>
         </nav>
       </footer>

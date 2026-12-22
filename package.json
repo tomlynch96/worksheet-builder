@@ -12,6 +12,7 @@
     "gen:prompt": "npx tsx scripts/gen-worksheet-prompt.mts",
     "test:mcp": "npx tsx scripts/test-mcp.mts",
     "test:oauth": "npx tsx scripts/test-oauth.mts",
+    "test:pages": "npx tsx scripts/test-public-pages.mts",
     "test:marking": "npx tsx scripts/test-sheet-tracker.mts && npx tsx scripts/test-bubble-reader.mts 100",
     "check:concepts": "npx tsx scripts/check-concepts.mts"
   },

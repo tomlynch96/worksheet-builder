@@ -11,7 +11,10 @@ import './PaperPhysicsPage.css'
 
 interface PreviewSheet { id: string; title: string; worksheet: Worksheet }
 
-function WaitlistButton({ joined, loading, saving, onJoin }: { joined: boolean; loading: boolean; saving: boolean; onJoin: () => void }) {
+const LOG_IN = '/onboarding?return=/paper-physics'
+
+function WaitlistButton({ signedIn, joined, loading, saving, onJoin }: { signedIn: boolean; joined: boolean; loading: boolean; saving: boolean; onJoin: () => void }) {
+  if (!signedIn && !loading) return <Link className="pp-cta" to={LOG_IN}>Sign up to join the waitlist</Link>
   if (joined) return <span className="pp-joined">✓ You're on the waitlist</span>
   return (
     <button className="pp-cta" onClick={onJoin} disabled={loading || saving}>
@@ -21,7 +24,7 @@ function WaitlistButton({ joined, loading, saving, onJoin }: { joined: boolean; 
 }
 
 export function PaperPhysicsPage() {
-  const { profile } = useProfileContext()
+  const { profile, loading: profileLoading } = useProfileContext()
   const waitlist = useWaitlist(PAPER_PHYSICS_PRODUCT, profile?.id ?? null)
   const [sheets, setSheets] = useState<PreviewSheet[] | null>(isConfigured ? null : [])
 
@@ -38,11 +41,11 @@ export function PaperPhysicsPage() {
       })
   }, [])
 
-  const button = <WaitlistButton {...waitlist} onJoin={waitlist.join} />
+  const button = <WaitlistButton {...waitlist} signedIn={Boolean(profile)} loading={profileLoading || waitlist.loading} onJoin={waitlist.join} />
 
   return (
     <div className="pp-layout">
-      <Topbar />
+      <Topbar actions={!profile && !profileLoading ? <Link className="sp-auth-btn" to={LOG_IN}>Log in or sign up</Link> : undefined} />
 
       <main className="pp-main">
         {/* ── Hero ── */}
@@ -115,7 +118,7 @@ export function PaperPhysicsPage() {
                 <li>"Give me the photoelectric effect diagram and three questions to go with it."</li>
                 <li>"Write a worked example on de Broglie wavelength in the book's style for my slides."</li>
               </ul>
-              <p className="pp-muted">You can try the connector now: the steps are on your <Link to="/">homepage</Link> and <Link to="/profile">profile</Link>.</p>
+              {profile && <p className="pp-muted">You can try the connector now: the steps are on your <Link to="/">homepage</Link> and <Link to="/profile">profile</Link>.</p>}
             </div>
           </div>
 

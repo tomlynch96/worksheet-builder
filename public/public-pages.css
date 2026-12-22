@@ -1,0 +1,28 @@
+/* Server-made pages (api/_lib/public-pages.ts). Colours match src/index.css. */
+@font-face { font-family: 'Worksheet Sans'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/worksheet-sans/worksheet-sans-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Worksheet Sans'; font-style: italic; font-weight: 400; font-display: swap; src: url('/fonts/worksheet-sans/worksheet-sans-400-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Worksheet Sans'; font-weight: 700; font-display: swap; src: url('/fonts/worksheet-sans/worksheet-sans-700-normal.woff2') format('woff2'); }
+* { box-sizing: border-box; }
+:root { --worksheet-font: 'Worksheet Sans', Arial, 'Helvetica Neue', sans-serif; --accent: #1f1d2b; }
+body { margin: 0; background: #faf7f0; color: #1f1d2b; font: 16px/1.55 'Worksheet Sans', Arial, sans-serif; }
+a { color: inherit; }
+.bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; height: 56px; overflow: hidden; padding: 0 20px; background: #ffd02e; }
+/* The logo file has wide empty margins, so it is drawn larger than the bar and clipped */
+.bar img { display: block; height: 93px; }
+.bar .button { padding: 7px 16px; font-size: 14px; }
+.button { display: inline-block; padding: 10px 18px; border-radius: 9px; background: #1f1d2b; color: #fff; font-weight: 700; text-decoration: none; }
+main { width: 794px; max-width: 100%; margin: 0 auto; padding: 36px 0 64px; }
+h1 { margin: 4px 0 8px; font-size: 38px; line-height: 1.15; }
+.more h2 { margin: 0 0 8px; font-size: 19px; }
+.course { margin: 0; font-weight: 700; }
+.spec, .credit, .cta span, .more span { color: #57534e; }
+.cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin: 22px 0; }
+/* The whole sheet on one long page, until public-sheet.js splits it */
+.a4-page--all { height: auto; min-height: 1123px; }
+.more { margin-top: 40px; }
+.more ul { padding-left: 20px; }
+@media (max-width: 760px) {
+  main { padding: 24px 8px 48px; }
+  h1 { font-size: 29px; }
+  .bar { padding: 0 12px; }
+}
