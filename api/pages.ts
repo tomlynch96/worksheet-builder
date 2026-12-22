@@ -11,6 +11,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const out = await publicPage(String(req.query.route ?? ''), String(req.query.key ?? ''), cachedStore)
     if (out.location) res.setHeader('Location', out.location)
     res.setHeader('Content-Type', out.type)
+    res.setHeader('X-Content-Type-Options', 'nosniff')
     res.setHeader('Cache-Control', out.cache)
     res.status(out.status).send(out.body)
   } catch (err) {

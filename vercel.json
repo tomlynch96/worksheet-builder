@@ -12,6 +12,7 @@
     { "source": "/.well-known/oauth-authorization-server/:path*", "destination": "/api/oauth?route=authorization-server" },
     { "source": "/api/oauth/:route", "destination": "/api/oauth?route=:route" },
     { "source": "/sitemap.xml", "destination": "/api/pages?route=sitemap" },
+    { "source": "/worksheets/pictures/:sheet/:picture", "destination": "/api/pages?route=picture&key=:sheet/:picture" },
     { "source": "/worksheets/:key", "destination": "/api/pages?route=sheet&key=:key" },
     {
       "source": "/share/:key",

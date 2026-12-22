@@ -1,7 +1,7 @@
 // The pages search engines and link previews read: a page per library sheet, the sitemap,
 // and the title and picture shown when a share link is posted (see docs/seo.md).
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import { esc, plain, sheetFacts, sheetHtml } from './public-sheet.js'
+import { esc, picture, plain, sheetFacts, sheetHtml } from './public-sheet.js'
 import { findCourse, findSpec } from './taxonomy.js'
 import type { Row } from './store.js'
 
@@ -146,7 +146,7 @@ export function sheetPage(w: Row, others: Row[]): string {
 ${spec ? `<p class="spec">Specification point ${esc(spec.ref)}: ${esc(spec.title)}</p>` : ''}
 ${cta}
 <div class="ws-pages" id="sheet"><div class="a4-page a4-page--all">
-${sheetHtml(blocks)}
+${sheetHtml(blocks, b => `/worksheets/pictures/${String(w.id).slice(0, 8)}/${encodeURIComponent(b.id)}`)}
 </div></div>
 ${cta}
 ${facts.usesOak || w.oak_lesson ? '<p class="credit">This worksheet uses material from <a href="https://www.thenational.academy">Oak National Academy</a>, used under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.</p>' : ''}
@@ -180,7 +180,7 @@ ${[url('/'), url('/paper-physics'), ...sheets.map(w => url(sheetPath(w), w.updat
 
 // ── Routing ──────────────────────────────────────────────────────────────────
 
-export interface PageResponse { status: number; type: string; body: string; cache: string; location?: string }
+export interface PageResponse { status: number; type: string; body: string | Buffer; cache: string; location?: string }
 
 const FRESH = 'public, max-age=0, s-maxage=600, stale-while-revalidate=3600'
 const html = (status: number, body: string, cache = FRESH): PageResponse => ({ status, type: 'text/html; charset=utf-8', body, cache })
@@ -196,6 +196,13 @@ export async function publicPage(route: string, key: string, store: PublicPagesS
     // One address per sheet, even after its title changes
     if (`/worksheets/${key}` !== sheetPath(w)) return { ...html(308, ''), location: sheetPath(w) }
     return html(200, sheetPage(w, await store.list()))
+  }
+  if (route === 'picture') {
+    const [idStart, blockId] = key.split('/')
+    const w = /^[0-9a-f]{8}$/.test(idStart) ? await store.sheet(idStart) : null
+    const block = w && isNamed(w) ? (w.blocks as Row[]).find(b => b.type === 'figure' && b.id === blockId) : null
+    const found = block && picture(block)
+    return found ? { status: 200, type: found.type, body: found.bytes, cache: 'public, max-age=3600, s-maxage=86400' } : html(404, notFoundPage())
   }
   return html(404, notFoundPage())
 }

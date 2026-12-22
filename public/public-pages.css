@@ -17,7 +17,6 @@ h1 { margin: 4px 0 8px; font-size: 38px; line-height: 1.15; }
 .course { margin: 0; font-weight: 700; }
 .spec, .credit, .cta span, .more span { color: #57534e; }
 .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin: 22px 0; }
-.picture-missing { display: flex; align-items: center; justify-content: center; width: 320px; max-width: 100%; margin-bottom: 4px; border: 1px dashed #9ca3af; color: #6b7280; font-size: 9.5pt; }
 /* The whole sheet on one long page, until public-sheet.js splits it */
 .a4-page--all { height: auto; min-height: 1123px; }
 .more { margin-top: 40px; }

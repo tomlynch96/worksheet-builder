@@ -71,10 +71,18 @@ const span = (html: unknown) => `<span>${rich(html)}</span>`
 const svgImage = (svg: string, alt: string, maxHeight: number) => image(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg).replace(/'/g, '%27')}`, alt, maxHeight)
 const image = (src: string, alt: string, maxHeight: number) => `<img src="${esc(src)}" alt="${esc(alt)}" class="pr-figure-image" style="max-height:${maxHeight}px">`
 
+type PictureUrl = (b: Row) => string
+
 const FIGURE_HEIGHTS: Record<string, number> = { small: 100, medium: 180, large: 300 }
 const LABELLED_HEIGHTS: Record<string, number> = { small: 200, medium: 300, large: 440 }
 
-function figure(b: Row): string {
+/** An uploaded picture's type and bytes, or null. Only plain image types are served. */
+export function picture(b: Row): { type: string; bytes: Buffer } | null {
+  const m = /^data:(image\/(?:png|jpeg|gif|webp));base64,/.exec(String(b.imageData ?? '').slice(0, 40))
+  return m ? { type: m[1], bytes: Buffer.from(b.imageData.slice(m[0].length), 'base64') } : null
+}
+
+function figure(b: Row, pictureUrl: PictureUrl): string {
   const caption = b.caption ? `<span class="pr-figure-label">${esc(b.caption)}</span>` : ''
   const alt = b.caption || 'Diagram'
   const height = FIGURE_HEIGHTS[b.size] ?? 180
@@ -89,9 +97,8 @@ function figure(b: Row): string {
     img = svgImage(svg, alt, height)
   } else if (typeof b.imageUrl === 'string' && b.imageUrl.startsWith('https://') && !b.imageData) {
     img = image(b.imageUrl, alt, height)
-  } else if (b.imageData || b.hasUpload) {
-    // Uploaded pictures stay off the open web: we can't tell who owns them
-    img = `<span class="picture-missing" style="height:${height}px">Picture shown when you log in</span>`
+  } else if (picture(b)) {
+    img = image(pictureUrl(b), alt, height)
   }
   return `<div class="pr-figure">${img}${caption}</div>`
 }
@@ -205,8 +212,8 @@ function blockMarks(b: Row): number {
   }
 }
 
-/** The sheet's blocks in order, as the children of one A4 page. */
-export function sheetHtml(blocks: Row[]): string {
+/** The sheet's blocks in order, as the children of one A4 page. Answer lines are always hidden. */
+export function sheetHtml(blocks: Row[], pictureUrl: PictureUrl): string {
   const attached = new Set<string>()
   for (const b of blocks) for (const x of [b, ...(b.parts ?? [])]) {
     if (x.attachedFigureId) attached.add(x.attachedFigureId)
@@ -215,10 +222,8 @@ export function sheetHtml(blocks: Row[]): string {
   const inline = (html: string) => `<div class="pr-inline-data">${html}</div>`
   const extras = (b: Row) => {
     const fig = blocks.find(x => x.type === 'figure' && x.id === b.attachedFigureId)
-    return dataIds(b).map(id => blocks.find(x => x.type === 'data' && x.id === id)).map(d => d ? inline(data(d, blocks)) : '').join('') + (fig ? inline(figure(fig)) : '')
+    return dataIds(b).map(id => blocks.find(x => x.type === 'data' && x.id === id)).map(d => d ? inline(data(d, blocks)) : '').join('') + (fig ? inline(figure(fig, pictureUrl)) : '')
   }
-  const showLines = blocks.find(b => b.type === 'header')?.showLines ?? true
-  const lines = (n: number) => showLines && n > 0 ? `<div class="answer-lines">${'<div class="answer-line"></div>'.repeat(Math.min(n, 60))}</div>` : ''
 
   let n = 0
   const stem = (html: string, fallback: string, m: number, activity = false) =>
@@ -234,12 +239,12 @@ export function sheetHtml(blocks: Row[]): string {
         return `<div class="pr-information${b.heading ? ' pr-information--headed' : ''}">${b.heading ? `<div class="pr-information-heading">${span(b.heading)}</div>` : ''}${extras(b)}<div class="pr-information-content">${span(b.content)}</div></div>`
       case 'worked_example':
         return `<div class="pr-worked-example"><div class="pr-worked-title">${b.title ? span(b.title) : 'Worked example'}</div>${extras(b)}<div class="pr-worked-steps">${(b.steps ?? []).map((s: string) => `<div class="pr-worked-step">${span(s)}</div>`).join('')}</div></div>`
-      case 'figure': return figure(b)
+      case 'figure': return figure(b, pictureUrl)
       case 'data': return data(b, blocks)
       case 'spacer': return `<div style="height:${({ small: 16, medium: 32, large: 56 } as Record<string, number>)[b.size] ?? 16}px"></div>`
       case 'question': {
-        const parts = (b.parts ?? []).map((p: Row) => `<div class="pr-part" data-part-id="${esc(p.id)}"><div class="pr-part-stem"><span class="pr-part-label">(${esc(p.label)})</span><span class="pr-q-text">${span(p.stem)}</span>${marks(p.marks)}</div>${extras(p)}${lines(p.lines)}</div>`).join('')
-        return `<div class="pr-question">${stem(b.stem, '', parts ? 0 : b.marks)}${extras(b)}${parts ? `<div class="pr-parts">${parts}</div>` : lines(b.lines)}</div>`
+        const parts = (b.parts ?? []).map((p: Row) => `<div class="pr-part" data-part-id="${esc(p.id)}"><div class="pr-part-stem"><span class="pr-part-label">(${esc(p.label)})</span><span class="pr-q-text">${span(p.stem)}</span>${marks(p.marks)}</div>${extras(p)}</div>`).join('')
+        return `<div class="pr-question">${stem(b.stem, '', parts ? 0 : b.marks)}${extras(b)}${parts ? `<div class="pr-parts">${parts}</div>` : ''}</div>`
       }
       case 'multiple_choice':
         return `<div class="pr-question">${stem(b.stem, '', b.marks)}${extras(b)}<div class="pr-mc-options">${(b.options ?? []).map((o: string, i: number) => `<div class="pr-mc-option"><span class="pr-mc-label">${'ABCDEF'[i] ?? i + 1}</span>${span(o)}</div>`).join('')}</div></div>`
