@@ -120,7 +120,7 @@ try { await new Client({ name: 'x', version: '1' }).connect(new StreamableHTTPCl
 const noLogin = await consent(p3.authUrl!, null)
 ok(noLogin.status === 401 && noLogin.data.error === 'login_required', 'Allow without a site login is refused')
 const teacher = await consent(p3.authUrl!, TEACHER_JWT)
-ok(teacher.status === 403 && teacher.data.error === 'not_admin', 'non-admin accounts can’t connect (admin-only trial)')
+ok(teacher.status === 200 && typeof teacher.data.redirect === 'string', 'non-admin teachers can connect too')
 const deny = await consent(p3.authUrl!, ADMIN_JWT, false)
 const denied = new URL(deny.data.redirect)
 ok(denied.searchParams.get('error') === 'access_denied' && denied.searchParams.get('state') === p3.authUrl!.searchParams.get('state'), 'Cancel sends access_denied back with the state')
