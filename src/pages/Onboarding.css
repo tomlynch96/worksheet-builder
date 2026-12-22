@@ -325,6 +325,18 @@
   flex-shrink: 0;
 }
 
+.onboarding-more-options {
+  align-self: center;
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--ink);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 6px 0;
+  text-decoration: underline;
+}
+
 .onboarding-divider {
   display: flex;
   align-items: center;

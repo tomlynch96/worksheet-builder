@@ -59,7 +59,7 @@ It follows the MCP authorization spec (OAuth 2.1 with PKCE). It's a single Verce
 - **Client identity:** clients can identify themselves by registering, or with a published client metadata document (claude.ai's default, "Claude's published identity"). Metadata documents are only fetched from Anthropic domains.
 - **Redirect addresses:** while trialling, only Claude (`claude.ai`, `claude.com`) and local apps (`http://localhost`, `127.0.0.1`) can be sent a code. This is `isAllowedRedirect` in `api/_lib/oauth.ts`.
 - **Connections:** stored in `mcp_tokens` as `kind = 'oauth'`, with hashed access and refresh tokens. `/api/mcp` checks them exactly like personal tokens.
-- **Login caveat:** the consent page sends logged-out teachers to `/onboarding` and back. Google, Microsoft and password sign-in return to the same page. **Magic-link emails currently always open `worksheet-builder-ten.vercel.app`** (`emailRedirectTo` in `src/hooks/useProfile.ts`), so a teacher who signs in by email mid-connection lands on that domain and has to start connecting again.
+- **Login caveat:** the consent page sends logged-out teachers to `/onboarding` and back. Google, magic-link and password sign-in all return to the domain the teacher started on.
 
 ## What Claude can do
 

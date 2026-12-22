@@ -55,7 +55,7 @@ export function useProfile() {
   async function sendMagicLink(email: string): Promise<{ error?: string }> {
     const { error } = await supabase.auth.signInWithOtp({
       email,
-      options: { emailRedirectTo: 'https://worksheet-builder-ten.vercel.app' },
+      options: { emailRedirectTo: window.location.origin },
     })
     return error ? { error: error.message } : {}
   }

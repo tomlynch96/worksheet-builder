@@ -75,9 +75,13 @@ export function EditorPage() {
   const [shareToast, setShareToast] = useState<'idle' | 'copied'>('idle')
   const [showQuizModal, setShowQuizModal] = useState(false)
   const [savingQuiz, setSavingQuiz] = useState(false)
+  // The tour points at the desktop editor's panels, so phones skip it. It
+  // isn't marked as seen, so the teacher still gets it on their computer.
   const [tutorialOpen, setTutorialOpen] = useState(() =>
-    !!(location.state as { tutorialMode?: boolean } | null)?.tutorialMode
-    || !localStorage.getItem(TUTORIAL_KEY)
+    !window.matchMedia('screen and (max-width: 760px)').matches && (
+      !!(location.state as { tutorialMode?: boolean } | null)?.tutorialMode
+      || !localStorage.getItem(TUTORIAL_KEY)
+    )
   )
   // Sheets saved from Claude arrive flagged for review (see ClaudeReview)
   const [review, setReview] = useState<{ worksheetId: string; createdAt: string; showDialog: boolean } | null>(null)
