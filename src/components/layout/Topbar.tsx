@@ -5,7 +5,7 @@ import { Menu } from './Menu'
 import './Topbar.css'
 
 const NAV = [
-  { label: 'Schemes', to: '/schemes', under: ['/schemes'], adminOnly: true },
+  { label: 'Schemes', to: '/schemes', under: ['/schemes'] },
   { label: 'Worksheets', to: '/gallery', under: ['/gallery', '/booklet', '/books', '/editor', '/exam'] },
   { label: 'Follow ups', to: '/follow-ups', under: ['/follow-ups', '/quiz'] },
   { label: 'Library', to: '/library', under: ['/library'] },
@@ -40,7 +40,7 @@ export function Topbar({ actions }: TopbarProps) {
 
       {profile && (
         <nav className="topbar-nav">
-          {NAV.filter(n => !n.adminOnly || profile.is_admin).map(n => {
+          {NAV.map(n => {
             const active = n.under.some(u => pathname === u || pathname.startsWith(`${u}/`))
             return <Link key={n.to} className={`topbar-nav-link${active ? ' topbar-nav-link--active' : ''}`} to={n.to}>{n.label}</Link>
           })}

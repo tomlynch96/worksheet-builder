@@ -271,7 +271,6 @@ async function approve(ctx: OAuthContext, req: VercelRequest, res: VercelRespons
   const jwt = /^Bearer\s+(\S+)$/i.exec(String(req.headers.authorization ?? ''))?.[1]
   const profileId = jwt ? await ctx.store.profileForUserJwt(jwt) : null
   if (!profileId) return send(res, 401, { error: 'login_required', error_description: 'Please log in to The Worksheet Project first.' })
-  if (!(await ctx.store.isAdmin(profileId))) return send(res, 403, { error: 'not_admin', error_description: 'The Claude connector is only available to admin accounts at the moment.' })
 
   const code = newSecret('wspc')
   await ctx.store.insertOAuthCode({
@@ -313,7 +312,6 @@ async function token(ctx: OAuthContext, req: VercelRequest, res: VercelResponse)
     if (new Date(row.expires_at).getTime() <= Date.now()) return invalid()
     if (p.redirect_uri && p.redirect_uri !== row.redirect_uri) return invalid()
     if (!/^[A-Za-z0-9._~-]{43,128}$/.test(p.code_verifier) || !safeEqual(b64urlSha256(p.code_verifier), row.code_challenge)) return invalid()
-    if (!(await ctx.store.isAdmin(row.profile_id))) return oauthError(res, 400, 'invalid_grant', 'The Claude connector is only available to admin accounts at the moment.')
 
     const t = issueTokens()
     await ctx.store.insertConnection({
@@ -330,7 +328,6 @@ async function token(ctx: OAuthContext, req: VercelRequest, res: VercelResponse)
     const invalid = () => oauthError(res, 400, 'invalid_grant', 'The refresh token is invalid, expired or revoked. Please connect again.')
     if (!conn || conn.client_id !== client.client_id) return invalid()
     if (!conn.refresh_expires_at || new Date(conn.refresh_expires_at).getTime() <= Date.now()) return invalid()
-    if (!(await ctx.store.isAdmin(conn.profile_id))) return oauthError(res, 400, 'invalid_grant', 'The Claude connector is only available to admin accounts at the moment.')
     const t = issueTokens()
     // Rotate both tokens: the old refresh token stops working immediately
     await ctx.store.updateConnection(conn.id, {

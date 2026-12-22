@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { Topbar } from '../components/layout/Topbar'
 import { PageBar } from '../components/layout/PageBar'
@@ -43,7 +43,6 @@ export function SchemeEditorPage() {
   const firstDay = pickedDay ?? (year ? firstDayFor(year) : null)
   const weeks = year && firstDay ? teachingWeeks(year, firstDay) : []
 
-  if (profile && !profile.is_admin) return <Navigate to="/" replace />
 
   if (!scheme) return (
     <div className="schemes">
