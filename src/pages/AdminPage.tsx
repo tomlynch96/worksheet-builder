@@ -163,6 +163,40 @@ export function AdminPage() {
       .then(({ data }) => setWaitlist((data ?? []) as unknown as WaitlistRow[]))
   }, [profile?.is_admin])
 
+  const [emailExport, setEmailExport] = useState<{ busy: boolean; message: string }>({ busy: false, message: '' })
+
+  // Downloads a CSV of teachers who agreed to emails, for importing into Mailchimp/Brevo.
+  // The database function refuses non-admins, so hiding this page isn't the only guard.
+  async function handleDownloadEmails() {
+    setEmailExport({ busy: true, message: '' })
+    const { data, error } = await supabase.rpc('admin_consenting_emails')
+    if (error) {
+      setEmailExport({ busy: false, message: `Couldn't get the list: ${error.message}` })
+      return
+    }
+    const rows = (data ?? []) as { email: string; name: string | null; signed_up: string }[]
+    const cell = (v: string) => (/[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v)
+    const lines = [
+      'Email Address,First Name,Last Name,Signed Up',
+      ...rows.map(r => {
+        const parts = (r.name ?? '').trim().split(/\s+/).filter(Boolean)
+        const first = parts[0] ?? ''
+        const last = parts.slice(1).join(' ')
+        return [r.email, first, last, r.signed_up.slice(0, 10)].map(cell).join(',')
+      }),
+    ]
+    const blob = new Blob([lines.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `teacher-emails-${new Date().toISOString().slice(0, 10)}.csv`
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    URL.revokeObjectURL(url)
+    setEmailExport({ busy: false, message: `Downloaded ${rows.length} email${rows.length !== 1 ? 's' : ''}.` })
+  }
+
   async function handleRemove(entry: WorksheetEntry) {
     if (!confirm(`Remove "${entry.title || 'Untitled'}" from the public library?`)) return
     setRemoving(entry.id)
@@ -275,6 +309,21 @@ export function AdminPage() {
               </tbody>
             </table>
           )}
+        </section>
+
+        {/* Email list export */}
+        <section className="admin-section">
+          <h2 className="admin-section-title">Email list</h2>
+          <p className="admin-section-hint">
+            Downloads a CSV of teachers who ticked the box agreeing to emails, ready to import into Mailchimp or Brevo.
+            It holds personal data, so keep the file private and delete it once it's imported.
+          </p>
+          <div className="admin-field-actions">
+            <button className="admin-save-btn" onClick={handleDownloadEmails} disabled={emailExport.busy}>
+              {emailExport.busy ? 'Preparing…' : 'Download email list (CSV)'}
+            </button>
+            {emailExport.message && <span className="admin-section-hint">{emailExport.message}</span>}
+          </div>
         </section>
 
         {/* Welcome message editor */}
