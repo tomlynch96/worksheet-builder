@@ -11,6 +11,7 @@ import { SpecFlagsAdmin } from '../components/SpecFlagsAdmin'
 import type { WorksheetEntry } from '../hooks/useSupabaseWorksheets'
 import { CourseTag } from '../components/CourseTag'
 import './AdminPage.css'
+import { PAPER_PHYSICS_PRODUCT } from '../data/paperPhysics'
 
 interface AdminStats {
   totalUsers: number
@@ -27,6 +28,9 @@ interface AdminStats {
 }
 
 interface BreakdownRow { label: string; count: number }
+
+
+interface WaitlistRow { id: string; email: string | null; created_at: string; profiles: { name: string } | null }
 
 export function AdminPage() {
   const { profile } = useProfileContext()
@@ -46,6 +50,7 @@ export function AdminPage() {
   const [qualBreakdown, setQualBreakdown] = useState<BreakdownRow[]>([])
 
   // Welcome message editor state (seeded from config once loaded)
+  const [waitlist, setWaitlist] = useState<WaitlistRow[] | null>(null)
   const [welcomeTitle, setWelcomeTitle] = useState('')
   const [welcomeMessage, setWelcomeMessage] = useState('')
   const [welcomeSaved, setWelcomeSaved] = useState(false)
@@ -151,6 +156,13 @@ export function AdminPage() {
 
   useEffect(() => { load() }, [load])
 
+  useEffect(() => {
+    if (!profile?.is_admin) return
+    supabase.from('waitlist').select('id, email, created_at, profiles(name)')
+      .eq('product', PAPER_PHYSICS_PRODUCT).order('created_at', { ascending: false })
+      .then(({ data }) => setWaitlist((data ?? []) as unknown as WaitlistRow[]))
+  }, [profile?.is_admin])
+
   async function handleRemove(entry: WorksheetEntry) {
     if (!confirm(`Remove "${entry.title || 'Untitled'}" from the public library?`)) return
     setRemoving(entry.id)
@@ -239,6 +251,31 @@ export function AdminPage() {
             )}
           </>
         )}
+
+        {/* Waitlists */}
+        <section className="admin-section">
+          <h2 className="admin-section-title">
+            Paper Physics waitlist{waitlist ? ` (${waitlist.length})` : ''}
+          </h2>
+          {waitlist === null ? (
+            <p className="admin-section-hint">Loading…</p>
+          ) : waitlist.length === 0 ? (
+            <p className="admin-section-hint">Nobody has joined yet.</p>
+          ) : (
+            <table className="admin-waitlist">
+              <thead><tr><th>Name</th><th>Email</th><th>Joined</th></tr></thead>
+              <tbody>
+                {waitlist.map(w => (
+                  <tr key={w.id}>
+                    <td>{w.profiles?.name ?? 'Teacher'}</td>
+                    <td>{w.email ? <a href={`mailto:${w.email}`}>{w.email}</a> : '—'}</td>
+                    <td>{new Date(w.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </section>
 
         {/* Welcome message editor */}
         <section className="admin-section">

@@ -25,3 +25,13 @@
   .feature-tile-title { font-size: 20px; }
   .feature-tile-doodle { height: 44px; }
 }
+
+.feature-tile-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: auto; padding-top: 8px; }
+.feature-tile-btn { display: inline-block; padding: 9px 18px; border: 2px solid var(--ink); border-radius: 9px; background: var(--ink); color: #fff; font: inherit; font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.feature-tile-btn:hover:not(:disabled) { background: var(--accent-strong); }
+.feature-tile-btn--secondary { background: transparent; color: var(--ink); }
+.feature-tile-btn--secondary:hover:not(:disabled) { background: #fff; }
+.feature-tile-btn:disabled { opacity: 0.6; cursor: default; }
+.feature-tile-joined { padding: 9px 14px; border-radius: 9px; background: var(--brand); color: var(--ink); font-size: 14px; font-weight: 700; }
+.feature-tile-error { margin: 0; font-size: 13px; color: var(--ui-danger); }
+.feature-tile-note { margin: 0; font-size: 13px; line-height: 1.45; color: var(--home-soft, #57534e); }

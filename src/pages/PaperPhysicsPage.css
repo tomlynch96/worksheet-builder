@@ -1,0 +1,78 @@
+.pp-layout { display: flex; flex-direction: column; min-height: 100vh; background: var(--page); --pp-soft: #57534e; --pp-scale: 0.46; }
+.pp-main { flex: 1; max-width: 1100px; width: 100%; margin: 0 auto; padding: 40px 32px 72px; display: flex; flex-direction: column; gap: 56px; }
+
+/* ── Hero ── */
+.pp-hero { display: flex; align-items: center; justify-content: space-between; gap: 32px; }
+.pp-hero-text { max-width: 680px; }
+.pp-tag { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.pp-hero h1 { margin: 14px 0 0; font-size: 64px; font-weight: 700; line-height: 1.05; letter-spacing: -0.015em; color: var(--ink); }
+.pp-lead { margin: 16px 0 28px; font-size: 20px; line-height: 1.45; color: var(--pp-soft); }
+.pp-hero-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
+.pp-hero-doodle { height: 200px; flex-shrink: 0; transform: rotate(-6deg); }
+
+.pp-cta { padding: 12px 24px; border: 2px solid var(--ink); border-radius: 9px; background: var(--ink); color: #fff; font: inherit; font-size: 15px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.pp-cta:hover:not(:disabled) { background: var(--accent-strong); }
+.pp-cta:disabled { opacity: 0.6; cursor: default; }
+.pp-joined { display: inline-block; padding: 12px 20px; border-radius: 9px; background: var(--brand); color: var(--ink); font-size: 15px; font-weight: 700; }
+.pp-link { font-size: 15px; color: var(--ink); }
+.pp-error { margin: 12px 0 0; color: var(--ui-danger); font-size: 14px; }
+.pp-muted { color: var(--pp-soft); font-size: 14px; }
+.pp-muted a { color: var(--ink); }
+
+/* ── Sections ── */
+.pp-section { display: flex; flex-direction: column; gap: 20px; scroll-margin-top: 16px; }
+.pp-section-title { margin: 0; padding-bottom: 8px; border-bottom: 2px solid var(--ink); font-size: 24px; font-weight: 700; color: var(--ink); }
+
+.pp-principles { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 32px; }
+.pp-principles li { font-size: 16px; line-height: 1.5; color: var(--pp-soft); }
+.pp-principles strong { display: block; color: var(--ink); font-size: 17px; }
+
+/* ── Preview chapter ── */
+.pp-contents { margin: 0; padding-left: 22px; display: flex; flex-wrap: wrap; gap: 6px 36px; font-size: 16px; }
+.pp-contents a { color: var(--ink); }
+.pp-sheet { scroll-margin-top: 16px; }
+.pp-sheet-title { display: flex; align-items: center; gap: 10px; margin: 12px 0 14px; font-size: 18px; color: var(--ink); }
+.pp-sheet-title span { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--brand); font-size: 14px; }
+.pp-pages { overflow-x: auto; padding: 4px 4px 12px; }
+.pp-pages .ws-pages { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: flex-start; gap: 20px; width: max-content; }
+.pp-pages .a4-page {
+  flex-shrink: 0;
+  transform: scale(var(--pp-scale));
+  transform-origin: top left;
+  margin-right: calc(794px * (var(--pp-scale) - 1));
+  margin-bottom: calc(1123px * (var(--pp-scale) - 1));
+}
+
+/* ── Teacher extras ── */
+.pp-perk { display: flex; gap: 36px; align-items: flex-start; padding: 8px 0 20px; border-bottom: 1px solid var(--ui-border); }
+.pp-perk-text { flex: 1; min-width: 0; }
+.pp-perk h3 { margin: 0 0 8px; font-size: 21px; color: var(--ink); }
+.pp-perk p { margin: 0 0 10px; font-size: 16px; line-height: 1.5; color: var(--pp-soft); }
+.pp-perk-label { margin-top: 14px !important; font-weight: 700; color: var(--ink) !important; }
+.pp-prompts { margin: 0 0 14px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.pp-prompts li { padding: 10px 14px; border-radius: 10px; background: #fff; border: 1px solid var(--ui-border); font-size: 15px; color: var(--ink); max-width: 620px; }
+.pp-steps { margin: 4px 0 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 1.5; color: var(--pp-soft); }
+.pp-steps strong { color: var(--ink); }
+.pp-perk-media { margin: 0; width: 360px; flex-shrink: 0; }
+.pp-perk-media img { width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--ui-border); }
+.pp-perk-media figcaption { margin-top: 6px; font-size: 13px; color: var(--pp-soft); }
+.pp-video { position: relative; width: 100%; max-width: 720px; aspect-ratio: 16 / 9; }
+.pp-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 10px; }
+
+/* ── Close ── */
+.pp-close { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 32px; border: 2px dashed var(--ink); border-radius: 12px; background: var(--accent-soft); }
+.pp-close h2 { margin: 0; font-size: 28px; color: var(--ink); }
+.pp-close p { margin: 0 0 8px; font-size: 16px; color: var(--pp-soft); }
+
+@media screen and (max-width: 760px) {
+  .pp-layout { --pp-scale: 0.42; }
+  .pp-main { padding: 24px 16px 48px; gap: 40px; }
+  .pp-hero { position: relative; }
+  .pp-hero h1 { font-size: 44px; padding-right: 80px; }
+  .pp-lead { font-size: 17px; }
+  .pp-hero-doodle { position: absolute; top: 0; right: 0; height: 80px; }
+  .pp-principles { grid-template-columns: 1fr; }
+  .pp-perk { flex-direction: column; gap: 16px; }
+  .pp-perk-media { width: 100%; }
+  .pp-close { padding: 22px 18px; }
+}

@@ -13,7 +13,7 @@
 // Clients identify themselves either by registering (Dynamic Client Registration) or with a
 // URL to a published client metadata document (claude.ai's "Claude's published identity").
 // While the connector is trialled, sign-in is admin-only and redirects are only allowed back
-// to Claude (claude.ai / claude.com) or to a local app on this computer (Claude Code etc.).
+// to Claude (claude.ai / claude.com), ChatGPT (chatgpt.com) or a local app on this computer (Claude Code etc.).
 //
 // Access tokens are rows in mcp_tokens (kind 'oauth'), so /api/mcp checks them exactly like
 // personal tokens, and teachers see and disconnect them on their Profile page.
@@ -29,15 +29,17 @@ export const SCOPE = 'worksheets'
 
 // Where sign-in may send people back to. Keep this tight: a redirect URI is where the
 // authorization code goes.
-const CLAUDE_HOSTS = ['claude.ai', 'claude.com']
-const METADATA_DOC_HOSTS = ['claude.ai', 'claude.com', 'anthropic.com']
+// ChatGPT signs in from chatgpt.com: https://chatgpt.com/connector_platform_oauth_redirect
+// (or /connector/oauth/{callback_id}), with client metadata at chatgpt.com/oauth/.../client.json.
+const CLIENT_HOSTS = ['claude.ai', 'claude.com', 'chatgpt.com']
+const METADATA_DOC_HOSTS = ['claude.ai', 'claude.com', 'anthropic.com', 'chatgpt.com']
 const hostMatches = (host: string, allowed: string[]) => allowed.some(a => host === a || host.endsWith(`.${a}`))
 
 export function isAllowedRedirect(uri: string): boolean {
   let u: URL
   try { u = new URL(uri) } catch { return false }
   if (u.hash) return false
-  if (u.protocol === 'https:' && hostMatches(u.hostname, CLAUDE_HOSTS)) return true
+  if (u.protocol === 'https:' && hostMatches(u.hostname, CLIENT_HOSTS)) return true
   // Native/CLI apps on the teacher's own computer (RFC 8252 loopback redirects)
   return u.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(u.hostname)
 }
@@ -150,7 +152,7 @@ async function register(ctx: OAuthContext, req: VercelRequest, res: VercelRespon
   const redirectUris = Array.isArray(b.redirect_uris) ? b.redirect_uris.filter((u: unknown): u is string => typeof u === 'string') : []
   if (!redirectUris.length) return oauthError(res, 400, 'invalid_redirect_uri', 'redirect_uris is required.')
   const bad = redirectUris.find((u: string) => !isAllowedRedirect(u))
-  if (bad) return oauthError(res, 400, 'invalid_redirect_uri', `Redirect URI not allowed: ${bad}. Only Claude (claude.ai, claude.com) and local apps (http://localhost) can sign in to The Worksheet Project at the moment.`)
+  if (bad) return oauthError(res, 400, 'invalid_redirect_uri', `Redirect URI not allowed: ${bad}. Only Claude (claude.ai, claude.com), ChatGPT (chatgpt.com) and local apps (http://localhost) can sign in to The Worksheet Project at the moment.`)
   const grantTypes: string[] = Array.isArray(b.grant_types) ? b.grant_types : ['authorization_code', 'refresh_token']
   if (grantTypes.some(g => !['authorization_code', 'refresh_token'].includes(g))) return oauthError(res, 400, 'invalid_client_metadata', 'Only authorization_code and refresh_token grants are supported.')
   const method = typeof b.token_endpoint_auth_method === 'string' ? b.token_endpoint_auth_method : 'none'
