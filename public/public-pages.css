@@ -1,7 +1,9 @@
 /* Server-made pages (api/_lib/public-pages.ts). Colours match src/index.css. */
-@font-face { font-family: 'Worksheet Sans'; font-weight: 400; font-display: swap; src: url('/fonts/worksheet-sans/worksheet-sans-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Worksheet Sans'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/worksheet-sans/worksheet-sans-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Worksheet Sans'; font-style: italic; font-weight: 400; font-display: swap; src: url('/fonts/worksheet-sans/worksheet-sans-400-italic.woff2') format('woff2'); }
 @font-face { font-family: 'Worksheet Sans'; font-weight: 700; font-display: swap; src: url('/fonts/worksheet-sans/worksheet-sans-700-normal.woff2') format('woff2'); }
 * { box-sizing: border-box; }
+:root { --worksheet-font: 'Worksheet Sans', Arial, 'Helvetica Neue', sans-serif; --accent: #1f1d2b; }
 body { margin: 0; background: #faf7f0; color: #1f1d2b; font: 16px/1.55 'Worksheet Sans', Arial, sans-serif; }
 a { color: inherit; }
 .bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; height: 56px; overflow: hidden; padding: 0 20px; background: #ffd02e; }
@@ -9,36 +11,19 @@ a { color: inherit; }
 .bar img { display: block; height: 93px; }
 .bar .button { padding: 7px 16px; font-size: 14px; }
 .button { display: inline-block; padding: 10px 18px; border-radius: 9px; background: #1f1d2b; color: #fff; font-weight: 700; text-decoration: none; }
-main { max-width: 820px; margin: 0 auto; padding: 36px 20px 64px; }
+main { width: 794px; max-width: 100%; margin: 0 auto; padding: 36px 0 64px; }
 h1 { margin: 4px 0 8px; font-size: 38px; line-height: 1.15; }
-h2 { margin: 0 0 8px; font-size: 19px; }
+.more h2 { margin: 0 0 8px; font-size: 19px; }
 .course { margin: 0; font-weight: 700; }
 .spec, .credit, .cta span, .more span { color: #57534e; }
 .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin: 22px 0; }
-article { padding: 32px; background: #fff; border: 1px solid #e2dccf; }
-article > * { margin: 0 0 26px; }
-article p { margin: 0 0 8px; }
-.info { padding: 14px 18px; border: 1.5px solid #1f1d2b; }
-.stem { display: flex; gap: 8px; }
-.stem > div { flex: 1; min-width: 0; }
-.stem p:last-of-type, .parts p:last-of-type, li p { display: inline; }
-.num, .marks { font-weight: 700; }
-.marks { white-space: nowrap; }
-.parts, .order { margin: 10px 0 0; padding-left: 24px; list-style: none; }
-.parts li { margin-bottom: 12px; }
-.order li::before { content: ''; display: inline-block; width: 18px; height: 18px; margin-right: 10px; border: 1.5px solid #1f1d2b; vertical-align: -3px; }
-.options { margin: 8px 0 0; padding-left: 48px; }
-.bank { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 10px 0; padding: 8px 14px; border: 1.5px solid #1f1d2b; }
-.scroll { overflow-x: auto; }
-table { border-collapse: collapse; margin: 8px 0; }
-th, td { padding: 6px 12px; border: 1px solid #1f1d2b; text-align: left; height: 34px; }
-.match { width: 100%; border-collapse: separate; border-spacing: 0 6px; }
-.match td { width: 50%; }
-figure { margin: 12px 0; text-align: center; }
-figure img, .graph { display: block; max-width: 100%; max-height: 340px; margin: 0 auto; }
-.graph { width: 520px; }
-figcaption { margin-top: 6px; font-size: 14px; }
-.missing p { padding: 28px; border: 1px dashed #a8a29e; color: #57534e; }
+.picture-missing { display: flex; align-items: center; justify-content: center; width: 320px; max-width: 100%; margin-bottom: 4px; border: 1px dashed #9ca3af; color: #6b7280; font-size: 9.5pt; }
+/* The whole sheet on one long page, until public-sheet.js splits it */
+.a4-page--all { height: auto; min-height: 1123px; }
 .more { margin-top: 40px; }
 .more ul { padding-left: 20px; }
-@media (max-width: 600px) { h1 { font-size: 29px; } article { padding: 18px; } .bar { padding: 0 12px; } }
+@media (max-width: 760px) {
+  main { padding: 24px 8px 48px; }
+  h1 { font-size: 29px; }
+  .bar { padding: 0 12px; }
+}

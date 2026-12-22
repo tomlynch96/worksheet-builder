@@ -14,7 +14,7 @@ const sheet = {
     { id: 't', type: 'data', heading: 'Table', columns: [{ label: 'V', unit: 'V' }, { label: 'I' }], rows: [['1', 'SECRET6']], hiddenCells: ['0,1'], display: 'table' },
     { id: 'n', type: 'numerical_answers', heading: 'SECRET7' },
     { id: 'l', type: 'labelled_diagram', heading: '', svg: '<svg viewBox="0 0 9 9"></svg>', labels: [{ id: 'a', text: 'SECRET8', x: 1, y: 1 }], showLabelBank: false },
-    { id: 'u', type: 'figure', caption: 'Upload', imageData: 'data:image/png;base64,SECRET9' },
+    { id: 'u', type: 'figure', caption: 'Upload', size: 'medium', imageData: 'data:image/png;base64,SECRET9' },
   ],
 }
 const store: PublicPagesStore = {
@@ -37,6 +37,7 @@ const moved = await publicPage('sheet', 'old-title-4ec6650b', store)
 assert.deepEqual([moved.status, moved.location], [308, path])
 assert.equal((await publicPage('sheet', 'nope-00000000', store)).status, 404)
 assert.equal((await publicPage('sheet', 'nope', store)).status, 404)
+assert.equal((await publicPage('sheet', 'science-4ec6650b', { ...store, sheet: async () => ({ ...sheet, title: '', topic: '' }) })).status, 404, 'untitled sheets have no page')
 assert.match((await publicPage('sitemap', '', store)).body, /photons-waves-4ec6650b<\/loc><lastmod>2026/)
 const share = await publicPage('share', id, store)
 assert.match(share.body, /og:title" content="Photons &amp; “waves” worksheet/)

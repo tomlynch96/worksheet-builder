@@ -8,7 +8,8 @@
 | `/sitemap.xml` | the pages above | `api/pages.ts` |
 | `/share/<id>` | `noindex`; apps that build link previews get the sheet's title | `vercel.json`, `api/pages.ts` |
 
-- **Whose sheets:** only library sheets by the teachers in `OPEN_WEB_AUTHORS` (`api/_lib/public-pages.ts`). Other teachers shared their sheets with signed-in teachers, so ask before adding anyone.
+- **Whose sheets:** library sheets from Tom's two accounts (`OPEN_WEB_AUTHORS` in `api/_lib/public-pages.ts`) that have a title or topic. Other teachers shared their sheets with signed-in teachers, so ask before adding anyone.
+- **Same look as the app:** the page uses the app's worksheet markup and stylesheet, and `public/public-sheet.js` splits it into A4 pages. If `WorksheetPreview.tsx` changes, change `api/_lib/public-sheet.ts` with it.
 - **No answers:** mark schemes, cloze words, correct options, hidden table cells and the numerical answers box never reach the page. `npm run test:pages` checks this.
 - **Uploaded pictures** are left out, because we can't tell who owns them. Diagrams made in the app and Oak pictures (with their credit) are shown.
 - **Access:** the pages use the public (anon) key, so row-level security applies.

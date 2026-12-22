@@ -7,9 +7,12 @@ import type { Row } from './store.js'
 
 export const SITE = (process.env.SITE_URL || 'https://www.theworksheetproject.com').replace(/\/+$/, '')
 
-// Whose library sheets get a page on the open web. Teachers add sheets to the library for
-// other signed-in teachers, so nobody goes on this list without saying yes.
-export const OPEN_WEB_AUTHORS = ['ba302fce-4039-414b-a4b5-989bf5014178']   // Tom
+// Whose library sheets get a page on the open web: Tom's two accounts only, by his choice.
+// Other teachers shared their sheets with signed-in teachers.
+export const OPEN_WEB_AUTHORS = [
+  'ba302fce-4039-414b-a4b5-989bf5014178',   // tomlynch96
+  '3d524e54-5577-4dec-8fbb-606e71dd6ef4',   // tlynch
+]
 
 const LIST = 'id, title, topic, qualification_id, exam_board, spec_point, updated_at'
 
@@ -34,10 +37,11 @@ export function supabasePages(): PublicPagesStore {
   }
   return {
     async list() {
-      return (read(await db.from('worksheets').select(LIST).eq('is_public', true).in('profile_id', OPEN_WEB_AUTHORS).order('published_at', { ascending: false }).limit(1000)) ?? []) as Row[]
+      const rows = read(await db.from('worksheets').select(LIST).eq('is_public', true).in('profile_id', OPEN_WEB_AUTHORS).order('published_at', { ascending: false }).limit(1000)) as Row[] | null
+      return (rows ?? []).filter(isNamed)
     },
     async sheet(idStart) {
-      return read(await db.from('worksheets').select(`${LIST}, tier, published_at, blocks`).eq('is_public', true).in('profile_id', OPEN_WEB_AUTHORS)
+      return read(await db.from('worksheets').select(`${LIST}, tier, published_at, blocks, oak_lesson:oak_context->lessonTitle`).eq('is_public', true).in('profile_id', OPEN_WEB_AUTHORS)
         .gte('id', `${idStart}-0000-0000-0000-000000000000`).lte('id', `${idStart}-ffff-ffff-ffff-ffffffffffff`).limit(1).maybeSingle()) as Row | null
     },
     async shared(id) {
@@ -48,6 +52,8 @@ export function supabasePages(): PublicPagesStore {
 
 // ── Names ────────────────────────────────────────────────────────────────────
 
+// A sheet with no title or topic can't be searched for, so it waits until it has one
+const isNamed = (w: Row) => Boolean(plain(w.title) || plain(w.topic))
 const titleOf = (w: Row) => plain(w.title) || plain(w.topic) || 'Science'
 
 export function sheetPath(w: Row): string {
@@ -87,6 +93,7 @@ ${h.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" 
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/worksheet-preview.css">
 <link rel="stylesheet" href="/public-pages.css">
 ${h.jsonLd ? `<script type="application/ld+json">${JSON.stringify(h.jsonLd).replace(/</g, '\\u003c')}</script>` : ''}
 </head>
@@ -138,13 +145,14 @@ export function sheetPage(w: Row, others: Row[]): string {
 <h1>${esc(heading(w))}</h1>
 ${spec ? `<p class="spec">Specification point ${esc(spec.ref)}: ${esc(spec.title)}</p>` : ''}
 ${cta}
-<article>
+<div class="ws-pages" id="sheet"><div class="a4-page a4-page--all">
 ${sheetHtml(blocks)}
-</article>
+</div></div>
 ${cta}
-${facts.usesOak ? '<p class="credit">Some pictures are from <a href="https://www.thenational.academy">Oak National Academy</a>, used under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.</p>' : ''}
+${facts.usesOak || w.oak_lesson ? '<p class="credit">This worksheet uses material from <a href="https://www.thenational.academy">Oak National Academy</a>, used under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.</p>' : ''}
 ${more.length ? `<nav class="more"><h2>More free worksheets</h2><ul>${more.map(o => `<li><a href="${sheetPath(o)}">${esc(titleOf(o))}</a> <span>${esc(courseOf(o))}</span></li>`).join('')}</ul></nav>` : ''}
-</main>`)
+</main>
+<script src="/public-sheet.js"></script>`)
 }
 
 export function notFoundPage(): string {
@@ -184,7 +192,7 @@ export async function publicPage(route: string, key: string, store: PublicPagesS
   if (route === 'sheet') {
     const idStart = /(?:^|-)([0-9a-f]{8})$/i.exec(key)?.[1]?.toLowerCase()
     const w = idStart ? await store.sheet(idStart) : null
-    if (!w) return html(404, notFoundPage(), 'public, max-age=0, s-maxage=60')
+    if (!w || !isNamed(w)) return html(404, notFoundPage(), 'public, max-age=0, s-maxage=60')
     // One address per sheet, even after its title changes
     if (`/worksheets/${key}` !== sheetPath(w)) return { ...html(308, ''), location: sheetPath(w) }
     return html(200, sheetPage(w, await store.list()))

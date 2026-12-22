@@ -1,4 +1,5 @@
 import { defineConfig, type Plugin } from 'vite'
+import { readFileSync } from 'node:fs'
 import react from '@vitejs/plugin-react'
 
 // Crawlers and link previews read the HTML before any script runs, so the public Paper
@@ -8,6 +9,18 @@ const HOME_TITLE = 'Free science worksheets for UK teachers | The Worksheet Proj
 const PAPER_PHYSICS = {
   title: 'Paper Physics: an A Level physics workbook | The Worksheet Project',
   description: 'The full AS and A Level physics course as one printed workbook, built in small steps. Read the preview chapter on quantum physics and join the waitlist.',
+}
+
+// The public worksheet pages (api/_lib/public-sheet.ts) are made outside the app, so they
+// load the worksheet stylesheet from a fixed address.
+function worksheetCss(): Plugin {
+  return {
+    name: 'worksheet-preview-css',
+    apply: 'build',
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'worksheet-preview.css', source: readFileSync('src/components/preview/WorksheetPreview.css', 'utf8') })
+    },
+  }
 }
 
 function paperPhysicsHtml(): Plugin {
@@ -36,5 +49,5 @@ function paperPhysicsHtml(): Plugin {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), paperPhysicsHtml()],
+  plugins: [react(), paperPhysicsHtml(), worksheetCss()],
 })
