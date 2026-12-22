@@ -80,10 +80,32 @@ export function computeGraphLayout(
   if (Math.abs(denom) > 1e-10) {
     const m = (n * sumXY - sumX * sumY) / denom
     const b = (sumY - m * sumX) / n
-    bestFitLine = { x1: xMin, y1: m * xMin + b, x2: xMax, y2: m * xMax + b }
+    bestFitLine = clipLineToBox(m, b, xMin, xMax, yMin, yMax)
   }
 
   return { xTicks, yTicks, xMin, xMax, yMin, yMax, points: visiblePoints, bestFitLine }
+}
+
+/**
+ * The part of y = m·x + b that lies inside the plot area, so a fit line
+ * stops where it meets an axis instead of running off the graph.
+ */
+function clipLineToBox(
+  m: number, b: number, xMin: number, xMax: number, yMin: number, yMax: number,
+): GraphLayout['bestFitLine'] | undefined {
+  let lo = xMin
+  let hi = xMax
+  if (Math.abs(m) > 1e-12) {
+    const xa = (yMin - b) / m
+    const xb = (yMax - b) / m
+    lo = Math.max(lo, Math.min(xa, xb))
+    hi = Math.min(hi, Math.max(xa, xb))
+  } else if (b < yMin || b > yMax) {
+    return undefined
+  }
+  if (hi <= lo) return undefined
+  const clampY = (y: number) => Math.min(yMax, Math.max(yMin, y))
+  return { x1: lo, y1: clampY(m * lo + b), x2: hi, y2: clampY(m * hi + b) }
 }
 
 export function toSvgCoords(
