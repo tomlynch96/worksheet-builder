@@ -33,7 +33,7 @@ export function PaperPhysicsPage() {
         const byId = new Map((data ?? []).map(r => [r.id as string, r]))
         setSheets(PREVIEW_CHAPTER.sheets.flatMap(s => {
           const row = byId.get(s.id)
-          return row ? [{ id: s.id, title: s.title, worksheet: { id: s.id, blocks: row.blocks as Worksheet['blocks'] } }] : []
+          return row ? [{ id: s.id, title: s.title, worksheet: { id: s.id, blocks: row.blocks as Worksheet['blocks'], showLines: false } }] : []
         }))
       })
   }, [])
@@ -134,15 +134,6 @@ export function PaperPhysicsPage() {
               <img src="/features/quiz.webp" width={776} height={634} alt="A pupil answer sheet marked through a phone camera, with ticks and a cross drawn over the answers" />
               <figcaption>Marking a quiz with a phone camera.</figcaption>
             </figure>
-          </div>
-          <div className="pp-video">
-            <iframe
-              src="https://www.youtube-nocookie.com/embed/aO1_hZk5_dE"
-              title="Follow-up quizzes"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowFullScreen
-              loading="lazy"
-            />
           </div>
 
           <div className="pp-perk">
