@@ -339,7 +339,7 @@ export function LandingPage() {
           alt: 'The block menu, listing question types such as Multiple choice, Cloze activity and Labelled diagram',
           caption: 'You choose the next block, so you make the pedagogical decision.',
           width: 1240,
-          height: 937,
+          height: 957,
         }}
       />
 
@@ -360,7 +360,7 @@ export function LandingPage() {
           alt: 'The public library: worksheet cards tagged by spec point, exam board and tier',
           caption: 'The public library, filterable by spec point.',
           width: 1240,
-          height: 838,
+          height: 850,
         }}
       />
 
@@ -380,7 +380,7 @@ export function LandingPage() {
           alt: 'AI-written insights about how a teacher edits their worksheets',
           caption: 'What the AI has learned from my own annotations.',
           width: 1240,
-          height: 537,
+          height: 538,
         }}
       />
 
