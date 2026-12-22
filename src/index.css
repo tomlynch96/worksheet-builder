@@ -43,9 +43,15 @@
   /* The site uses the same font as the sheets. It has two weights, 400 and 700. */
   --sans: var(--worksheet-font);
 
+  /* Every page sits on the same warm paper colour. Purple is only for things you can click.
+     Set on the page wrappers, not on the document, so it can never reach a printed sheet. */
+  --page: #faf7f0;
+  --page-desk: #e9e3d5;   /* around the white sheet in the editor */
+  --page-tint: #f3eee2;   /* hover and quiet panels on the page */
+
   /* Editor UI colours */
-  --ui-bg: #f8f7fb;
-  --ui-border: #e2e0ea;
+  --ui-bg: var(--page);
+  --ui-border: #e2dccf;
   --ui-text: #374151;
   --ui-text-muted: #6b7280;
   --ui-accent: #4f46e5;

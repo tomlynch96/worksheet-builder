@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   height: 100vh;
-  background: #f4f3f8;
+  background: var(--page);
 }
 
 .booklet-page {
@@ -120,6 +120,7 @@
 
 .booklet-browser-card {
   display: flex;
+  flex-shrink: 0; /* a long list scrolls instead of squashing its cards */
   align-items: stretch;
   border: 1px solid #e5e7eb;
   border-radius: 10px;
@@ -221,7 +222,7 @@
 .booklet-composer {
   flex: 1;
   overflow-y: auto;
-  background: #f4f3f8;
+  background: var(--page);
 }
 
 .booklet-composer-inner {

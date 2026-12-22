@@ -2,7 +2,7 @@
   flex: 1;
   overflow-y: auto;
   padding: 32px 40px;
-  background: #f4f3f8;
+  background: var(--page);
 }
 
 .gallery-header {
@@ -205,6 +205,6 @@
 /* ── Section divider ────────────────────────────────────── */
 .gallery-section-divider {
   border: none;
-  border-top: 1px solid #e2e0ea;
+  border-top: 1px solid var(--ui-border);
   margin: 32px 0 28px;
 }

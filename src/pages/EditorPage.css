@@ -15,8 +15,8 @@
   width: 480px;
   flex-shrink: 0;
   overflow: visible;
-  background: #f8f7fb;
-  border-right: 1px solid #e2e0ea;
+  background: var(--page);
+  border-right: 1px solid var(--ui-border);
   display: flex;
   flex-direction: column;
 }
@@ -58,7 +58,7 @@
 .panel-preview {
   flex: 1;
   overflow-y: auto;
-  background: #e8e6f0;
+  background: var(--page-desk);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -82,14 +82,14 @@
   align-items: center;
   gap: 10px;
   padding: 14px 0;
-  background: #f8f7fb;
+  background: var(--page);
   border: none;
-  border-right: 1px solid #e2e0ea;
+  border-right: 1px solid var(--ui-border);
   cursor: pointer;
   color: #4b3f8f;
   font: inherit;
 }
-.panel-editor-rail:hover { background: #efecf8; }
+.panel-editor-rail:hover { background: var(--page-tint); }
 .panel-editor-rail__icon { font-size: 20px; line-height: 1; font-weight: 700; }
 .panel-editor-rail__label {
   writing-mode: vertical-rl;

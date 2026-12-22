@@ -34,7 +34,6 @@ function RecentCard({
   return (
     <div className="recent-card-wrap">
       <button className="recent-card" onClick={() => onClick(entry.worksheet)}>
-        <div className="recent-card-strip" style={{ background: color }} />
         <div className="recent-card-body">
           <div className="recent-card-meta">
             <span className="recent-card-board" style={{ background: color }}>{entry.exam_board}</span>

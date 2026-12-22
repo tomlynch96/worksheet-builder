@@ -130,7 +130,7 @@
   top: -9px;
   left: 50%;
   transform: translateX(-50%);
-  background: #f8f7fb;
+  background: var(--page);
   padding: 0 8px;
   font-size: 10px;
   font-weight: 700;
@@ -190,7 +190,7 @@
 }
 
 .q-inline-editor {
-  border: 1px solid #e2e0ea;
+  border: 1px solid var(--ui-border);
   border-radius: 6px;
   overflow: hidden;
 }
@@ -200,7 +200,7 @@
   align-items: center;
   justify-content: space-between;
   background: #f5f3ff;
-  border-bottom: 1px solid #e2e0ea;
+  border-bottom: 1px solid var(--ui-border);
   padding: 4px 8px;
 }
 
@@ -299,7 +299,7 @@
   left: 0;
   z-index: 10;
   background: #fff;
-  border: 1px solid #e2e0ea;
+  border: 1px solid var(--ui-border);
   border-radius: 6px;
   box-shadow: 0 4px 12px rgba(0,0,0,0.12);
   min-width: 160px;

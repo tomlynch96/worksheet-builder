@@ -1,6 +1,6 @@
 .onboarding-layout {
   min-height: 100vh;
-  background: #f4f3f8;
+  background: var(--page);
   display: flex;
   align-items: center;
   justify-content: center;

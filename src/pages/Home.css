@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background: #f4f3f8;
+  background: var(--page);
 }
 
 .home-main {
@@ -111,11 +111,6 @@
 .recent-card:hover {
   box-shadow: 0 4px 16px rgba(0,0,0,0.12);
   transform: translateY(-2px);
-}
-
-.recent-card-strip {
-  width: 5px;
-  flex-shrink: 0;
 }
 
 .recent-card-body {

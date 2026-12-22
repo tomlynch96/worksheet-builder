@@ -3,7 +3,7 @@
    only for things you can click, so the sign-up button stands out. */
 .landing {
   --landing-bar: 56px; /* sticky top bar: everything that pins or scrolls under it uses this */
-  --paper: #faf7f0;
+  --paper: var(--page);
   --ink: #1f1d2b;
   --ink-soft: #57534e;
   --rule: #e2dccf;

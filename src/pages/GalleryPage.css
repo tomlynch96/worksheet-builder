@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background: #f4f3f8;
+  background: var(--page);
 }
 
 .gallery-page {
@@ -64,7 +64,7 @@
 
 .gallery-divider {
   border: none;
-  border-top: 1px solid #e2e0ea;
+  border-top: 1px solid var(--ui-border);
   margin: 8px 0;
 }
 
@@ -87,7 +87,7 @@
   color: #1a1a2e;
   margin: 0;
   padding-bottom: 8px;
-  border-bottom: 2px solid #e2e0ea;
+  border-bottom: 2px solid var(--ui-border);
 }
 
 .gallery-subgroup {

@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   height: 100vh;
-  background: #f4f3f8;
+  background: var(--page);
 }
 
 .lp-body {

@@ -1,7 +1,7 @@
 /* Mobile-first marking page */
 .marking-shell {
   min-height: 100dvh;
-  background: #f3f4f6;
+  background: var(--page);
   display: flex;
   align-items: flex-start;
   justify-content: center;

@@ -9,7 +9,7 @@
 .editor-footer {
   flex-shrink: 0;
   padding: 10px 12px 14px;
-  background: #f8f7fb;
+  background: var(--page);
   border-top: 1px solid var(--ui-border);
   display: flex;
   flex-direction: column;
