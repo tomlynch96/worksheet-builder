@@ -292,7 +292,10 @@ export function InsightsPage() {
               </div>
               <div className="insights-ai-result-text">
                 {ann.latestInsight.insight_text.split('\n\n').map((para, i) => (
-                  <p key={i}>{para}</p>
+                  // The AI writes **bold** in Markdown
+                  <p key={i}>
+                    {para.split(/\*\*(.+?)\*\*/g).map((text, j) => j % 2 ? <strong key={j}>{text}</strong> : text)}
+                  </p>
                 ))}
               </div>
             </div>
