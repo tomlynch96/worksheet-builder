@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback } from 'react'
 import { useLocation, useSearchParams, useNavigate } from 'react-router-dom'
 import { useReactToPrint } from 'react-to-print'
 import { Topbar } from '../components/layout/Topbar'
+import { PageBar, type PageAction } from '../components/layout/PageBar'
 import { Editor } from '../components/editor/Editor'
 import { WorksheetPreview } from '../components/preview/WorksheetPreview'
 import { SheetRateModal } from '../components/SheetRateModal'
@@ -435,123 +436,62 @@ export function EditorPage() {
     }
   }
 
-  const saveLabel =
-    saveStatus === 'saving' ? '● Saving…' :
-    saveStatus === 'error'  ? '⚠ Failed' :
-    '✓ Saved'
+  const [saveIcon, saveLabel] =
+    saveStatus === 'saving' ? ['●', 'Saving…'] :
+    saveStatus === 'error'  ? ['⚠', 'Failed'] :
+    ['✓', 'Saved']
 
-  const topbarActions = (
-    <>
-      <div className="mode-toggle">
-        <button
-          className={`mode-toggle-btn${mode === 'worksheet' ? ' mode-toggle-btn--active' : ''}`}
-          onClick={() => setMode('worksheet')}
-        >Worksheet</button>
-        <button
-          className={`mode-toggle-btn${mode === 'markscheme' ? ' mode-toggle-btn--active' : ''}`}
-          onClick={() => setMode('markscheme')}
-        >Mark Scheme</button>
-      </div>
+  function handlePrintClick() {
+    const existingEntry = entries.find(en => en.id === worksheet.id)
+    const alreadyDecided = existingEntry && (existingEntry.is_public || existingEntry.publish_opt_out)
+    // Don't offer the public library until a sheet from Claude has been reviewed
+    if (!alreadyDecided && !activeReview) {
+      setShowPublishModal(true)
+    } else {
+      // Public sheets published before diagrams were shared automatically catch up here
+      if (existingEntry?.is_public) shareDiagramsToLibrary()
+      handlePrint()
+    }
+  }
 
-      <span className={`editor-save-status editor-save-status--${saveStatus}`}>
-        {saveLabel}
-      </span>
-
-      <button
-        className="btn-topbar btn-topbar--share"
-        onClick={handleShare}
-        title="Copy a shareable link to this worksheet"
-      >
-        {shareToast === 'copied' ? '✓ Link copied!' : '↗ Share'}
-      </button>
-
-      {existingQuiz ? (
-        <button
-          className="btn-topbar btn-topbar--quiz"
-          onClick={() => navigate(`/quiz/${existingQuiz.id}`)}
-          title="View follow-up quiz"
-        >
-          ✦ Follow-up Quiz
-        </button>
-      ) : (
-        <button
-          className="btn-topbar btn-topbar--quiz"
-          onClick={() => setShowQuizModal(true)}
-          title="Generate a multiple choice follow-up quiz"
-        >
-          + Quiz
-        </button>
-      )}
-
-      {canComment && (
-        <button
-          className={`btn-topbar${showComments ? ' btn-topbar--active' : ''}`}
-          onClick={() => setShowComments(v => !v)}
-          title="Leave comments for Claude to act on"
-        >
-          Comments{openCommentCount ? ` (${openCommentCount})` : ''}
-        </button>
-      )}
-
-      <button
-        className="btn-topbar"
-        onClick={() => setShowRateModal(true)}
-        title="Rate and annotate this worksheet"
-      >
-        {sheetRating ? `${'★'.repeat(sheetRating)} Rate` : '☆ Rate'}
-      </button>
-
-      <button
-        className={`btn-topbar${!answerLinesShown(worksheet) ? ' btn-topbar--active' : ''}`}
-        onClick={() => dispatch({ type: 'TOGGLE_LINES' })}
-        title="Toggle answer lines"
-      >
-        {!answerLinesShown(worksheet) ? 'Show lines' : 'Hide lines'}
-      </button>
-
-      <button
-        className="btn-topbar"
-        onClick={() => setTutorialOpen(true)}
-        title="Show tutorial"
-      >
-        ? Tutorial
-      </button>
-
-      {profile?.is_admin && (
-        <>
-          <button className="btn-topbar" onClick={() => openRef.current?.click()} title="Open a saved worksheet (.json)">
-            Open JSON
-          </button>
-          <button className="btn-topbar" onClick={handleDownloadJSON} title="Download as JSON">
-            Export JSON
-          </button>
-        </>
-      )}
-      <input ref={openRef} type="file" accept=".json,application/json" style={{ display: 'none' }} onChange={handleOpen} />
-
-      <button
-        className="btn-download"
-        onClick={() => {
-          const existingEntry = entries.find(en => en.id === worksheet.id)
-          const alreadyDecided = existingEntry && (existingEntry.is_public || existingEntry.publish_opt_out)
-          // Don't offer the public library until a sheet from Claude has been reviewed
-          if (!alreadyDecided && !activeReview) {
-            setShowPublishModal(true)
-          } else {
-            // Public sheets published before diagrams were shared automatically catch up here
-            if (existingEntry?.is_public) shareDiagramsToLibrary()
-            handlePrint()
-          }
-        }}
-      >
-        Print / Save PDF
-      </button>
-    </>
-  )
+  const sheetTitle = (worksheet.blocks.find(b => b.type === 'header') as HeaderBlock | undefined)?.title || 'Untitled worksheet'
+  const linesShown = answerLinesShown(worksheet)
+  const actions: PageAction[] = [
+    {
+      label: shareToast === 'copied' ? '✓ Link copied' : 'Share',
+      place: 'bar', title: 'Copy a shareable link to this worksheet', onClick: handleShare,
+    },
+    existingQuiz
+      ? { label: 'Follow-up quiz', place: 'bar', title: 'View follow-up quiz', onClick: () => navigate(`/quiz/${existingQuiz.id}`) }
+      : { label: '+ Quiz', place: 'bar', title: 'Generate a multiple choice follow-up quiz', onClick: () => setShowQuizModal(true) },
+    ...(canComment ? [{
+      label: openCommentCount ? `Comments (${openCommentCount})` : 'Comments',
+      place: 'bar' as const, active: showComments, title: 'Leave comments for Claude to act on', onClick: () => setShowComments(v => !v),
+    }] : []),
+    { label: sheetRating ? `Rate this sheet (${'★'.repeat(sheetRating)})` : 'Rate this sheet', place: 'menu', onClick: () => setShowRateModal(true) },
+    { label: linesShown ? 'Hide answer lines' : 'Show answer lines', place: 'menu', onClick: () => dispatch({ type: 'TOGGLE_LINES' }) },
+    { label: 'Tutorial', place: 'menu', onClick: () => setTutorialOpen(true) },
+    ...(profile?.is_admin ? [
+      { label: 'Open JSON', place: 'menu' as const, onClick: () => openRef.current?.click() },
+      { label: 'Export JSON', place: 'menu' as const, onClick: handleDownloadJSON },
+    ] : []),
+  ]
 
   return (
     <div className="editor-layout">
-      <Topbar actions={topbarActions} />
+      <Topbar />
+      <PageBar
+        compact
+        title={sheetTitle}
+        tabs={[
+          { label: 'Worksheet', active: mode === 'worksheet', onClick: () => setMode('worksheet') },
+          { label: 'Mark scheme', active: mode === 'markscheme', onClick: () => setMode('markscheme') },
+        ]}
+        status={<span className={`editor-save-status editor-save-status--${saveStatus}`} title={saveLabel}>{saveIcon} <span className="pagebar-wide">{saveLabel}</span></span>}
+        actions={actions}
+        main={{ label: 'Print / Save PDF', short: 'Print', onClick: handlePrintClick }}
+      />
+      <input ref={openRef} type="file" accept=".json,application/json" style={{ display: 'none' }} onChange={handleOpen} />
       {activeReview && !activeReview.showDialog && <ClaudeReviewBar onApprove={() => markReviewed(activeReview.worksheetId)} />}
       {activeAmend && <ClaudeAmendBar note={activeAmend.note} busy={amendBusy} onUndo={undoAmend} onKeep={keepAmend} />}
       {activeReview?.showDialog && (() => {

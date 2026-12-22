@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import { useReactToPrint } from 'react-to-print'
 import { Topbar } from '../components/layout/Topbar'
+import { PageBar } from '../components/layout/PageBar'
 import { useProfileContext } from '../context/ProfileContext'
 import { useMCQuiz } from '../hooks/useMCQuiz'
 import { QuizPaper, paperPrintStyle, SMALL_PRINT, type PaperLayout } from '../components/mcQuiz/QuizPaper'
@@ -267,47 +268,30 @@ export function MCQuizPage() {
   const isOwner = quiz.profile_id === profile?.id
   const openVersion = versions.find(v => v.versionNumber === openScan?.version_number)
 
-  const topbarActions = (
-    <>
-      <button className="btn-topbar" onClick={() => navigate(-1)}>← Back</button>
-      <div className="mcq-view-toggle mcq-no-print">
-        <button
-          className={`mcq-view-btn${view === 'quiz' ? ' mcq-view-btn--active' : ''}`}
-          onClick={() => setView('quiz')}
-        >Quiz</button>
-        {isOwner && <button
-          className={`mcq-view-btn${view === 'edit' ? ' mcq-view-btn--active' : ''}`}
-          onClick={() => setView('edit')}
-        >Edit</button>}
-        <button
-          className={`mcq-view-btn${view === 'results' ? ' mcq-view-btn--active' : ''}`}
-          onClick={() => setView('results')}
-        >Results {scans.length > 0 && `(${scans.length})`}</button>
-      </div>
-      {isOwner && <button className="btn-topbar btn-topbar--danger" onClick={handleDelete} disabled={deleting}>
-        {deleting ? 'Deleting…' : 'Delete Quiz'}
-      </button>}
-      {view === 'quiz' && (
-        <button className="btn-download" onClick={() => handlePrint()} disabled={!layout}>Print / Save PDF</button>
-      )}
-    </>
-  )
-
   return (
     <div className="mcq-page-layout">
-      <Topbar actions={topbarActions} />
+      <Topbar />
+      <PageBar
+        back={{ to: '/follow-ups', label: 'Follow ups' }}
+        title={quiz.title}
+        tabs={[
+          { label: 'Quiz', active: view === 'quiz', onClick: () => setView('quiz') },
+          ...(isOwner ? [{ label: 'Edit', active: view === 'edit', onClick: () => setView('edit') }] : []),
+          { label: scans.length ? `Results (${scans.length})` : 'Results', active: view === 'results', onClick: () => setView('results') },
+        ]}
+        main={view === 'quiz' ? { label: 'Print / Save PDF', short: 'Print', onClick: () => handlePrint(), disabled: !layout } : undefined}
+        actions={isOwner ? [{ label: deleting ? 'Deleting…' : 'Delete quiz', place: 'menu', danger: true, disabled: deleting, onClick: handleDelete }] : []}
+      />
       <main className="mcq-page-main">
         {view === 'results' ? (
           <div className="mcq-page-results-wrap">
-            <h1 className="mcq-page-title">{quiz.title}</h1>
             <ResultsTab quiz={quiz} scans={scans} onOpen={setOpenScan} onDelete={handleDeleteScan} />
           </div>
         ) : view === 'edit' ? (
           <EditTab quiz={quiz} scanCount={scans.length} onSave={handleEdit} />
         ) : (
           <>
-            <div className="mcq-page-info mcq-no-print">
-              <h1 className="mcq-page-title">{quiz.title}</h1>
+            <div className="mcq-page-info">
               <p className="mcq-page-meta">
                 {quiz.question_count} questions · {quiz.version_count} versions · print double-sided for one sheet per pupil{layout?.landscape && ', landscape'}
               </p>

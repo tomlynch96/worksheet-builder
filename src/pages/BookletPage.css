@@ -1,7 +1,7 @@
 .booklet-layout {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  height: 100vh;
   background: #f4f3f8;
 }
 
@@ -9,7 +9,7 @@
   flex: 1;
   display: flex;
   gap: 0;
-  height: calc(100vh - 52px);
+  min-height: 0;
   overflow: hidden;
 }
 
@@ -745,6 +745,7 @@
 
 /* ── Phone layout: worksheet picker on top, booklet builder below, one scroll ── */
 @media screen and (max-width: 760px) {
+  .booklet-layout { height: auto; min-height: 100dvh; }
   .booklet-page { flex-direction: column; height: auto; overflow: visible; }
   .booklet-browser {
     width: auto;
