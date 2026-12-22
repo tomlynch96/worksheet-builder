@@ -128,90 +128,15 @@
   color: #111827;
 }
 
-/* Bubble sheet */
-.mcq-bubble-sheet {
-  padding: 20px;
-  border: 2px solid #111827;
-  border-radius: 4px;
-}
-
-.mcq-bubble-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
-  margin-bottom: 12px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid #d1d5db;
-}
-
-.mcq-bubble-title {
-  font-size: 14px;
-  font-weight: 700;
-  color: #111827;
-  margin-bottom: 4px;
-}
-
-.mcq-bubble-version {
-  font-size: 13px;
-  color: #374151;
-  font-family: monospace;
-}
-
-.mcq-bubble-instructions {
-  font-size: 11px;
-  color: #6b7280;
-  font-style: italic;
-  margin-bottom: 16px;
-}
-
-.mcq-bubble-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  max-width: 280px;
-}
-
-.mcq-bubble-col-header,
-.mcq-bubble-row {
-  display: grid;
-  grid-template-columns: 28px repeat(4, 40px);
-  align-items: center;
-}
-
-.mcq-bubble-col-header {
-  margin-bottom: 2px;
-}
-
-.mcq-bubble-letter {
-  text-align: center;
-  font-size: 12px;
-  font-weight: 700;
-  color: #374151;
-}
-
-.mcq-bubble-qnum {
-  font-size: 12px;
-  font-weight: 600;
-  color: #374151;
-}
-
-.mcq-bubble-circle {
+/* Bubble sheet: drawn in mm, so it must never be cropped or stretched */
+.mcq-bubble-svg {
   display: block;
-  width: 22px;
-  height: 22px;
-  border: 1.5px solid #374151;
-  border-radius: 50%;
+  width: 170mm;
+  max-width: 100%;
+  height: auto;
   margin: 0 auto;
-}
-
-.mcq-bubble-footer {
-  margin-top: 16px;
-  padding-top: 12px;
-  border-top: 1px solid #d1d5db;
-  font-size: 12px;
-  color: #374151;
-  font-family: monospace;
+  font-family: Arial, sans-serif;
+  break-inside: avoid;
 }
 
 /* Mark scheme */
@@ -314,22 +239,6 @@
     margin-top: 40px;
     padding-top: 40px;
   }
-}
-
-/* ── QR code on bubble sheet ── */
-
-.mcq-bubble-qr {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  flex-shrink: 0;
-}
-
-.mcq-bubble-qr-label {
-  font-size: 9px;
-  color: #6b7280;
-  text-align: center;
 }
 
 /* ── View toggle in topbar ── */
@@ -519,6 +428,16 @@
   margin-left: auto;
 }
 
+.mcq-results-scans-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.mcq-results-export { border: 1px solid #c7d2fe; background: #eef2ff; color: #4338ca; border-radius: 8px; padding: 7px 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.mcq-results-scan-btn { background: none; border: none; color: #4f46e5; font-size: 13px; font-weight: 600; cursor: pointer; padding: 4px 0; }
+.mcq-results-scan-btn--delete { color: #dc2626; }
+
+/* ── Edit tab ── */
+.mcq-edit { max-width: 794px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.mcq-edit-title { font: inherit; font-size: 20px; font-weight: 700; color: #111827; background: #fff; border: 1px solid #d1d5db; border-radius: 8px; padding: 10px 12px; }
+.mcq-edit .mcq-btn-generate { align-self: flex-end; padding: 11px 24px; }
+
 /* ── Phone layout ── */
 @media screen and (max-width: 760px) {
   .mcq-page-layout { height: 100dvh; }
@@ -527,6 +446,7 @@
   .mcq-q-options { grid-template-columns: 1fr; padding-left: 22px; }
   .mcq-results-summary { flex-wrap: wrap; }
   .mcq-results-stat { flex-basis: 50%; }
+  .mcq-results-scan-row { flex-wrap: wrap; gap: 6px 14px; }
   .mcq-view-toggle { align-self: stretch; }
   .mcq-view-btn { flex: 1; padding: 8px 12px; font-size: 14px; }
 }

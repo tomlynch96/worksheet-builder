@@ -41,20 +41,19 @@ export function FollowUpsPage() {
   async function handleConfirm(
     title: string,
     questions: MCQuestion[],
-    questionCount: number,
     versionCount: number,
     sourceFile: { file: File; base64: string; mimeType: string },
   ) {
     if (!profile?.id || !isConfigured) return
     setSaving(true)
     try {
-      const path = `${profile.id}/${crypto.randomUUID()}-${sourceFile.file.name}`
+      const path = `${profile.id}/${crypto.randomUUID()}-${sourceFile.file.name.replace(/[^\w.-]+/g, '_')}`
       const { error: uploadError } = await supabase.storage
         .from('follow-up-sources')
         .upload(path, sourceFile.file, { contentType: sourceFile.mimeType })
       if (uploadError) throw uploadError
 
-      const quiz = await saveFollowUp(title, questions, questionCount, versionCount, {
+      const quiz = await saveFollowUp(title, questions, versionCount, {
         path,
         name: sourceFile.file.name,
         type: sourceFile.mimeType,
@@ -99,11 +98,16 @@ export function FollowUpsPage() {
   }
 
   async function handleDelete(entry: MCQuiz) {
-    if (!confirm(`Delete "${entry.title || 'Untitled'}"? This cannot be undone.`)) return
+    if (!confirm(`Delete "${entry.title || 'Untitled'}" and all its marks? This cannot be undone.`)) return
     setRemoving(entry.id)
-    await remove(entry.id)
-    setFollowUps(prev => prev.filter(f => f.id !== entry.id))
-    setRemoving(null)
+    try {
+      await remove(entry)
+      setFollowUps(prev => prev.filter(f => f.id !== entry.id))
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Could not delete this follow up')
+    } finally {
+      setRemoving(null)
+    }
   }
 
   return (
@@ -117,6 +121,9 @@ export function FollowUpsPage() {
           </p>
           <button className="admin-save-btn fu-new-btn" onClick={() => setShowModal(true)}>
             + New follow up
+          </button>
+          <button className="admin-save-btn fu-new-btn fu-mark-btn" onClick={() => navigate('/mark')}>
+            Mark with camera
           </button>
         </div>
 

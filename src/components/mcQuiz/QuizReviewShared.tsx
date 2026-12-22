@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import type { MCQuestion } from '../../types/mcQuiz'
+import { correctIndex } from '../../utils/mcQuizVersions'
 import '../MCQuizModal.css'
 
 const QUIZ_PHRASES = [
@@ -56,7 +57,7 @@ export function QuestionCard({
   index: number
   replacing: boolean
   onUpdate: (q: MCQuestion) => void
-  onReplace: () => void
+  onReplace?: () => void   // left out when the quiz is already saved
 }) {
   function updateText(text: string) {
     onUpdate({ ...question, text })
@@ -69,11 +70,10 @@ export function QuestionCard({
   }
 
   function markCorrect(optIdx: number) {
-    // Swap chosen option to position 0 (canonical correct)
-    const options = [...question.options]
-    ;[options[0], options[optIdx]] = [options[optIdx], options[0]]
-    onUpdate({ ...question, options })
+    onUpdate({ ...question, correct: optIdx })
   }
+
+  const right = correctIndex(question)
 
   return (
     <div className={`mcq-review-card${replacing ? ' mcq-review-card--replacing' : ''}`}>
@@ -86,21 +86,21 @@ export function QuestionCard({
           onChange={e => updateText(e.target.value)}
           disabled={replacing}
         />
-        <button
+        {onReplace && <button
           className="mcq-review-replace-btn"
           onClick={onReplace}
           disabled={replacing}
           title="Generate a new question in place of this one"
         >
           {replacing ? <span className="mcq-replace-spinner" /> : '↺ Replace'}
-        </button>
+        </button>}
       </div>
 
       <div className="mcq-review-options">
         {question.options.map((opt, oi) => (
-          <div key={oi} className={`mcq-review-option${oi === 0 ? ' mcq-review-option--correct' : ''}`}>
+          <div key={oi} className={`mcq-review-option${oi === right ? ' mcq-review-option--correct' : ''}`}>
             <span className="mcq-review-option-badge">
-              {oi === 0 ? '✓' : '○'}
+              {oi === right ? '✓' : '○'}
             </span>
             <input
               className="mcq-review-option-input"
@@ -108,7 +108,7 @@ export function QuestionCard({
               onChange={e => updateOption(oi, e.target.value)}
               disabled={replacing}
             />
-            {oi !== 0 && (
+            {oi !== right && (
               <button
                 className="mcq-review-mark-correct"
                 onClick={() => markCorrect(oi)}

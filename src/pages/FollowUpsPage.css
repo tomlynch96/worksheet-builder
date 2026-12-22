@@ -71,3 +71,6 @@
 
 .fu-type-badge--document { background: #e0e7ff; color: #4338ca; }
 .fu-type-badge--worksheet { background: #f3f4f6; color: #4b5563; }
+
+.fu-mark-btn { margin-left: 8px; background: #fff; color: #4f46e5; border: 1px solid #c7d2fe; }
+.fu-mark-btn:hover { background: #eef2ff; }

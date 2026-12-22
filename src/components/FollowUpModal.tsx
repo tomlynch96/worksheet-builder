@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { MCQuestion } from '../types/mcQuiz'
 import { GeneratingScreen, QuestionCard } from './mcQuiz/QuizReviewShared'
+import { authHeaders } from '../lib/authHeaders'
 import './MCQuizModal.css'
 import './FollowUpModal.css'
 
@@ -10,7 +11,6 @@ const MAX_FILE_BYTES = 3 * 1024 * 1024
 const ACCEPTED_TYPES = [
   'application/pdf',
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  'application/msword',
   'image/jpeg',
   'image/png',
   'image/webp',
@@ -44,7 +44,7 @@ async function fetchQuestions(payload: {
 }): Promise<MCQuestion[]> {
   const res = await fetch('/api/generate-follow-up-quiz', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: await authHeaders(),
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
@@ -59,7 +59,6 @@ interface Props {
   onConfirm: (
     title: string,
     questions: MCQuestion[],
-    questionCount: number,
     versionCount: number,
     sourceFile: { file: File; base64: string; mimeType: string },
   ) => Promise<void>
@@ -147,7 +146,7 @@ export function FollowUpModal({ onConfirm, onClose, saving }: Props) {
 
   async function handleConfirm() {
     if (!file || !fileBase64) return
-    await onConfirm(title || file.name, draftQuestions, questionCount, versionCount, {
+    await onConfirm(title || file.name, draftQuestions, versionCount, {
       file,
       base64: fileBase64,
       mimeType: file.type,
@@ -185,7 +184,7 @@ export function FollowUpModal({ onConfirm, onClose, saving }: Props) {
               <input
                 className="fu-file-input"
                 type="file"
-                accept=".pdf,.docx,.doc,image/*"
+                accept=".pdf,.docx,image/jpeg,image/png,image/webp"
                 onChange={handleFileChange}
               />
               {file && <p className="fu-file-name">{file.name}</p>}

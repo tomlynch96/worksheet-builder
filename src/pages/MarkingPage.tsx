@@ -1,275 +1,376 @@
-import { useState, useEffect, useRef } from 'react'
-import { useParams, Link } from 'react-router-dom'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { useProfileContext } from '../context/ProfileContext'
 import { useMCQuiz } from '../hooks/useMCQuiz'
-import { computeVersions } from '../utils/mcQuizVersions'
-import type { MCQuiz, MCQuizVersion, QuizScan } from '../types/mcQuiz'
+import { LiveMarker } from '../components/mcQuiz/LiveMarker'
+import { ScanEditor } from '../components/mcQuiz/ScanEditor'
+import { authHeaders } from '../lib/authHeaders'
+import { markSheet, quizVersions } from '../utils/mcQuizMarking'
+import { readFrame, type SheetRead } from '../utils/omr/reader'
+import type { SheetCode } from '../utils/omr/layout'
+import type { MCQuiz, MCQuizVersion } from '../types/mcQuiz'
 import './MarkingPage.css'
 
-// ── Image helpers ────────────────────────────────────────────────────────────
+interface LoadedQuiz { quiz: MCQuiz; versions: MCQuizVersion[] }
 
-async function compressImage(file: File): Promise<{ base64: string; mimeType: string }> {
-  return new Promise((resolve, reject) => {
-    const img = new Image()
-    const url = URL.createObjectURL(file)
-    img.onload = () => {
-      const maxW = 1400
-      const scale = Math.min(1, maxW / img.width)
-      const canvas = document.createElement('canvas')
-      canvas.width = Math.round(img.width * scale)
-      canvas.height = Math.round(img.height * scale)
-      const ctx = canvas.getContext('2d')!
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
-      URL.revokeObjectURL(url)
-      const dataUrl = canvas.toDataURL('image/jpeg', 0.85)
-      resolve({ base64: dataUrl.split(',')[1], mimeType: 'image/jpeg' })
-    }
-    img.onerror = reject
-    img.src = url
-  })
-}
-
-// ── Scan result type ─────────────────────────────────────────────────────────
-
-interface ScanResult {
-  studentAnswers: string[]
+/** A sheet marked since the page was opened. */
+interface Marked {
+  key: number
+  quiz: MCQuiz
+  version: MCQuizVersion
+  answers: string[]
   score: number
-  total: number
-  results: { question: number; studentAnswer: string; correctAnswer: string; correct: boolean }[]
+  toCheck: number
+  status: 'saving' | 'saved' | 'failed'
+  scanId?: string
+  error?: string
 }
 
-// ── Main component ───────────────────────────────────────────────────────────
+async function loadPhoto(file: File, longSide: number): Promise<HTMLCanvasElement> {
+  const bitmap = await createImageBitmap(file)
+  const scale = Math.min(1, longSide / Math.max(bitmap.width, bitmap.height))
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round(bitmap.width * scale)
+  canvas.height = Math.round(bitmap.height * scale)
+  canvas.getContext('2d', { willReadFrequently: true })!.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+  bitmap.close()
+  return canvas
+}
 
 export function MarkingPage() {
   const { quizId } = useParams<{ quizId: string }>()
-  const { profile } = useProfileContext()
-  const { fetchById, saveScan } = useMCQuiz(profile?.id ?? null)
+  const location = useLocation()
+  const { profile, loading } = useProfileContext()
 
-  const [quiz, setQuiz] = useState<MCQuiz | null>(null)
-  const [allVersions, setAllVersions] = useState<MCQuizVersion[]>([])
-  const [detectedVersion, setDetectedVersion] = useState<MCQuizVersion | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  if (loading) return <div className="marking-shell"><div className="marking-loading">Loading…</div></div>
+  if (!profile) {
+    return (
+      <div className="marking-shell">
+        <div className="marking-card marking-login">
+          <h1>Teacher marking</h1>
+          <p>Log in to mark this sheet. If you’re a pupil, just hand your sheet in.</p>
+          <Link className="marking-btn marking-btn--scan" to={`/onboarding?return=${encodeURIComponent(location.pathname + location.search)}`}>Log in</Link>
+        </div>
+      </div>
+    )
+  }
+  return <Marker profileId={profile.id} startQuizId={quizId ?? null} />
+}
 
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
-  const [scanning, setScanning] = useState(false)
-  const [scanResult, setScanResult] = useState<ScanResult | null>(null)
-  const [saved, setSaved] = useState(false)
-  const [saving, setSaving] = useState(false)
-  const [consented, setConsented] = useState(false)
+function Marker({ profileId, startQuizId }: { profileId: string; startQuizId: string | null }) {
+  const { fetchById, saveScan, updateScan, removeScan } = useMCQuiz(profileId)
 
-  const fileRef = useRef<HTMLInputElement>(null)
-  const capturedFileRef = useRef<File | null>(null)
+  const [mode, setMode] = useState<'live' | 'photo'>('live')
+  const [marked, setMarked] = useState<Marked[]>([])   // newest first
+  const [showing, setShowing] = useState<number | null>(null)
+  const [repeat, setRepeat] = useState<SheetRead | null>(null)
+  const [editing, setEditing] = useState<number | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+  const [oldSheetQuiz, setOldSheetQuiz] = useState<string | null>(null)
+  const nextKey = useRef(1)
 
+  // ── Quizzes, loaded as their codes are seen ──────────────────────────────
+  const quizzes = useRef(new Map<string, LoadedQuiz | 'loading' | 'missing'>())
+  const loadQuiz = useCallback(async (id: string): Promise<LoadedQuiz | null> => {
+    const have = quizzes.current.get(id)
+    if (have && typeof have !== 'string') return have
+    quizzes.current.set(id, 'loading')
+    const quiz = await fetchById(id).catch(() => null)
+    const loaded = quiz && { quiz, versions: quizVersions(quiz) }
+    quizzes.current.set(id, loaded ?? 'missing')
+    if (!loaded) {
+      setNotice('That quiz couldn’t be loaded. It may have been deleted, or the connection dropped.')
+      setTimeout(() => { if (quizzes.current.get(id) === 'missing') quizzes.current.delete(id) }, 5000)   // then try again
+    }
+    return loaded
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => { if (startQuizId) loadQuiz(startQuizId.toLowerCase()) }, [startQuizId, loadQuiz])
+
+  const versionFor = useCallback((code: SheetCode): MCQuizVersion | null => {
+    const entry = quizzes.current.get(code.quizId)
+    if (!entry) loadQuiz(code.quizId)
+    if (!entry || typeof entry === 'string') return null
+    return entry.versions.find(v => v.versionNumber === code.versionNumber) ?? null
+  }, [loadQuiz])
+
+  // ── Recording marks ──────────────────────────────────────────────────────
+  const unsaved = marked.filter(m => m.status !== 'saved').length
   useEffect(() => {
-    if (!quizId) return
-    fetchById(quizId).then(q => {
-      if (!q) { setError('Quiz not found.'); setLoading(false); return }
-      setQuiz(q)
-      setAllVersions(computeVersions(q.questions, q.version_count, q.id))
-      setLoading(false)
-    })
-  }, [quizId]) // eslint-disable-line react-hooks/exhaustive-deps
+    if (!unsaved) return
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault()
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [unsaved])
 
-  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
-    if (!file) return
-    capturedFileRef.current = file
-    if (previewUrl) URL.revokeObjectURL(previewUrl)
-    setPreviewUrl(URL.createObjectURL(file))
-    setScanResult(null)
-    setDetectedVersion(null)
-    setSaved(false)
-    e.target.value = ''
+  function patch(key: number, change: Partial<Marked>) {
+    setMarked(prev => prev.map(m => m.key === key ? { ...m, ...change } : m))
   }
 
-  async function handleScan() {
-    if (!capturedFileRef.current || !quiz || !allVersions.length) return
-    setScanning(true)
-    setError(null)
+  async function save(entry: Marked) {
+    patch(entry.key, { status: 'saving', error: undefined })
     try {
-      const { base64, mimeType } = await compressImage(capturedFileRef.current)
-      const res = await fetch('/api/scan-bubble-sheet', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          imageBase64: base64,
-          imageMimeType: mimeType,
-          questionCount: quiz.questions.length,
-          versions: allVersions.map(v => ({ code: v.code, answerKey: v.answerKey })),
-        }),
+      const scan = await saveScan({
+        quiz_id: entry.quiz.id,
+        profile_id: profileId,
+        version_number: entry.version.versionNumber,
+        ...markSheet(entry.quiz, entry.version, entry.answers),
       })
-      const data = await res.json() as ScanResult & { versionCode?: string; error?: string }
-      if (!res.ok) throw new Error(data.error || `Error ${res.status}`)
-      const matched = allVersions.find(v => v.code === data.versionCode) ?? null
-      setDetectedVersion(matched)
-      setScanResult(data)
+      patch(entry.key, { status: 'saved', scanId: scan.id })
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Scan failed — try a clearer photo')
-    } finally {
-      setScanning(false)
+      patch(entry.key, { status: 'failed', error: err instanceof Error ? err.message : 'Could not save' })
     }
   }
 
-  async function handleSave() {
-    if (!scanResult || !quiz || !detectedVersion || !profile) return
-    setSaving(true)
-    const questionResults: Record<string, boolean> = {}
-    detectedVersion.questionOrder.forEach((canonicalIdx, displayIdx) => {
-      const q = quiz.questions[canonicalIdx]
-      questionResults[q.id] = scanResult.results[displayIdx]?.correct ?? false
-    })
-    const scan: Omit<QuizScan, 'id' | 'scanned_at'> = {
-      quiz_id: quiz.id,
-      profile_id: profile.id,
-      version_number: detectedVersion.versionNumber,
-      score: scanResult.score,
-      question_count: scanResult.total,
-      question_results: questionResults,
-    }
-    await saveScan(scan)
-    setSaved(true)
-    setSaving(false)
+  function record({ quiz }: LoadedQuiz, version: MCQuizVersion, answers: string[], toCheck: number) {
+    const key = nextKey.current++
+    const entry: Marked = { key, quiz, version, answers, toCheck, score: markSheet(quiz, version, answers).score, status: 'saving' }
+    setMarked(prev => [entry, ...prev])
+    setShowing(key)
+    setRepeat(null)
+    setNotice(null)
+    save(entry)
   }
 
-  function reset() {
-    setScanResult(null)
-    setDetectedVersion(null)
-    setPreviewUrl(null)
-    capturedFileRef.current = null
-    setSaved(false)
-    setError(null)
+  function recordRead(read: SheetRead): boolean {
+    const loaded = quizzes.current.get(read.code.quizId)
+    const version = versionFor(read.code)
+    if (!loaded || typeof loaded === 'string' || !version) return false
+    record(loaded, version, read.answers.map(a => a.value), read.answers.filter(a => a.check).length)
+    return true
   }
 
-  // ── Loading / error states ───────────────────────────────────────────────
-  if (loading) return <div className="marking-shell"><div className="marking-loading">Loading quiz…</div></div>
-  if (error && !quiz) return <div className="marking-shell"><div className="marking-error">{error}</div></div>
+  function handleRead(read: SheetRead, isRepeat: boolean) {
+    setOldSheetQuiz(null)
+    if (isRepeat) { setRepeat(read); return }
+    if (recordRead(read)) navigator.vibrate?.(60)
+  }
 
-  const pct = scanResult ? Math.round((scanResult.score / scanResult.total) * 100) : 0
+  async function saveCorrection(entry: Marked, answers: string[]) {
+    const result = markSheet(entry.quiz, entry.version, answers)
+    if (entry.scanId) await updateScan(entry.scanId, result)
+    const corrected = { answers, score: result.score, toCheck: 0 }
+    patch(entry.key, corrected)
+    if (!entry.scanId) save({ ...entry, ...corrected })
+  }
+
+  async function deleteMark(entry: Marked) {
+    if (entry.scanId) await removeScan(entry.scanId)
+    setMarked(prev => prev.filter(m => m.key !== entry.key))
+    if (showing === entry.key) setShowing(null)
+  }
+
+  const latest = marked.find(m => m.key === showing) ?? null
+  const latestNumber = latest ? marked.length - marked.indexOf(latest) : 0
+  const editEntry = marked.find(m => m.key === editing) ?? null
+  const resultsQuizId = marked[0]?.quiz.id ?? startQuizId
 
   return (
-    <div className="marking-shell">
-      <div className="marking-card">
-        {/* Header */}
-        <div className="marking-header">
-          <div className="marking-badge">MC Quiz</div>
-          <h1 className="marking-title">{quiz?.title ?? 'Follow-up Quiz'}</h1>
-          {detectedVersion && (
-            <div className="marking-version">Version {detectedVersion.code}</div>
-          )}
-        </div>
+    <div className="marker">
+      <header className="marker-bar">
+        <Link to={resultsQuizId ? `/quiz/${resultsQuizId}?view=results` : '/follow-ups'} className="marker-link">
+          {resultsQuizId ? '← Results' : '← Follow ups'}
+        </Link>
+        <span className="marker-count">{marked.length} marked</span>
+        <button className="marker-link" onClick={() => { setMode(m => m === 'live' ? 'photo' : 'live'); setNotice(null) }}>
+          {mode === 'live' ? 'Use photos' : 'Live camera'}
+        </button>
+      </header>
 
-        {/* Result view */}
-        {scanResult ? (
-          <div className="marking-results">
-            <div className={`marking-score marking-score--${pct >= 70 ? 'good' : pct >= 40 ? 'ok' : 'low'}`}>
-              <span className="marking-score-num">{scanResult.score}</span>
-              <span className="marking-score-sep">/</span>
-              <span className="marking-score-total">{scanResult.total}</span>
-              <span className="marking-score-pct">{pct}%</span>
-            </div>
+      {mode === 'live' ? (
+        <LiveMarker
+          paused={editing !== null}
+          versionFor={versionFor}
+          onRead={handleRead}
+          onOldSheet={code => setOldSheetQuiz(code.quizId)}
+          onNoCamera={reason => { setMode('photo'); setNotice(reason) }}
+        />
+      ) : (
+        <PhotoMarker
+          quizId={oldSheetQuiz ?? startQuizId}
+          loadQuiz={loadQuiz}
+          onRead={recordRead}
+          onAnswers={(loaded, version, answers) => record(loaded, version, answers, answers.filter(a => a.length !== 1).length)}
+        />
+      )}
 
-            <div className="marking-breakdown">
-              {scanResult.results.map((r, i) => {
-                const canonicalIdx = detectedVersion?.questionOrder[i] ?? i
-                const qText = quiz!.questions[canonicalIdx]?.text ?? ''
-                return (
-                  <div key={i} className={`marking-row marking-row--${r.correct ? 'correct' : 'wrong'}`}>
-                    <span className="marking-row-icon">{r.correct ? '✓' : '✗'}</span>
-                    <div className="marking-row-body">
-                      <span className="marking-row-q">Q{i + 1}. {qText}</span>
-                      {!r.correct && (
-                        <span className="marking-row-info">
-                          You answered <strong>{r.studentAnswer}</strong> · Correct: <strong>{r.correctAnswer}</strong>
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-
-            {error && <p className="marking-error">{error}</p>}
-
-            <div className="marking-actions">
-              {profile && !saved && (
-                <button className="marking-btn marking-btn--save" onClick={handleSave} disabled={saving}>
-                  {saving ? 'Saving…' : '↑ Save result'}
-                </button>
-              )}
-              {saved && <span className="marking-saved">✓ Result saved</span>}
-              {!profile && (
-                <Link to="/onboarding" className="marking-btn marking-btn--login">
-                  Log in to save results & see analytics
-                </Link>
-              )}
-              <button className="marking-btn marking-btn--again" onClick={reset}>
-                Scan another sheet
-              </button>
-            </div>
-          </div>
-        ) : (
-          /* Capture view */
-          <div className="marking-capture">
-            {previewUrl ? (
-              <>
-                <img src={previewUrl} className="marking-preview" alt="Captured sheet" />
-                {error && <p className="marking-error">{error}</p>}
-                <div className="marking-actions">
-                  <button className="marking-btn marking-btn--scan" onClick={handleScan} disabled={scanning}>
-                    {scanning ? (
-                      <><span className="marking-spinner" /> Reading bubbles…</>
-                    ) : '✦ Mark this sheet'}
-                  </button>
-                  <button className="marking-btn marking-btn--retry" onClick={reset}>
-                    Retake photo
-                  </button>
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="marking-instructions">
-                  <div className="marking-instr-icon">📷</div>
-                  <p>Take a photo of the completed bubble answer sheet.</p>
-                  <ul>
-                    <li>Lay the sheet flat on a desk</li>
-                    <li>Fill the frame with the sheet</li>
-                    <li>Good lighting — avoid shadows</li>
-                  </ul>
-                </div>
-                <div className="marking-privacy-notice">
-                  <p className="marking-privacy-text">
-                    Please ensure the photo does not include the pupil's name or any other information that could identify them. The image is processed by an AI service and must not contain personal data.
-                  </p>
-                  <label className="marking-consent-label">
-                    <input
-                      type="checkbox"
-                      checked={consented}
-                      onChange={e => setConsented(e.target.checked)}
-                    />
-                    I confirm this image does not contain any pupil names or identifying information.
-                  </label>
-                </div>
-                <button
-                  className="marking-btn marking-btn--capture"
-                  onClick={() => fileRef.current?.click()}
-                  disabled={!consented}
-                >
-                  Take photo
-                </button>
-              </>
-            )}
-            <input
-              ref={fileRef}
-              type="file"
-              accept="image/*"
-              capture="environment"
-              style={{ display: 'none' }}
-              onChange={handleFileChange}
-            />
+      <section className="marker-panel" aria-live="polite">
+        {notice && <div className="marker-notice">{notice}</div>}
+        {mode === 'live' && oldSheetQuiz && (
+          <div className="marker-notice">
+            This sheet was printed before live marking. Mark it from a photo, or print the quiz again.
+            <button className="marker-small-btn" onClick={() => setMode('photo')}>Use photos</button>
           </div>
         )}
-      </div>
+        {repeat && (
+          <div className="marker-notice">
+            Same answers as the last sheet, so it wasn’t counted again.
+            <button className="marker-small-btn" onClick={() => recordRead(repeat)}>It’s a different pupil</button>
+          </div>
+        )}
+        {latest && (
+          <div className="marker-latest">
+            <div className="marker-score">{latest.score}<span>/{latest.version.questionOrder.length}</span></div>
+            <div className="marker-latest-info">
+              <strong>Sheet {latestNumber}</strong>
+              <span className={latest.status === 'failed' ? 'marker-bad' : ''}>
+                {latest.status === 'saved' ? '✓ Saved' : latest.status === 'saving' ? 'Saving…' : latest.error}
+              </span>
+              {latest.toCheck > 0 && <span className="marker-check">{latest.toCheck} answer{latest.toCheck !== 1 ? 's' : ''} to check</span>}
+            </div>
+            {latest.status === 'failed'
+              ? <button className="marker-small-btn" onClick={() => save(latest)}>Try again</button>
+              : <button className="marker-small-btn" onClick={() => setEditing(latest.key)} disabled={latest.status === 'saving'}>Correct</button>}
+          </div>
+        )}
+        {marked.length > 0 && (
+          <div className="marker-list">
+            {marked.map((m, i) => (
+              <button
+                key={m.key}
+                className={`marker-chip${m.status === 'failed' ? ' marker-chip--bad' : m.toCheck ? ' marker-chip--check' : ''}`}
+                onClick={() => m.status === 'failed' ? save(m) : setEditing(m.key)}
+                disabled={m.status === 'saving'}
+              >
+                <small>{marked.length - i}</small> {m.score}/{m.version.questionOrder.length}
+                {m.status === 'failed' && ' retry'}
+              </button>
+            ))}
+          </div>
+        )}
+        {!latest && !notice && !oldSheetQuiz && mode === 'live' && (
+          <p className="marker-help">Hold the phone over each sheet in turn. Marks appear on the sheet and save by themselves. Nothing is photographed or sent anywhere.</p>
+        )}
+      </section>
+
+      {editEntry && (
+        <ScanEditor
+          title={`Sheet ${marked.length - marked.indexOf(editEntry)}`}
+          quiz={editEntry.quiz}
+          version={editEntry.version}
+          answers={editEntry.answers}
+          onSave={answers => saveCorrection(editEntry, answers)}
+          onDelete={() => deleteMark(editEntry)}
+          onClose={() => setEditing(null)}
+        />
+      )}
+    </div>
+  )
+}
+
+// ── Photos ───────────────────────────────────────────────────────────────────
+// New sheets are read on the device, a pile at a time. Sheets printed before live
+// marking have no corner squares, so those go to the AI reader once the teacher agrees.
+
+function PhotoMarker({ quizId, loadQuiz, onRead, onAnswers }: {
+  quizId: string | null
+  loadQuiz: (id: string) => Promise<LoadedQuiz | null>
+  onRead: (read: SheetRead) => boolean
+  onAnswers: (loaded: LoadedQuiz, version: MCQuizVersion, answers: string[]) => void
+}) {
+  const [busy, setBusy] = useState<string | null>(null)
+  const [unread, setUnread] = useState<{ file: File; quizId: string | null; error?: string }[]>([])
+  const [consented, setConsented] = useState(false)
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  async function readOnDevice(file: File): Promise<{ done: boolean; quizId: string | null }> {
+    let seen: SheetCode | null = null
+    for (const size of [1280, 2000]) {
+      const canvas = await loadPhoto(file, size)
+      const img = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height)
+      // First pass finds out which quiz this is, so it can be loaded before reading the answers
+      let code: SheetCode | null = null
+      readFrame(img, c => { code = c; return null })
+      const found = code as SheetCode | null
+      if (!found) {
+        const { result } = readFrame(img, () => null)
+        if (result.kind === 'old-format') return { done: false, quizId: result.code.quizId }
+        continue
+      }
+      seen = found
+      const loaded = await loadQuiz(found.quizId)
+      const count = loaded?.versions.find(v => v.versionNumber === found.versionNumber)?.questionOrder.length
+      if (!count) break
+      const { result } = readFrame(img, () => count)
+      if (result.kind === 'read' && onRead(result.read)) return { done: true, quizId: found.quizId }
+    }
+    return { done: false, quizId: seen?.quizId ?? null }
+  }
+
+  async function handleFiles(files: File[]) {
+    const missed: typeof unread = []
+    for (const [i, file] of files.entries()) {
+      setBusy(`Marking ${i + 1} of ${files.length}…`)
+      try {
+        const { done, quizId: seen } = await readOnDevice(file)
+        if (!done) missed.push({ file, quizId: seen ?? quizId })
+      } catch {
+        missed.push({ file, quizId, error: 'This file couldn’t be opened as a photo.' })
+      }
+    }
+    setUnread(prev => [...prev, ...missed])
+    setBusy(null)
+  }
+
+  async function readWithAI() {
+    const left: typeof unread = []
+    for (const [i, item] of unread.entries()) {
+      setBusy(`Reading ${i + 1} of ${unread.length}…`)
+      try {
+        const loaded = item.quizId ? await loadQuiz(item.quizId) : null
+        if (!loaded) throw new Error('Can’t tell which quiz this is. Open marking from the quiz’s own page and try again.')
+        const canvas = await loadPhoto(item.file, 1600)
+        const res = await fetch('/api/scan-bubble-sheet', {
+          method: 'POST',
+          headers: await authHeaders(),
+          body: JSON.stringify({
+            imageBase64: canvas.toDataURL('image/jpeg', 0.85).split(',')[1],
+            imageMimeType: 'image/jpeg',
+            questionCount: loaded.quiz.questions.length,
+            versionCodes: loaded.versions.map(v => v.code),
+          }),
+        })
+        const data = await res.json().catch(() => ({})) as { versionCode?: string; answers?: string[]; error?: string }
+        if (!res.ok) throw new Error(data.error || `Error ${res.status}`)
+        const version = loaded.versions.find(v => v.code === data.versionCode)
+        if (!version || !data.answers) throw new Error('Could not read this sheet.')
+        onAnswers(loaded, version, data.answers)
+      } catch (err) {
+        left.push({ ...item, error: err instanceof Error ? err.message : 'Could not read this sheet.' })
+      }
+    }
+    setUnread(left)
+    setBusy(null)
+  }
+
+  return (
+    <div className="photo-view">
+      <p>Choose photos of answer sheets, one sheet in each photo. You can pick a whole pile at once.</p>
+      <button className="marking-btn marking-btn--capture" onClick={() => inputRef.current?.click()} disabled={!!busy}>
+        {busy ?? 'Choose or take photos'}
+      </button>
+      <input
+        ref={inputRef} type="file" accept="image/*" multiple hidden
+        onChange={e => { const files = [...(e.target.files ?? [])]; e.target.value = ''; if (files.length) handleFiles(files) }}
+      />
+      {unread.length > 0 && !busy && (
+        <div className="marking-privacy-notice">
+          <p className="marking-privacy-text">
+            <strong>{unread.length} photo{unread.length !== 1 ? 's' : ''} couldn’t be read on this device.</strong> Retake {unread.length !== 1 ? 'them' : 'it'} with all four black corners showing, or, for sheets printed before live marking, use the AI reader. That sends the photo to an AI service, so it must not show a pupil’s name.
+          </p>
+          <ul className="photo-errors">
+            {unread.map((u, i) => <li key={i}>{u.file.name}{u.error ? `: ${u.error}` : ''}</li>)}
+          </ul>
+          <label className="marking-consent-label">
+            <input type="checkbox" checked={consented} onChange={e => setConsented(e.target.checked)} />
+            No pupil names or other identifying details are visible in these photos.
+          </label>
+          <div className="photo-actions">
+            <button className="marker-small-btn" onClick={readWithAI} disabled={!consented}>Read with AI</button>
+            <button className="marker-small-btn" onClick={() => setUnread([])}>Clear</button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

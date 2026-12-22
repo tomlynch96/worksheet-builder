@@ -9,5 +9,5 @@
     "types": ["node"],
     "noUnusedLocals": true
   },
-  "files": ["api/mcp.ts", "api/oauth.ts"]
+  "files": ["api/mcp.ts", "api/oauth.ts", "api/scan-bubble-sheet.ts", "api/generate-mc-quiz.ts", "api/generate-follow-up-quiz.ts"]
 }

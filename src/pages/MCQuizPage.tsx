@@ -1,11 +1,14 @@
 import { useState, useEffect, useRef } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import { useReactToPrint } from 'react-to-print'
-import QRCode from 'react-qr-code'
 import { Topbar } from '../components/layout/Topbar'
 import { useProfileContext } from '../context/ProfileContext'
 import { useMCQuiz } from '../hooks/useMCQuiz'
-import { computeVersions } from '../utils/mcQuizVersions'
+import { BubbleSheet } from '../components/mcQuiz/BubbleSheet'
+import { QuestionCard } from '../components/mcQuiz/QuizReviewShared'
+import { ScanEditor } from '../components/mcQuiz/ScanEditor'
+import { correctIndex } from '../utils/mcQuizVersions'
+import { markSheet, quizVersions, remark } from '../utils/mcQuizMarking'
 import type { MCQuiz, MCQuestion, MCQuizVersion, QuizScan } from '../types/mcQuiz'
 import './MCQuizPage.css'
 
@@ -17,59 +20,6 @@ const printPageStyle = `
   .mcq-page-break { page-break-before: always; break-before: page; }
   .mcq-no-print { display: none !important; }
 `
-
-// ── Bubble sheet ─────────────────────────────────────────────────────────────
-
-function BubbleSheet({
-  version,
-  quizTitle,
-  quizId,
-}: {
-  version: MCQuizVersion
-  quizTitle: string
-  quizId: string
-}) {
-  const qCount = version.questionOrder.length
-  const markUrl = `${typeof window !== 'undefined' ? window.location.origin : ''}/mark/${quizId}`
-
-  return (
-    <div className="mcq-bubble-sheet">
-      <div className="mcq-bubble-header">
-        <div className="mcq-bubble-info">
-          <div className="mcq-bubble-title">{quizTitle}</div>
-          <div className="mcq-bubble-version">Version: <strong>{version.code}</strong></div>
-        </div>
-        <div className="mcq-bubble-qr">
-          <QRCode value={markUrl} size={64} />
-          <div className="mcq-bubble-qr-label">Scan to mark</div>
-        </div>
-      </div>
-
-      <div className="mcq-bubble-instructions">
-        Fill in ONE bubble per question. Use a pen or dark pencil. Cross out and refill if you change your answer.
-      </div>
-
-      <div className="mcq-bubble-grid">
-        <div className="mcq-bubble-col-header">
-          <span />
-          {LETTERS.map(l => <span key={l} className="mcq-bubble-letter">{l}</span>)}
-        </div>
-        {Array.from({ length: qCount }, (_, i) => (
-          <div key={i} className="mcq-bubble-row">
-            <span className="mcq-bubble-qnum">{i + 1}</span>
-            {LETTERS.map(l => (
-              <span key={l} className="mcq-bubble-circle" />
-            ))}
-          </div>
-        ))}
-      </div>
-
-      <div className="mcq-bubble-footer">
-        Score: _____ / {qCount} &nbsp;&nbsp; Version code: {version.code}
-      </div>
-    </div>
-  )
-}
 
 // ── Version print ─────────────────────────────────────────────────────────────
 
@@ -91,7 +41,7 @@ function VersionPrint({
         <div className="mcq-version-code">Version {version.code}</div>
       </div>
       <div className="mcq-version-instructions">
-        Circle or bubble in the letter of the best answer for each question.
+        Choose the best answer to each question. Fill in your answers on the answer sheet.
       </div>
 
       <div className="mcq-questions">
@@ -118,7 +68,7 @@ function VersionPrint({
       </div>
 
       <div className="mcq-page-break">
-        <BubbleSheet version={version} quizTitle={quizTitle} quizId={quizId} />
+        <BubbleSheet version={version} quizTitle={quizTitle} quizId={quizId} origin={window.location.origin} />
       </div>
     </>
   )
@@ -146,7 +96,7 @@ function MarkScheme({ versions, questions, quizTitle }: {
                 <div key={qi} className="mcq-ms-row">
                   <span className="mcq-ms-qnum">Q{displayIdx + 1}</span>
                   <span className="mcq-ms-answer">{v.answerKey[displayIdx]}</span>
-                  <span className="mcq-ms-correct">{questions[qi].options[0]}</span>
+                  <span className="mcq-ms-correct">{questions[qi].options[correctIndex(questions[qi])]}</span>
                 </div>
               ))}
             </div>
@@ -159,19 +109,46 @@ function MarkScheme({ versions, questions, quizTitle }: {
 
 // ── Results / analytics tab ───────────────────────────────────────────────────
 
-function ResultsTab({ quiz, scans }: { quiz: MCQuiz; scans: QuizScan[] }) {
+function downloadCsv(quiz: MCQuiz, scans: QuizScan[]) {
+  // A leading = + - or @ would make a spreadsheet run the text as a formula
+  const cell = (v: string | number) => `"${String(v).replace(/^([=+\-@])/, "'$1").replace(/"/g, '""')}"`
+  const oldestFirst = [...scans].reverse()
+  const rows = [
+    ['Sheet', 'Marked on', 'Version', 'Score', 'Out of', '%', ...quiz.questions.map((q, i) => `${i + 1}. ${q.text}`)],
+    ...oldestFirst.map((sc, i) => [
+      i + 1, new Date(sc.scanned_at).toLocaleString('en-GB'), sc.version_number, sc.score, sc.question_count,
+      Math.round((sc.score / sc.question_count) * 100),
+      ...quiz.questions.map(q => sc.question_results[q.id] === undefined ? '' : sc.question_results[q.id] ? 1 : 0),
+    ]),
+  ]
+  // The byte-order mark makes Excel read symbols such as Ω and ² correctly
+  const blob = new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `${quiz.title.replace(/[^\w -]+/g, '').trim() || 'quiz'} results.csv`
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+function ResultsTab({ quiz, scans, onOpen, onDelete }: {
+  quiz: MCQuiz
+  scans: QuizScan[]
+  onOpen: (scan: QuizScan) => void
+  onDelete: (scan: QuizScan) => void
+}) {
   if (scans.length === 0) {
     return (
       <div className="mcq-results-empty">
         <p>No scans yet.</p>
-        <p className="mcq-results-hint">Print the quiz, hand it out, then use the QR code on each bubble sheet to scan and mark completed sheets. Results will appear here.</p>
+        <p className="mcq-results-hint">Print the quiz and hand it out. Then press “Mark with camera” on your phone, or scan the QR code on any answer sheet, and hold the phone over each sheet in turn. Results will appear here.</p>
       </div>
     )
   }
 
   const totalScans = scans.length
   const avgScore = scans.reduce((s, sc) => s + sc.score, 0) / totalScans
-  const avgPct = Math.round((avgScore / quiz.question_count) * 100)
+  const avgPct = Math.round(scans.reduce((s, sc) => s + sc.score / sc.question_count, 0) / totalScans * 100)
 
   // Per-question stats (by canonical question ID)
   const questionStats = quiz.questions.map(q => {
@@ -228,7 +205,10 @@ function ResultsTab({ quiz, scans }: { quiz: MCQuiz; scans: QuizScan[] }) {
       </div>
 
       {/* Recent scans */}
-      <h3 className="mcq-results-section-title">Recent scans</h3>
+      <div className="mcq-results-scans-head">
+        <h3 className="mcq-results-section-title">Marked sheets</h3>
+        <button className="mcq-results-export" onClick={() => downloadCsv(quiz, scans)}>Download spreadsheet (CSV)</button>
+      </div>
       <div className="mcq-results-scans">
         {scans.map(sc => (
           <div key={sc.id} className="mcq-results-scan-row">
@@ -240,9 +220,60 @@ function ResultsTab({ quiz, scans }: { quiz: MCQuiz; scans: QuizScan[] }) {
             <span className="mcq-results-scan-date">
               {new Date(sc.scanned_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
             </span>
+            {sc.answers && <button className="mcq-results-scan-btn" onClick={() => onOpen(sc)}>View / correct</button>}
+            <button className="mcq-results-scan-btn mcq-results-scan-btn--delete" onClick={() => onDelete(sc)}>Delete</button>
           </div>
         ))}
       </div>
+    </div>
+  )
+}
+
+// ── Edit tab ──────────────────────────────────────────────────────────────────
+
+function EditTab({ quiz, scanCount, onSave }: {
+  quiz: MCQuiz
+  scanCount: number
+  onSave: (title: string, questions: MCQuestion[]) => Promise<void>
+}) {
+  const [title, setTitle] = useState(quiz.title)
+  const [questions, setQuestions] = useState(quiz.questions)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  async function handleSave() {
+    if (questions.some(q => !q.text.trim() || q.options.some(o => !o.trim()))) {
+      setError('Every question needs its wording and four options.')
+      return
+    }
+    setSaving(true)
+    setError(null)
+    try {
+      await onSave(title.trim() || quiz.title, questions)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not save the quiz')
+      setSaving(false)
+    }
+  }
+
+  return (
+    <div className="mcq-edit">
+      <input className="mcq-edit-title" value={title} onChange={e => setTitle(e.target.value)} aria-label="Quiz title" />
+      <p className="mcq-page-meta">
+        Papers you have already printed keep their old wording, but they can still be marked.
+        {scanCount > 0 && ' If you change which answer is correct, sheets you’ve already marked are marked again.'}
+      </p>
+      {questions.map((q, i) => (
+        <QuestionCard
+          key={q.id}
+          question={q}
+          index={i}
+          replacing={false}
+          onUpdate={updated => setQuestions(prev => prev.map((old, j) => j === i ? updated : old))}
+        />
+      ))}
+      {error && <p className="mcq-error">{error}</p>}
+      <button className="mcq-btn-generate" onClick={handleSave} disabled={saving}>{saving ? 'Saving…' : 'Save changes'}</button>
     </div>
   )
 }
@@ -253,13 +284,16 @@ export function MCQuizPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const { profile } = useProfileContext()
-  const { fetchById, remove, fetchScans } = useMCQuiz(profile?.id ?? null)
+  const { fetchById, updateQuiz, remove, fetchScans, updateScan, removeScan } = useMCQuiz(profile?.id ?? null)
 
   const [quiz, setQuiz] = useState<MCQuiz | null>(null)
   const [scans, setScans] = useState<QuizScan[]>([])
   const [loading, setLoading] = useState(true)
   const [deleting, setDeleting] = useState(false)
-  const [view, setView] = useState<'quiz' | 'results'>('quiz')
+  const [searchParams] = useSearchParams()
+  const [view, setView] = useState<'quiz' | 'edit' | 'results'>(searchParams.get('view') === 'results' ? 'results' : 'quiz')
+  const [openScan, setOpenScan] = useState<QuizScan | null>(null)
+  const [error, setError] = useState<string | null>(null)
   const printRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -267,8 +301,8 @@ export function MCQuizPage() {
     Promise.all([fetchById(id), fetchScans(id)]).then(([q, s]) => {
       setQuiz(q)
       setScans(s)
-      setLoading(false)
-    })
+    }).catch(err => setError(err instanceof Error ? err.message : 'Could not load this quiz'))
+      .finally(() => setLoading(false))
   }, [id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const handlePrint = useReactToPrint({
@@ -279,20 +313,54 @@ export function MCQuizPage() {
 
   async function handleDelete() {
     if (!quiz) return
-    if (!confirm('Delete this quiz? This cannot be undone.')) return
+    if (!confirm('Delete this quiz and all its marks? This cannot be undone.')) return
     setDeleting(true)
-    await remove(quiz.id)
-    navigate(-1)
+    try {
+      await remove(quiz)
+      navigate(-1)
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Could not delete this quiz')
+      setDeleting(false)
+    }
+  }
+
+  async function handleEdit(title: string, questions: MCQuestion[]) {
+    if (!quiz) return
+    const edited = { ...quiz, title, questions }
+    await updateQuiz(quiz.id, { title, questions })
+    setQuiz(edited)
+    for (const scan of remark(edited, scans)) {
+      const { answers, score, question_count, question_results } = scan
+      await updateScan(scan.id, { answers, score, question_count, question_results })
+      setScans(prev => prev.map(s => s.id === scan.id ? scan : s))
+    }
+    setView('quiz')
+  }
+
+  async function deleteScan(scan: QuizScan) {
+    await removeScan(scan.id)
+    setScans(prev => prev.filter(s => s.id !== scan.id))
+  }
+
+  async function handleDeleteScan(scan: QuizScan) {
+    if (!confirm(`Delete this mark (${scan.score}/${scan.question_count})?`)) return
+    try {
+      await deleteScan(scan)
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Could not delete this mark')
+    }
   }
 
   if (loading) return (
     <div className="mcq-page-layout"><Topbar /><div className="mcq-page-loading">Loading quiz…</div></div>
   )
   if (!quiz) return (
-    <div className="mcq-page-layout"><Topbar /><div className="mcq-page-loading">Quiz not found.</div></div>
+    <div className="mcq-page-layout"><Topbar /><div className="mcq-page-loading">{error ?? 'Quiz not found.'}</div></div>
   )
 
-  const versions = computeVersions(quiz.questions, quiz.version_count, quiz.id)
+  const versions = quizVersions(quiz)
+  const isOwner = quiz.profile_id === profile?.id
+  const openVersion = versions.find(v => v.versionNumber === openScan?.version_number)
 
   const topbarActions = (
     <>
@@ -302,14 +370,19 @@ export function MCQuizPage() {
           className={`mcq-view-btn${view === 'quiz' ? ' mcq-view-btn--active' : ''}`}
           onClick={() => setView('quiz')}
         >Quiz</button>
+        {isOwner && <button
+          className={`mcq-view-btn${view === 'edit' ? ' mcq-view-btn--active' : ''}`}
+          onClick={() => setView('edit')}
+        >Edit</button>}
         <button
           className={`mcq-view-btn${view === 'results' ? ' mcq-view-btn--active' : ''}`}
           onClick={() => setView('results')}
         >Results {scans.length > 0 && `(${scans.length})`}</button>
       </div>
-      <button className="btn-topbar btn-topbar--danger" onClick={handleDelete} disabled={deleting}>
+      <button className="btn-topbar" onClick={() => navigate(`/mark/${quiz.id}`)}>Mark with camera</button>
+      {isOwner && <button className="btn-topbar btn-topbar--danger" onClick={handleDelete} disabled={deleting}>
         {deleting ? 'Deleting…' : 'Delete Quiz'}
-      </button>
+      </button>}
       {view === 'quiz' && (
         <button className="btn-download" onClick={() => handlePrint()}>Print / Save PDF</button>
       )}
@@ -323,14 +396,16 @@ export function MCQuizPage() {
         {view === 'results' ? (
           <div className="mcq-page-results-wrap">
             <h1 className="mcq-page-title">{quiz.title}</h1>
-            <ResultsTab quiz={quiz} scans={scans} />
+            <ResultsTab quiz={quiz} scans={scans} onOpen={setOpenScan} onDelete={handleDeleteScan} />
           </div>
+        ) : view === 'edit' ? (
+          <EditTab quiz={quiz} scanCount={scans.length} onSave={handleEdit} />
         ) : (
           <>
             <div className="mcq-page-info mcq-no-print">
               <h1 className="mcq-page-title">{quiz.title}</h1>
               <p className="mcq-page-meta">
-                {quiz.question_count} questions · {quiz.version_count} versions · QR codes on every bubble sheet
+                {quiz.question_count} questions · {quiz.version_count} versions · camera-ready answer sheets
               </p>
             </div>
             <div ref={printRef} className="mcq-print-body">
@@ -351,6 +426,21 @@ export function MCQuizPage() {
           </>
         )}
       </main>
+      {openScan?.answers && openVersion && (
+        <ScanEditor
+          title="Marked sheet"
+          quiz={quiz}
+          version={openVersion}
+          answers={openScan.answers}
+          onSave={async answers => {
+            const result = markSheet(quiz, openVersion, answers)
+            await updateScan(openScan.id, result)
+            setScans(prev => prev.map(s => s.id === openScan.id ? { ...s, ...result } : s))
+          }}
+          onDelete={() => deleteScan(openScan)}
+          onClose={() => setOpenScan(null)}
+        />
+      )}
     </div>
   )
 }

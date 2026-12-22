@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
+import { requireUser } from './_lib/require-user.js'
 import mammoth from 'mammoth'
 
 const SYSTEM_PROMPT = `You are generating multiple choice questions for a follow-up quiz based on a source document a teacher has uploaded.
@@ -49,6 +50,7 @@ function buildUserContentBlocks(
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
+  if (!await requireUser(req, res)) return
 
   const apiKey = process.env.ANTHROPIC_API_KEY
   if (!apiKey) return res.status(503).json({ error: 'ANTHROPIC_API_KEY is not set in Vercel environment variables.' })
@@ -134,11 +136,12 @@ Return exactly ${questionCount} question${questionCount === 1 ? '' : 's'} coveri
       return res.status(500).json({ error: 'Model response missing questions array' })
     }
 
-    const questions = parsed.questions.slice(0, questionCount).map((q, i) => ({
-      id: `q${i + 1}`,
-      text: q.text,
-      options: q.options.slice(0, 4),
-    }))
+    // Printing and marking both rely on four options, so drop anything malformed
+    const questions = parsed.questions
+      .filter(q => q?.text && Array.isArray(q.options) && q.options.length >= 4)
+      .slice(0, questionCount)
+      .map((q, i) => ({ id: `q${i + 1}`, text: q.text, options: q.options.slice(0, 4) }))
+    if (!questions.length) return res.status(502).json({ error: 'No usable questions came back. Please try again.' })
 
     return res.status(200).json({ questions })
   } catch (err) {

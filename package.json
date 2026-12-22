@@ -12,6 +12,7 @@
     "gen:prompt": "npx tsx scripts/gen-worksheet-prompt.mts",
     "test:mcp": "npx tsx scripts/test-mcp.mts",
     "test:oauth": "npx tsx scripts/test-oauth.mts",
+    "test:marking": "npx tsx scripts/test-sheet-tracker.mts && npx tsx scripts/test-bubble-reader.mts 100",
     "check:concepts": "npx tsx scripts/check-concepts.mts"
   },
   "dependencies": {
@@ -25,6 +26,7 @@
     "@tiptap/react": "^3.22.5",
     "@tiptap/starter-kit": "^3.22.5",
     "@vercel/analytics": "^2.0.1",
+    "jsqr": "^1.4.0",
     "katex": "^0.16.45",
     "mammoth": "^1.12.0",
     "pdfjs-dist": "^6.4.299",

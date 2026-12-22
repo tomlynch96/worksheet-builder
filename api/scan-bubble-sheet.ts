@@ -1,23 +1,25 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
+import { requireUser } from './_lib/require-user.js'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
+  if (!await requireUser(req, res)) return
 
   const apiKey = process.env.ANTHROPIC_API_KEY
   if (!apiKey) return res.status(503).json({ error: 'ANTHROPIC_API_KEY is not set.' })
 
-  const { imageBase64, imageMimeType, questionCount, versions } = req.body as {
+  const { imageBase64, imageMimeType, questionCount, versionCodes } = req.body as {
     imageBase64: string
     imageMimeType: string
     questionCount: number
-    versions: { code: string; answerKey: string[] }[]
+    versionCodes: string[]
   }
 
-  if (!imageBase64 || !questionCount || !versions?.length) {
+  if (!imageBase64 || !questionCount || !versionCodes?.length) {
     return res.status(400).json({ error: 'Missing required fields' })
   }
 
-  const versionList = versions.map(v => v.code).join(', ')
+  const versionList = versionCodes.join(', ')
 
   const prompt = `This is a student's completed multiple choice bubble answer sheet.
 
@@ -25,12 +27,16 @@ The sheet has a version code printed near the top (e.g. "Version: A3F2-V2" or si
 
 Read the version code printed on the sheet.
 
-The sheet has ${questionCount} questions, each with 4 answer bubbles labelled A, B, C, D. The student has filled in exactly one bubble per question.
+The sheet has ${questionCount} questions, each with 4 answer bubbles labelled A, B, C, D. The student should have filled in one bubble per question.
 
-For each question (1 through ${questionCount}), identify which letter bubble is filled in. If a question has no clearly filled bubble, guess the most likely one.
+For each question (1 through ${questionCount}), give the letter of the filled bubble. Never guess:
+- If no bubble is filled in, give "".
+- If more than one bubble is filled in, give all their letters together, e.g. "AC".
+- Ignore a bubble that has clearly been crossed out or rubbed out.
+Always give exactly ${questionCount} answers.
 
 Return ONLY valid JSON with no other text:
-{"versionCode": "A3F2-V2", "answers": ["A", "C", "B", "D", ...]}`
+{"versionCode": "A3F2-V2", "answers": ["A", "C", "", "D", ...]}`
 
   try {
     const anthropicRes = await fetch('https://api.anthropic.com/v1/messages', {
@@ -79,32 +85,23 @@ Return ONLY valid JSON with no other text:
     }
 
     const detectedCode = String(parsed.versionCode ?? '').toUpperCase().trim()
-    const matchedVersion = versions.find(v => v.code.toUpperCase() === detectedCode)
+    const versionCode = versionCodes.find(c => c.toUpperCase() === detectedCode)
 
-    if (!matchedVersion) {
+    if (!versionCode) {
       return res.status(422).json({
         error: `Could not identify version code on sheet (read: "${detectedCode}"). Please retake the photo ensuring the version code is clearly visible.`,
-        detectedCode,
       })
     }
+    if (!Array.isArray(parsed.answers) || parsed.answers.length !== questionCount) {
+      return res.status(422).json({ error: 'Could not read every question on the sheet. Please try a clearer photo.' })
+    }
 
-    const studentAnswers = parsed.answers.map(a => String(a).toUpperCase().trim())
-
-    let score = 0
-    const results = matchedVersion.answerKey.map((correct, i) => {
-      const student = studentAnswers[i] ?? '?'
-      const isCorrect = student === correct
-      if (isCorrect) score++
-      return { question: i + 1, studentAnswer: student, correctAnswer: correct, correct: isCorrect }
+    // Marking happens in the app, which holds the answer key and lets the teacher correct a misread
+    const answers = parsed.answers.map(a => {
+      const letters = String(a ?? '').toUpperCase().replace(/[^A-Z]/g, '')
+      return /^[A-D]+$/.test(letters) ? [...new Set(letters)].sort().join('') : ''
     })
-
-    return res.status(200).json({
-      versionCode: matchedVersion.code,
-      studentAnswers,
-      score,
-      total: questionCount,
-      results,
-    })
+    return res.status(200).json({ versionCode, answers })
   } catch (err) {
     console.error('[scan-bubble-sheet]', err)
     return res.status(500).json({ error: err instanceof Error ? err.message : 'Unknown error' })

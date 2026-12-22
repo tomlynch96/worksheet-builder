@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Worksheet } from '../types/worksheet'
 import type { MCQuestion } from '../types/mcQuiz'
 import { GeneratingScreen, QuestionCard } from './mcQuiz/QuizReviewShared'
+import { authHeaders } from '../lib/authHeaders'
 import './MCQuizModal.css'
 
 // ── Worksheet content extractor ───────────────────────────────────────────────
@@ -96,7 +97,7 @@ async function fetchQuestions(payload: {
 }): Promise<MCQuestion[]> {
   const res = await fetch('/api/generate-mc-quiz', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: await authHeaders(),
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
@@ -111,7 +112,7 @@ async function fetchQuestions(payload: {
 
 interface Props {
   worksheet: Worksheet
-  onConfirm: (questions: MCQuestion[], questionCount: number, versionCount: number) => Promise<void>
+  onConfirm: (questions: MCQuestion[], versionCount: number) => Promise<void>
   onClose: () => void
   saving: boolean
 }
@@ -170,7 +171,7 @@ export function MCQuizModal({ worksheet, onConfirm, onClose, saving }: Props) {
   }
 
   async function handleConfirm() {
-    await onConfirm(draftQuestions, questionCount, versionCount)
+    await onConfirm(draftQuestions, versionCount)
   }
 
   // ── Config stage ─────────────────────────────────────────────────────────
