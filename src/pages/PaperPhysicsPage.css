@@ -10,7 +10,7 @@
 .pp-hero-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
 .pp-hero-doodle { height: 200px; flex-shrink: 0; transform: rotate(-6deg); }
 
-.pp-cta { padding: 12px 24px; border: 2px solid var(--ink); border-radius: 9px; background: var(--ink); color: #fff; font: inherit; font-size: 15px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.pp-cta { display: inline-block; text-decoration: none; padding: 12px 24px; border: 2px solid var(--ink); border-radius: 9px; background: var(--ink); color: #fff; font: inherit; font-size: 15px; font-weight: 700; white-space: nowrap; cursor: pointer; }
 .pp-cta:hover:not(:disabled) { background: var(--accent-strong); }
 .pp-cta:disabled { opacity: 0.6; cursor: default; }
 .pp-joined { display: inline-block; padding: 12px 20px; border-radius: 9px; background: var(--brand); color: var(--ink); font-size: 15px; font-weight: 700; }

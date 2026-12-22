@@ -1,4 +1,4 @@
-import type { DiagramLabel, LabelledDiagramBlock } from '../types/worksheet'
+import type { DiagramLabel, LabelledDiagramBlock } from '../types/worksheet.js'
 
 export interface ViewBox { x: number; y: number; width: number; height: number }
 

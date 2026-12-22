@@ -1,4 +1,4 @@
-import type { FigureDiagram } from './diagram'
+import type { FigureDiagram } from './diagram.js'
 
 export type ExamBoard = 'AQA' | 'OCR' | 'Edexcel' | 'WJEC' | 'Pearson' | 'IB'
 export type Tier = 'foundation' | 'higher' | 'both'
