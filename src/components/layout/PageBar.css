@@ -65,10 +65,22 @@
   .pagebar-wide { display: none; }
   .pagebar-narrow { display: inline; }
   .pagebar-btn { min-height: 40px; }
-  .pagebar-btn--plain { display: none; }
+  .pagebar-btn--plain:not(.pagebar-btn--pinned) { display: none; }
   .pagebar-more--phone { display: block; }
 
   /* The sheet's own title is on the page right below, so give the row to the controls */
   .pagebar--compact { grid-template-columns: auto 1fr; padding: 0 12px; }
   .pagebar--compact .pagebar-heading { display: none; }
+  .pagebar--compact { column-gap: 6px; padding: 0 10px; }
+  .pagebar--compact .pagebar-tabs { gap: 10px; }
+  .pagebar--compact .pagebar-tab { font-size: 13px; }
+  .pagebar--compact .pagebar-actions { gap: 5px; }
+  .pagebar--compact .pagebar-btn { padding: 8px; font-size: 12.5px; }
+}
+
+/* 360px phones: "Show lines" is the widest label that has to fit */
+@media screen and (max-width: 385px) {
+  .pagebar--compact .pagebar-tabs { gap: 8px; }
+  .pagebar--compact .pagebar-tab { font-size: 12.5px; }
+  .pagebar--compact .pagebar-btn { padding: 8px 6px; }
 }

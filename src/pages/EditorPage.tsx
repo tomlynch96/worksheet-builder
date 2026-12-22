@@ -457,6 +457,11 @@ export function EditorPage() {
   const sheetTitle = (worksheet.blocks.find(b => b.type === 'header') as HeaderBlock | undefined)?.title || 'Untitled worksheet'
   const linesShown = answerLinesShown(worksheet)
   const actions: PageAction[] = [
+    // First, and a button even on a phone: teachers switch this constantly
+    {
+      label: linesShown ? 'Hide lines' : 'Show lines',
+      place: 'bar', pinned: true, title: linesShown ? 'Hide the answer lines' : 'Show the answer lines', onClick: () => dispatch({ type: 'TOGGLE_LINES' }),
+    },
     {
       label: shareToast === 'copied' ? '✓ Link copied' : 'Share',
       place: 'bar', title: 'Copy a shareable link to this worksheet', onClick: handleShare,
@@ -469,7 +474,6 @@ export function EditorPage() {
       place: 'bar' as const, active: showComments, title: 'Leave comments for Claude to act on', onClick: () => setShowComments(v => !v),
     }] : []),
     { label: sheetRating ? `Rate this sheet (${'★'.repeat(sheetRating)})` : 'Rate this sheet', place: 'menu', onClick: () => setShowRateModal(true) },
-    { label: linesShown ? 'Hide answer lines' : 'Show answer lines', place: 'menu', onClick: () => dispatch({ type: 'TOGGLE_LINES' }) },
     { label: 'Tutorial', place: 'menu', onClick: () => setTutorialOpen(true) },
     ...(profile?.is_admin ? [
       { label: 'Open JSON', place: 'menu' as const, onClick: () => openRef.current?.click() },
