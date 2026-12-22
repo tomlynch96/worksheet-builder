@@ -83,7 +83,10 @@ export function useProfile() {
   }
 
   async function signOut() {
-    await supabase.auth.signOut()
+    // 'local' signs out this browser only. The default ('global') ends the
+    // session on every device, so switching accounts on a laptop logged the
+    // phone out too and it fell back to the landing page.
+    await supabase.auth.signOut({ scope: 'local' })
   }
 
   async function createProfile(name: string, courses: Omit<UserCourse, 'id' | 'profile_id'>[]) {
