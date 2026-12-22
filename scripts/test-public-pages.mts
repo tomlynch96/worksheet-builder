@@ -34,6 +34,7 @@ assert.match(ok.body as string, /\/worksheets\/other-790e6f37/)
 JSON.parse(/ld\+json">(.*?)<\/script>/.exec(ok.body as string)![1])
 
 assert.doesNotMatch(ok.body as string, /answer-line/)
+assert.equal((ok.body as string).split(`/onboarding?return=%2Flibrary%2F${id}"`).length - 1, 3, 'every log-in link comes back to the sheet')
 assert.match(ok.body as string, /src="\/worksheets\/pictures\/4ec6650b\/u"/)
 const pic = await publicPage('picture', '4ec6650b/u', store)
 assert.deepEqual([pic.status, pic.type, (pic.body as Buffer).toString('latin1', 1, 4)], [200, 'image/png', 'PNG'])

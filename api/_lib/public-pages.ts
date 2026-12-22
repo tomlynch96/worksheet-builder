@@ -71,7 +71,7 @@ const clip = (s: string, max: number) => s.length <= max ? s : `${s.slice(0, max
 
 // ── Pages ────────────────────────────────────────────────────────────────────
 
-interface Head { title: string; description: string; path: string; noindex?: boolean; jsonLd?: object }
+interface Head { title: string; description: string; path: string; noindex?: boolean; login?: string; jsonLd?: object }
 
 function page(h: Head, body: string): string {
   const url = `${SITE}${h.path}`
@@ -98,7 +98,7 @@ ${h.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" 
 ${h.jsonLd ? `<script type="application/ld+json">${JSON.stringify(h.jsonLd).replace(/</g, '\\u003c')}</script>` : ''}
 </head>
 <body>
-<header class="bar"><a href="/"><img src="/logo.svg" alt="The Worksheet Project"></a><a class="button" href="/onboarding">Log in or sign up</a></header>
+<header class="bar"><a href="/"><img src="/logo.svg" alt="The Worksheet Project"></a><a class="button" href="${h.login ?? '/onboarding'}">Log in or sign up</a></header>
 ${body}
 </body>
 </html>`
@@ -123,6 +123,7 @@ export function sheetPage(w: Row, others: Row[]): string {
     title: `${heading(w)}${facts.hasMarkScheme ? ' with answers' : ''} | ${course}`,
     description,
     path: sheetPath(w),
+    login: open,
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'LearningResource',
