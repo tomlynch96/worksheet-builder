@@ -113,7 +113,6 @@
 }
 
 .lib-card-spec,
-.lib-card-board,
 .lib-card-tier {
   font-size: 11px;
   font-weight: 700;
@@ -122,9 +121,8 @@
   letter-spacing: 0.03em;
 }
 
-.lib-card-spec { background: var(--accent-soft); color: var(--accent-strong); }
-.lib-card-board { background: #e0f2fe; color: #075985; }
-.lib-card-tier { background: #f0fdf4; color: #166534; }
+.lib-card-spec { background: var(--page-tint); color: var(--ink); }
+.lib-card-tier { background: var(--page-tint); color: var(--ink); }
 
 /* Already copied (or written) by this teacher */
 .lib-card-owned {

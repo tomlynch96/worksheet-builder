@@ -9,6 +9,7 @@ import { OPEN_SPEC_NOTICE_EVENT } from '../components/SpecRefNotice'
 import { LATEST_SPEC_REF_BATCH, SPEC_REF_BATCHES } from '../data/specRefBatches'
 import { ClaudeConnector } from '../components/ClaudeConnector'
 import '../components/SpecRefNotice.css'
+import { BoardTag } from '../components/BoardTag'
 import './ProfilePage.css'
 
 const EXAM_BOARDS = ['AQA', 'OCR', 'Edexcel', 'WJEC']
@@ -200,7 +201,7 @@ export function ProfilePage() {
                 <div className="profile-board-key">
                   <span />
                   {EXAM_BOARDS.map(b => (
-                    <span key={b} className="profile-board-label">{b}</span>
+                    <span key={b} className="profile-board-label"><BoardTag board={b} /></span>
                   ))}
                 </div>
 

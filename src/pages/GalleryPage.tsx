@@ -9,12 +9,10 @@ import { useMCQuiz } from '../hooks/useMCQuiz'
 import { offeringLabel, getOffering, getSpecTopics } from '../data/qualifications'
 import { PRESETS } from '../data/presets'
 import { computeTotalMarks } from '../utils/marks'
+import { boardTint } from '../utils/pastels'
 import type { Worksheet } from '../types/worksheet'
 import './GalleryPage.css'
 
-const BOARD_COLORS: Record<string, string> = {
-  AQA: '#1e3a5f', OCR: '#1d4ed8', Edexcel: '#7c2d12', WJEC: '#166534',
-}
 const BLOCK_TYPE_LABELS: Record<string, { label: string; color: string }> = {
   question:        { label: 'Q',    color: '#16a34a' },
   multiple_choice: { label: 'MC',   color: '#0891b2' },
@@ -65,7 +63,7 @@ function WorksheetCard({ entry, quizId, onOpen, onDelete }: {
   onDelete: (id: string) => void
 }) {
   const navigate = useNavigate()
-  const color = BOARD_COLORS[entry.exam_board] ?? '#374151'
+  const color = boardTint(entry.exam_board)
   const tierLabel = entry.tier === 'higher' ? 'Higher' : entry.tier === 'foundation' ? 'Foundation' : ''
   const blockTypes = entry.worksheet.blocks.map(b => b.type).filter(t => t !== 'header' && t !== 'instructions')
   const totalMarks = computeTotalMarks(entry.worksheet.blocks)
@@ -115,7 +113,7 @@ function TemplateCard({ idx, onLoad }: { idx: number; onLoad: (idx: number) => v
   const header = worksheet.blocks.find(b => b.type === 'header') as { examBoard?: string; tier?: string } | undefined
   const examBoard = header?.examBoard ?? ''
   const tier = header?.tier ?? ''
-  const color = BOARD_COLORS[examBoard] ?? '#374151'
+  const color = boardTint(examBoard)
   const tierLabel = tier === 'higher' ? 'Higher' : tier === 'foundation' ? 'Foundation' : ''
   const blockTypes = worksheet.blocks.map(b => b.type).filter(t => t !== 'header' && t !== 'instructions')
   const totalMarks = computeTotalMarks(worksheet.blocks)

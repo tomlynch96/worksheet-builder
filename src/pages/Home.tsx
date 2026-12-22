@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { BoardTag } from '../components/BoardTag'
 import { Topbar } from '../components/layout/Topbar'
 import { NewSheetWizard } from '../components/NewSheetWizard'
 import { WelcomeModal } from '../components/WelcomeModal'
@@ -13,11 +14,7 @@ import { TUTORIAL_WORKSHEET } from '../data/tutorialWorksheet'
 import type { Worksheet } from '../types/worksheet'
 import './Home.css'
 
-const BOARD_COLORS: Record<string, string> = {
-  AQA: '#1e3a5f', OCR: '#1d4ed8', Edexcel: '#7c2d12', WJEC: '#166534',
-}
-
-function RecentCard({
+function RecentRow({
   entry,
   quizId,
   onClick,
@@ -26,38 +23,28 @@ function RecentCard({
   quizId?: string
   onClick: (w: Worksheet) => void
 }) {
-  const navigate = useNavigate()
-  const color = BOARD_COLORS[entry.exam_board] ?? '#374151'
   const tierLabel = entry.tier === 'higher' ? 'Higher' : entry.tier === 'foundation' ? 'Foundation' : ''
-  const qualLabel = offeringLabel(entry.qualification_id, entry.exam_board)
 
   return (
-    <div className="recent-card-wrap">
-      <button className="recent-card" onClick={() => onClick(entry.worksheet)}>
-        <div className="recent-card-body">
-          <div className="recent-card-meta">
-            <span className="recent-card-board" style={{ background: color }}>{entry.exam_board}</span>
-            {tierLabel && <span className="recent-card-tier">{tierLabel}</span>}
-          </div>
-          <div className="recent-card-title">{entry.title || 'Untitled'}</div>
-          {entry.topic && <div className="recent-card-topic">{entry.topic}</div>}
-          {qualLabel && <div className="recent-card-qual">{qualLabel}</div>}
-          <div className="recent-card-foot">
-            {entry.question_count} question{entry.question_count !== 1 ? 's' : ''}
-            {' · '}
-            {new Date(entry.updated_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
-          </div>
-        </div>
+    <li className="recent-row">
+      <button className="recent-row-open" onClick={() => onClick(entry.worksheet)}>
+        <span className="recent-row-name">
+          <span className="recent-row-title">{entry.title || 'Untitled'}</span>
+          {entry.topic && <span className="recent-row-topic">{entry.topic}</span>}
+        </span>
+        <span className="recent-row-course">
+          <BoardTag board={entry.exam_board} label={offeringLabel(entry.qualification_id, entry.exam_board)} />
+          {tierLabel}
+        </span>
+        <span className="recent-row-count">
+          {entry.question_count} question{entry.question_count !== 1 ? 's' : ''}
+        </span>
+        <span className="recent-row-date">
+          {new Date(entry.updated_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
+        </span>
       </button>
-      {quizId && (
-        <button
-          className="recent-card-quiz-link"
-          onClick={e => { e.stopPropagation(); navigate(`/quiz/${quizId}`) }}
-        >
-          ✦ 1 follow-up quiz
-        </button>
-      )}
-    </div>
+      {quizId && <Link className="recent-row-quiz" to={`/quiz/${quizId}`}>1 follow-up quiz</Link>}
+    </li>
   )
 }
 
@@ -91,24 +78,22 @@ export function Home() {
       <Topbar />
 
       <main className="home-main">
-        {/* Hero */}
-        <section className="home-hero">
-          <div className="home-hero-text">
-            <h1 className="home-hero-title">
-              Hello{profile?.name && profile.name !== 'Teacher' ? `, ${profile.name}` : ''}
-            </h1>
-            <p className="home-hero-sub">What are you making today?</p>
-          </div>
-          <div className="home-hero-ctas">
-            {profile?.is_admin && (
-              <button className="home-hero-cta home-hero-cta--secondary" onClick={() => navigate('/exam/new')}>
-                + New Exam
+        <section className="home-hello">
+          <div>
+            <h1>Hello{profile?.name && profile.name !== 'Teacher' ? `, ${profile.name}` : ''}</h1>
+            <p>What are you making today?</p>
+            <div className="home-hello-ctas">
+              <button className="home-cta" onClick={() => setShowWizard(true)}>
+                + New worksheet
               </button>
-            )}
-            <button className="home-hero-cta" onClick={() => setShowWizard(true)}>
-              + New Worksheet
-            </button>
+              {profile?.is_admin && (
+                <button className="home-cta home-cta--secondary" onClick={() => navigate('/exam/new')}>
+                  + New exam
+                </button>
+              )}
+            </div>
           </div>
+          <img className="home-hello-plane" src="/doodles/plane.svg" alt="" />
         </section>
 
         {/* Recent sheets */}
@@ -116,7 +101,7 @@ export function Home() {
           <div className="home-section-header">
             <h2 className="home-section-title">Recent worksheets</h2>
             {entries.length > 8 && (
-              <a className="home-section-link" href="/gallery">View all →</a>
+              <Link className="home-section-link" to="/gallery">View all</Link>
             )}
           </div>
 
@@ -124,20 +109,19 @@ export function Home() {
             <div className="home-loading">Loading…</div>
           ) : entries.length === 0 ? (
             <div className="home-empty">
-              <div className="home-empty-icon">📄</div>
-              <p>No worksheets yet — create your first one above.</p>
+              <p>No worksheets yet. Create your first one above.</p>
             </div>
           ) : (
-            <div className="home-recent-grid">
+            <ul className="home-recent">
               {recent.map(entry => (
-                <RecentCard
+                <RecentRow
                   key={entry.id}
                   entry={entry}
                   quizId={getByWorksheetId(entry.id)?.id}
                   onClick={handleOpenSheet}
                 />
               ))}
-            </div>
+            </ul>
           )}
         </section>
       </main>

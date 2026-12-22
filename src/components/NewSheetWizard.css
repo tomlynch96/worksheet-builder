@@ -89,24 +89,13 @@
   text-align: left;
 }
 .wizard-course-btn:hover {
-  border-color: var(--course-color, var(--accent));
+  border-color: var(--accent);
   background: #f9fafb;
 }
 .wizard-course-btn--selected {
-  border-color: var(--course-color, var(--accent));
+  border-color: var(--accent);
   background: #f9fafb;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--course-color, var(--accent)) 15%, transparent);
-}
-
-.wizard-course-board {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  color: #fff;
-  background: var(--course-color, #374151);
-  padding: 2px 8px;
-  border-radius: 4px;
-  white-space: nowrap;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent);
 }
 
 .wizard-course-name {

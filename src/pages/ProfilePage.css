@@ -281,3 +281,5 @@
   .profile-board-key,
   .profile-qual-row { grid-template-columns: 1fr repeat(4, 40px); }
 }
+
+.profile-board-label .board-tag { padding: 2px 4px; font-size: 10px; letter-spacing: 0; }

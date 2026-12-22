@@ -1,10 +1,8 @@
 import type { SchemeTopic } from '../types/scheme'
+import { TOPIC_TINTS } from './pastels'
 import { TOTAL_WEEKS } from './schoolYear'
 
 type Span = Pick<SchemeTopic, 'id' | 'week_start' | 'week_end'>
-
-/** Highlighter tints for topics, light enough for ink text. */
-const TINTS = ['#f7df8e', '#c5dfb8', '#bcd9ea', '#f4c6b0', '#d9d2bd', '#b9ded6']
 
 export function sortTopics<T extends Span>(topics: T[]): T[] {
   return [...topics].sort((a, b) => a.week_start - b.week_start || a.week_end - b.week_end || a.id.localeCompare(b.id))
@@ -12,7 +10,7 @@ export function sortTopics<T extends Span>(topics: T[]): T[] {
 
 /** Colours follow the order of the year, so neighbours always differ. */
 export function topicTints(topics: Span[]): Map<string, string> {
-  return new Map(sortTopics(topics).map((t, i) => [t.id, TINTS[i % TINTS.length]]))
+  return new Map(sortTopics(topics).map((t, i) => [t.id, TOPIC_TINTS[i % TOPIC_TINTS.length]]))
 }
 
 /** Which row of the strip each topic sits on, so topics taught at the same time don't cover each other. */
