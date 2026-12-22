@@ -5,7 +5,6 @@ import { FeatureTiles } from '../components/FeatureTiles'
 import { Topbar } from '../components/layout/Topbar'
 import { NewSheetWizard } from '../components/NewSheetWizard'
 import { WelcomeModal } from '../components/WelcomeModal'
-import { WrappedLoginPopup } from '../components/wrapped/WrappedLoginPopup'
 import { useProfileContext } from '../context/ProfileContext'
 import { useSupabaseWorksheets, type WorksheetEntry } from '../hooks/useSupabaseWorksheets'
 import { useMCQuiz } from '../hooks/useMCQuiz'
@@ -133,11 +132,6 @@ export function Home() {
           onGenerated={handleWizardGenerated}
           onCancel={() => setShowWizard(false)}
         />
-      )}
-
-      {/* Never stack Wrapped on the welcome tour */}
-      {profile && !showWelcome && !welcomeLoading && !showWizard && (
-        <WrappedLoginPopup profileId={profile.id} name={profile.name} />
       )}
 
       {showWelcome && (
