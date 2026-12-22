@@ -1,0 +1,31 @@
+/* The printed quiz. Page sizes are A4 less 12mm margins; see QuizPaper.tsx. */
+.qp { --qp-scale: 1; color: #111827; }
+.qp-page { width: 186mm; background: #fff; }
+.qp--landscape .qp-page { width: 273mm; }
+
+.qp-measure { position: absolute; left: -10000px; top: 0; visibility: hidden; }
+
+.qp-header { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; border-bottom: 2px solid #111827; padding-bottom: 6px; margin-bottom: 5px; }
+.qp-title { font-size: 16px; font-weight: 700; }
+.qp-code { font-size: 13px; font-weight: 600; font-family: monospace; white-space: nowrap; }
+.qp-instructions { font-size: 12px; color: #4b5563; font-style: italic; margin-bottom: 14px; }
+
+.qp-q { break-inside: avoid; margin-bottom: calc(16px * var(--qp-scale)); }
+.qp-stem { display: flex; gap: 6px; margin-bottom: calc(7px * var(--qp-scale)); font-size: calc(14px * var(--qp-scale)); line-height: 1.45; }
+.qp-num { font-weight: 700; min-width: 1.6em; flex-shrink: 0; }
+.qp-options { display: grid; grid-template-columns: 1fr 1fr; gap: calc(4px * var(--qp-scale)) 16px; padding-left: calc(28px * var(--qp-scale)); font-size: calc(13px * var(--qp-scale)); line-height: 1.35; }
+.qp-option { display: flex; gap: 8px; }
+.qp-letter { font-weight: 700; min-width: 1.2em; flex-shrink: 0; }
+
+/* Two pages side by side: fill the left one, then the right */
+.qp--landscape .qp-page--questions { height: 183mm; display: flex; flex-direction: column; }
+.qp--landscape .qp-questions { flex: 1; min-height: 0; columns: 2; column-gap: 12mm; column-rule: 1px solid #d1d5db; column-fill: auto; }
+
+@media print {
+  .qp-page { break-after: page; }
+  .qp > .qp-page:last-child { break-after: auto; }
+}
+@media screen {
+  .qp-screen { width: max-content; margin: 0 auto; }
+  .qp-screen .qp-page { box-sizing: content-box; padding: 12mm; margin-bottom: 24px; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12); }
+}

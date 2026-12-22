@@ -4,108 +4,12 @@ import { useReactToPrint } from 'react-to-print'
 import { Topbar } from '../components/layout/Topbar'
 import { useProfileContext } from '../context/ProfileContext'
 import { useMCQuiz } from '../hooks/useMCQuiz'
-import { BubbleSheet } from '../components/mcQuiz/BubbleSheet'
+import { QuizPaper, paperPrintStyle, SMALL_PRINT, type PaperLayout } from '../components/mcQuiz/QuizPaper'
 import { QuestionCard } from '../components/mcQuiz/QuizReviewShared'
 import { ScanEditor } from '../components/mcQuiz/ScanEditor'
-import { correctIndex } from '../utils/mcQuizVersions'
 import { markSheet, quizVersions, remark } from '../utils/mcQuizMarking'
-import type { MCQuiz, MCQuestion, MCQuizVersion, QuizScan } from '../types/mcQuiz'
+import type { MCQuiz, MCQuestion, QuizScan } from '../types/mcQuiz'
 import './MCQuizPage.css'
-
-const LETTERS = ['A', 'B', 'C', 'D']
-
-const printPageStyle = `
-  @page { size: A4; margin: 15mm 15mm 15mm 15mm; }
-  html, body { margin: 0; padding: 0; background: white; }
-  .mcq-page-break { page-break-before: always; break-before: page; }
-  .mcq-no-print { display: none !important; }
-`
-
-// ── Version print ─────────────────────────────────────────────────────────────
-
-function VersionPrint({
-  version,
-  questions,
-  quizTitle,
-  quizId,
-}: {
-  version: MCQuizVersion
-  questions: MCQuestion[]
-  quizTitle: string
-  quizId: string
-}) {
-  return (
-    <>
-      <div className="mcq-version-header">
-        <div className="mcq-version-title">{quizTitle}</div>
-        <div className="mcq-version-code">Version {version.code}</div>
-      </div>
-      <div className="mcq-version-instructions">
-        Choose the best answer to each question. Fill in your answers on the answer sheet.
-      </div>
-
-      <div className="mcq-questions">
-        {version.questionOrder.map((qi, displayIdx) => {
-          const q = questions[qi]
-          const optOrder = version.optionOrders[qi]
-          return (
-            <div key={q.id} className="mcq-q">
-              <div className="mcq-q-stem">
-                <span className="mcq-q-num">{displayIdx + 1}.</span>
-                <span className="mcq-q-text">{q.text}</span>
-              </div>
-              <div className="mcq-q-options">
-                {optOrder.map((origIdx, letterIdx) => (
-                  <div key={origIdx} className="mcq-q-option">
-                    <span className="mcq-q-letter">{LETTERS[letterIdx]}</span>
-                    <span>{q.options[origIdx]}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )
-        })}
-      </div>
-
-      <div className="mcq-page-break">
-        <BubbleSheet version={version} quizTitle={quizTitle} quizId={quizId} origin={window.location.origin} />
-      </div>
-    </>
-  )
-}
-
-// ── Mark scheme ───────────────────────────────────────────────────────────────
-
-function MarkScheme({ versions, questions, quizTitle }: {
-  versions: MCQuizVersion[]
-  questions: MCQuestion[]
-  quizTitle: string
-}) {
-  return (
-    <div className="mcq-markscheme">
-      <div className="mcq-ms-header">
-        <div className="mcq-ms-title">TEACHER MARK SCHEME — Do not distribute</div>
-        <div className="mcq-ms-subtitle">{quizTitle}</div>
-      </div>
-      <div className="mcq-ms-versions">
-        {versions.map(v => (
-          <div key={v.code} className="mcq-ms-version">
-            <div className="mcq-ms-version-code">Version {v.code}</div>
-            <div className="mcq-ms-key">
-              {v.questionOrder.map((qi, displayIdx) => (
-                <div key={qi} className="mcq-ms-row">
-                  <span className="mcq-ms-qnum">Q{displayIdx + 1}</span>
-                  <span className="mcq-ms-answer">{v.answerKey[displayIdx]}</span>
-                  <span className="mcq-ms-correct">{questions[qi].options[correctIndex(questions[qi])]}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
 
 // ── Results / analytics tab ───────────────────────────────────────────────────
 
@@ -141,7 +45,7 @@ function ResultsTab({ quiz, scans, onOpen, onDelete }: {
     return (
       <div className="mcq-results-empty">
         <p>No scans yet.</p>
-        <p className="mcq-results-hint">Print the quiz and hand it out. Then press “Mark with camera” on your phone, or scan the QR code on any answer sheet, and hold the phone over each sheet in turn. Results will appear here.</p>
+        <p className="mcq-results-hint">Print the quiz and hand it out. Then scan the QR code on any answer sheet with your phone, and hold the phone over each sheet in turn. Results will appear here.</p>
       </div>
     )
   }
@@ -294,6 +198,7 @@ export function MCQuizPage() {
   const [view, setView] = useState<'quiz' | 'edit' | 'results'>(searchParams.get('view') === 'results' ? 'results' : 'quiz')
   const [openScan, setOpenScan] = useState<QuizScan | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [layout, setLayout] = useState<PaperLayout | null>(null)
   const printRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -308,7 +213,7 @@ export function MCQuizPage() {
   const handlePrint = useReactToPrint({
     contentRef: printRef,
     documentTitle: quiz?.title || 'quiz',
-    pageStyle: printPageStyle,
+    pageStyle: layout ? paperPrintStyle(layout) : '',
   })
 
   async function handleDelete() {
@@ -379,12 +284,11 @@ export function MCQuizPage() {
           onClick={() => setView('results')}
         >Results {scans.length > 0 && `(${scans.length})`}</button>
       </div>
-      <button className="btn-topbar" onClick={() => navigate(`/mark/${quiz.id}`)}>Mark with camera</button>
       {isOwner && <button className="btn-topbar btn-topbar--danger" onClick={handleDelete} disabled={deleting}>
         {deleting ? 'Deleting…' : 'Delete Quiz'}
       </button>}
       {view === 'quiz' && (
-        <button className="btn-download" onClick={() => handlePrint()}>Print / Save PDF</button>
+        <button className="btn-download" onClick={() => handlePrint()} disabled={!layout}>Print / Save PDF</button>
       )}
     </>
   )
@@ -405,24 +309,21 @@ export function MCQuizPage() {
             <div className="mcq-page-info mcq-no-print">
               <h1 className="mcq-page-title">{quiz.title}</h1>
               <p className="mcq-page-meta">
-                {quiz.question_count} questions · {quiz.version_count} versions · camera-ready answer sheets
+                {quiz.question_count} questions · {quiz.version_count} versions · print double-sided for one sheet per pupil{layout?.landscape && ', landscape'}
               </p>
+              {layout && layout.scale < SMALL_PRINT && (
+                <p className="mcq-page-small">This quiz is long, so the questions print very small. Splitting it into two quizzes would be easier to read.</p>
+              )}
             </div>
-            <div ref={printRef} className="mcq-print-body">
-              {versions.map((version, vi) => (
-                <div key={version.code} className={vi > 0 ? 'mcq-page-break' : ''}>
-                  <VersionPrint
-                    version={version}
-                    questions={quiz.questions}
-                    quizTitle={quiz.title}
-                    quizId={quiz.id}
-                  />
-                </div>
-              ))}
-              <div className="mcq-page-break">
-                <MarkScheme versions={versions} questions={quiz.questions} quizTitle={quiz.title} />
-              </div>
-            </div>
+            <QuizPaper
+              versions={versions}
+              questions={quiz.questions}
+              title={quiz.title}
+              quizId={quiz.id}
+              layout={layout}
+              onLayout={setLayout}
+              printRef={printRef}
+            />
           </>
         )}
       </main>

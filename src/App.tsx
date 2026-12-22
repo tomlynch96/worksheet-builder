@@ -76,7 +76,6 @@ export default function App() {
           <Route path="/schemes" element={<AuthGate><SchemesPage /></AuthGate>} />
           <Route path="/schemes/:id" element={<AuthGate><SchemeEditorPage /></AuthGate>} />
           <Route path="/quiz/:id" element={<AuthGate><MCQuizPage /></AuthGate>} />
-          <Route path="/mark" element={marking} />
           <Route path="/mark/:quizId" element={marking} />
           <Route path="/mark/:quizId/:versionNumber" element={marking} />
           <Route path="*" element={<Navigate to="/" replace />} />
