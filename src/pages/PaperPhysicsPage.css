@@ -56,8 +56,6 @@
 .pp-perk-media { margin: 0; width: 360px; flex-shrink: 0; }
 .pp-perk-media img { width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--ui-border); }
 .pp-perk-media figcaption { margin-top: 6px; font-size: 13px; color: var(--pp-soft); }
-.pp-video { position: relative; width: 100%; max-width: 720px; aspect-ratio: 16 / 9; }
-.pp-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 10px; }
 
 /* ── Close ── */
 .pp-close { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 32px; border: 2px dashed var(--ink); border-radius: 12px; background: var(--accent-soft); }
