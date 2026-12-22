@@ -13,6 +13,14 @@ const RECALL_TYPES = new Set(['question', 'multiple_choice', 'cloze', 'labelled_
 
 interface ExtractedItem { worksheetId: string; block: Block; marks: number; attachedBlocks: Block[] }
 
+type Attachable = { attachedDataId?: string; attachedDataIds?: string[]; attachedFigureId?: string }
+
+// Ids of the data and figure blocks a question (or one of its parts) shows inline.
+function attachedIds(o: Attachable): string[] {
+  const data = o.attachedDataIds?.length ? o.attachedDataIds : o.attachedDataId ? [o.attachedDataId] : []
+  return o.attachedFigureId ? [...data, o.attachedFigureId] : data
+}
+
 function extractItems(wsId: string, ws: Worksheet): ExtractedItem[] {
   const blockById = new Map(ws.blocks.map(b => [b.id, b]))
   const out: ExtractedItem[] = []
@@ -20,23 +28,19 @@ function extractItems(wsId: string, ws: Worksheet): ExtractedItem[] {
   for (const block of ws.blocks) {
     if (!RECALL_TYPES.has(block.type)) continue
 
+    const ids = [
+      ...attachedIds(block as Attachable),
+      ...((block as QuestionBlock).parts ?? []).flatMap(part => attachedIds(part as Attachable)),
+    ]
     const attached: Block[] = []
-    const q = block as QuestionBlock & { attachedDataId?: string; attachedDataIds?: string[] }
-    const dataIds: string[] = q.attachedDataIds?.length
-      ? q.attachedDataIds
-      : q.attachedDataId ? [q.attachedDataId] : []
-    for (const id of dataIds) {
-      const found = blockById.get(id)
-      if (found) attached.push(found)
+    const add = (id: string | null | undefined) => {
+      const found = id ? blockById.get(id) : undefined
+      if (!found || attached.some(a => a.id === found.id)) return
+      // A graph drawn from a table needs that table on the sheet too.
+      if (found.type === 'data' && found.graph?.linkedDataId) add(found.graph.linkedDataId)
+      attached.push(found)
     }
-    for (const part of (q as QuestionBlock).parts ?? []) {
-      const pq = part as typeof part & { attachedDataId?: string; attachedDataIds?: string[] }
-      const partIds = pq.attachedDataIds?.length ? pq.attachedDataIds : pq.attachedDataId ? [pq.attachedDataId] : []
-      for (const id of partIds) {
-        const found = blockById.get(id)
-        if (found && !attached.find(a => a.id === id)) attached.push(found)
-      }
-    }
+    ids.forEach(add)
 
     const marks = block.type === 'question'
       ? ((block as QuestionBlock).marks || (block as QuestionBlock).parts.reduce((s, p) => s + (p.marks ?? 1), 0) || 1)
@@ -45,6 +49,16 @@ function extractItems(wsId: string, ws: Worksheet): ExtractedItem[] {
     out.push({ worksheetId: wsId, block, marks, attachedBlocks: attached })
   }
   return out
+}
+
+// Point a copied block's attachments at the copies made for the check-in.
+function remapAttachments<T extends Attachable>(o: T, newId: (id: string) => string): T {
+  return {
+    ...o,
+    ...(o.attachedDataId && { attachedDataId: newId(o.attachedDataId) }),
+    ...(o.attachedDataIds && { attachedDataIds: o.attachedDataIds.map(newId) }),
+    ...(o.attachedFigureId && { attachedFigureId: newId(o.attachedFigureId) }),
+  }
 }
 
 // ── Dialog ───────────────────────────────────────────────────────────────────
@@ -102,7 +116,6 @@ export function RecallDialog({ schemeId, profileId, atWeek, topics, allEntries, 
     setBuilding(true)
     setProblem(null)
     const selected: ExtractedItem[] = []
-    const usedDataIds = new Set<string>()
     let total = 0
 
     // allEntries are summaries (figure images stripped), so fetch the full
@@ -150,32 +163,30 @@ export function RecallDialog({ schemeId, profileId, atWeek, topics, allEntries, 
     const wsId = crypto.randomUUID()
     const header = { id: crypto.randomUUID(), type: 'header', title: `Recall Check-In — Week ${atWeek}`, topic: 'Mixed topics', examBoard: 'AQA', tier: 'mixed', showName: false, showDate: false, showClass: false }
 
+    // Each source block gets a fresh id. Keyed by sheet too, because sheets
+    // written in Claude reuse short ids such as "fig-001".
+    const copiedIds = new Map<string, string>()
     const contentBlocks: Block[] = []
     for (const item of selected) {
-      const newQId = crypto.randomUUID()
-      const idRemap = new Map<string, string>([[item.block.id, newQId]])
+      const key = (id: string) => `${item.worksheetId}:${id}`
+      const newId = (id: string) => copiedIds.get(key(id)) ?? id
 
-      const newAttached: Block[] = []
+      // Figures, tables and graphs go just before their question, once each.
       for (const ab of item.attachedBlocks) {
-        if (usedDataIds.has(ab.id)) {
-          idRemap.set(ab.id, idRemap.get(ab.id) ?? ab.id)
-          continue
+        if (copiedIds.has(key(ab.id))) continue
+        copiedIds.set(key(ab.id), crypto.randomUUID())
+        let copy = { ...ab, id: newId(ab.id) } as Block
+        if (copy.type === 'data' && copy.graph?.linkedDataId) {
+          copy = { ...copy, graph: { ...copy.graph, linkedDataId: newId(copy.graph.linkedDataId) } }
         }
-        const newId = crypto.randomUUID()
-        idRemap.set(ab.id, newId)
-        usedDataIds.add(ab.id)
-        newAttached.push({ ...ab, id: newId })
+        contentBlocks.push(copy)
       }
 
-      const rawQ = item.block as QuestionBlock & { attachedDataId?: string; attachedDataIds?: string[] }
-      const fixedQ = {
-        ...rawQ,
-        id: newQId,
-        attachedDataId: rawQ.attachedDataId ? (idRemap.get(rawQ.attachedDataId) ?? rawQ.attachedDataId) : rawQ.attachedDataId,
-        attachedDataIds: rawQ.attachedDataIds?.map(id => idRemap.get(id) ?? id),
+      const q = remapAttachments({ ...item.block, id: crypto.randomUUID() } as Block & Attachable, newId)
+      if (q.type === 'question') {
+        q.parts = q.parts.map(part => remapAttachments({ ...part, id: crypto.randomUUID() }, newId))
       }
-
-      contentBlocks.push(...newAttached, fixedQ as unknown as Block)
+      contentBlocks.push(q)
     }
 
     const blocks = [header, ...contentBlocks]
