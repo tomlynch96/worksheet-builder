@@ -31,6 +31,9 @@ export function Onboarding() {
   const [sending, setSending] = useState(false)
   const [sent, setSent] = useState(false)
   const [emailError, setEmailError] = useState('')
+  // Email sign-in sits behind "See more sign up options" so Google is the
+  // obvious choice.
+  const [showMoreOptions, setShowMoreOptions] = useState(false)
 
   // Password sign-in
   const [password, setPassword] = useState('')
@@ -327,7 +330,7 @@ export function Onboarding() {
         </div>
         <h1 className="onboarding-title">The Worksheet Project</h1>
         <p className="onboarding-body">
-          A free preview trial for secondary science teachers.
+          An early access trial for secondary science teachers.
         </p>
 
         {!sent && (
@@ -354,11 +357,17 @@ export function Onboarding() {
               Continue with Microsoft
               <span className="onboarding-sso-coming-soon">Coming soon</span>
             </button>
-            <div className="onboarding-divider"><span>or sign in with email</span></div>
+            {showMoreOptions
+              ? <div className="onboarding-divider"><span>or use your email</span></div>
+              : (
+                <button type="button" className="onboarding-more-options" onClick={() => setShowMoreOptions(true)}>
+                  See more sign up options
+                </button>
+              )}
           </div>
         )}
 
-        {sent ? (
+        {!showMoreOptions ? null : sent ? (
           <div className="onboarding-sent">
             <div className="onboarding-sent-icon">✉</div>
             <p className="onboarding-sent-heading">Check your inbox</p>

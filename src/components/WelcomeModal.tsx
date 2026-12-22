@@ -39,7 +39,7 @@ export function WelcomeModal({ config, onAccept }: Props) {
             onChange={e => setConsented(e.target.checked)}
           />
           <span>
-            I agree to receive occasional feedback emails from the Worksheet Builder team. I can unsubscribe at any time.
+            I agree to receive occasional feedback emails from The Worksheet Project. I can unsubscribe at any time.
           </span>
         </label>
 
