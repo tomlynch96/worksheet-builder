@@ -69,7 +69,7 @@ export function PaperPhysicsPage() {
             <li><strong>It starts very simply.</strong> A cloze, a match-up or an easy multiple-choice question, so every pupil can begin.</li>
             <li><strong>It builds in the smallest possible steps.</strong> One new idea at a time, never two.</li>
             <li><strong>Each step is practised before steps are combined.</strong> Plenty of repetition, then the exam-style questions.</li>
-            <li><strong>It is made for paper.</strong> Pupils answer in their own exercise books, so they never need a device. Full mark schemes are included for you.</li>
+            <li><strong>It is made for paper.</strong> Pupils answer in their own exercise books. There is so much practice, with clear examples and explanations, that they never need to go online for help. Full mark schemes are included for you.</li>
           </ul>
         </section>
 
