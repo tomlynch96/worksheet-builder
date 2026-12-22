@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Topbar } from '../components/layout/Topbar'
+import { WorksheetsBar } from '../components/layout/PageBar'
 import { NewSheetWizard } from '../components/NewSheetWizard'
 import { useProfileContext } from '../context/ProfileContext'
 import { useSupabaseWorksheets, type WorksheetEntry } from '../hooks/useSupabaseWorksheets'
@@ -259,18 +260,12 @@ export function GalleryPage() {
 
   return (
     <div className="gallery-layout">
-      <Topbar actions={
-        <>
-          {profile?.is_admin && (
-            <button className="btn-topbar" onClick={() => navigate('/exam/new')}>
-              + New Exam
-            </button>
-          )}
-          <button className="btn-topbar" onClick={() => setShowWizard(true)}>
-            + New Worksheet
-          </button>
-        </>
-      } />
+      <Topbar />
+      <WorksheetsBar
+        page="gallery"
+        actions={profile?.is_admin ? [{ label: '+ New exam', place: 'bar', onClick: () => navigate('/exam/new') }] : []}
+        main={{ label: '+ New worksheet', onClick: () => setShowWizard(true) }}
+      />
 
       <div className="gallery-page">
         {/* Templates — hidden from My Library for now; flip SHOW_TEMPLATES to restore */}
@@ -300,7 +295,6 @@ export function GalleryPage() {
         {/* My worksheets */}
         <section className="gallery-section">
           <div className="gallery-section-hdr">
-            <h2 className="gallery-section-title">My Worksheets</h2>
             {!loading && (
               <p className="gallery-section-sub">
                 {hasAny ? `${entries.length} saved worksheet${entries.length !== 1 ? 's' : ''}` : 'No saved worksheets yet.'}

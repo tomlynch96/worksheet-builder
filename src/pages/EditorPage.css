@@ -31,10 +31,10 @@
   text-align: center;
   display: inline-block;
 }
-.editor-save-status--idle   { color: #4ade80; }
-.editor-save-status--saving { color: #94a3b8; }
-.editor-save-status--saved  { color: #4ade80; }
-.editor-save-status--error  { color: #f87171; }
+.editor-save-status--idle   { color: #15803d; }
+.editor-save-status--saving { color: #6b7280; }
+.editor-save-status--saved  { color: #15803d; }
+.editor-save-status--error  { color: #dc2626; }
 
 /* Off-screen on screen; print iframe uses only screen media so this class is invisible there */
 @media screen {

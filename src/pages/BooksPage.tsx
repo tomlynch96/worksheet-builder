@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Topbar } from '../components/layout/Topbar'
+import { WorksheetsBar } from '../components/layout/PageBar'
 import { useProfileContext } from '../context/ProfileContext'
 import { useSupabaseWorksheets } from '../hooks/useSupabaseWorksheets'
 import { supabase, isConfigured } from '../lib/supabase'
@@ -164,6 +165,7 @@ export function BooksPage() {
   return (
     <div className="bk-shell">
       <Topbar />
+      <WorksheetsBar page="books" />
       <main className="bk-main">
         <header className="bk-header">
           <div>

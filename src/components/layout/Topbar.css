@@ -78,74 +78,6 @@
 .topbar-avatar:hover { background: #4338ca; }
 .topbar-avatar--active { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #4f46e5; }
 
-/* ── Buttons used in topbar (shared across pages) ── */
-.btn-topbar {
-  padding: 6px 14px;
-  background: transparent;
-  color: #c7c7d9;
-  border: 1px solid #3d3d5c;
-  border-radius: 6px;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background 0.15s, color 0.15s;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-}
-.btn-topbar:hover, .btn-topbar--active {
-  background: #2d2d44;
-  color: #fff;
-}
-.btn-topbar--ai {
-  border-color: #6d28d9;
-  color: #c4b5fd;
-}
-.btn-topbar--ai:hover {
-  background: #2d1d4e;
-  color: #ddd6fe;
-}
-.btn-topbar--share {
-  border-color: #4f46e5;
-  color: #a5b4fc;
-}
-.btn-topbar--share:hover {
-  background: #1e1b4b;
-  color: #c7d2fe;
-}
-.btn-topbar--quiz {
-  border-color: #0891b2;
-  color: #67e8f9;
-}
-.btn-topbar--quiz:hover {
-  background: #083344;
-  color: #a5f3fc;
-}
-
-.mode-toggle {
-  display: flex;
-  background: #2d2d44;
-  border-radius: 6px;
-  padding: 2px;
-  gap: 2px;
-}
-.mode-toggle-btn {
-  padding: 4px 12px;
-  font-size: 12px;
-  font-weight: 500;
-  border: none;
-  border-radius: 5px;
-  background: transparent;
-  color: #9ca3af;
-  cursor: pointer;
-  transition: background 0.15s, color 0.15s;
-}
-.mode-toggle-btn--active {
-  background: #4f46e5;
-  color: #fff;
-}
-.mode-toggle-btn:not(.mode-toggle-btn--active):hover { color: #e5e7eb; }
-
 .btn-download {
   display: inline-flex;
   align-items: center;
@@ -162,8 +94,12 @@
 }
 .btn-download:hover { background: #4338ca; }
 
-.topbar-nav-link--admin { color: #fbbf24; }
-.topbar-nav-link--admin:hover { color: #fde68a; }
+/* In the app the bar is slimmer than on the landing page, and links never wrap */
+.topbar--app { height: 56px; }
+.topbar--app .topbar-logo-clip { height: 56px; }
+.topbar--app .topbar-logo { height: calc(56px / 0.6); }
+.topbar--app .topbar-nav-link { font-size: 14px; white-space: nowrap; }
+.topbar--app .topbar-avatar { border: none; cursor: pointer; padding: 0; }
 
 /* ── Phone layout ──
    The toggle only exists on phones. Below 760px the nav and the page's own
@@ -201,7 +137,9 @@
     font-size: 18px;
     line-height: 1;
   }
-  .topbar-avatar { order: 3; width: 36px; height: 36px; }
+  .topbar-avatar { width: 36px; height: 36px; }
+  .topbar-right > .menu { order: 3; }
+  .topbar--app { height: auto; }
 
   .topbar-nav,
   .topbar-actions { display: none; }
@@ -225,14 +163,10 @@
     padding: 8px 0 12px;
     border-top: 1px solid #2d2d44;
   }
-  .topbar-actions > .mode-toggle,
-  .topbar-actions > .mcq-view-toggle,
-  .topbar-actions > .btn-download,
-  .topbar-actions > .editor-save-status { grid-column: 1 / -1; }
+  .topbar-actions > .btn-download { grid-column: 1 / -1; }
 
-  .topbar-nav-link { padding: 10px 12px; font-size: 15px; }
+  .topbar--app .topbar-nav-link { padding: 10px 12px; font-size: 15px; }
 
-  .topbar-actions > .btn-topbar,
   .topbar-actions > .btn-download,
   .topbar-actions > a,
   .topbar-actions > button {
@@ -241,5 +175,4 @@
     font-size: 14px;
     min-height: 40px;
   }
-  .topbar-actions .mode-toggle-btn { flex: 1; padding: 8px 12px; font-size: 14px; }
 }

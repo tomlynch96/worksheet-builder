@@ -89,18 +89,7 @@ export function Home() {
 
   return (
     <div className="home-layout">
-      <Topbar actions={
-        <>
-          {profile?.is_admin && (
-            <button className="btn-topbar" onClick={() => navigate('/exam/new')}>
-              + New Exam
-            </button>
-          )}
-          <button className="btn-topbar" onClick={() => setShowWizard(true)}>
-            + New Worksheet
-          </button>
-        </>
-      } />
+      <Topbar />
 
       <main className="home-main">
         {/* Hero */}

@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useMemo } from 'react'
 import { useReactToPrint } from 'react-to-print'
 import { useLocation } from 'react-router-dom'
 import { Topbar } from '../components/layout/Topbar'
+import { WorksheetsBar } from '../components/layout/PageBar'
 import { useProfileContext } from '../context/ProfileContext'
 import { useSupabaseWorksheets, type WorksheetEntry } from '../hooks/useSupabaseWorksheets'
 import { offeringLabel, getSpecTopics } from '../data/qualifications'
@@ -387,6 +388,7 @@ export function BookletPage() {
   return (
     <div className="booklet-layout">
       <Topbar />
+      <WorksheetsBar page="booklet" />
 
       <div className="booklet-page">
         {/* ── Left: worksheet browser ─────────────────────────── */}

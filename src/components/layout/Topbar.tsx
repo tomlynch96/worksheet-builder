@@ -1,15 +1,26 @@
 import { useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useProfileContext } from '../../context/ProfileContext'
+import { Menu } from './Menu'
 import './Topbar.css'
 
+const NAV = [
+  { label: 'Schemes', to: '/schemes', under: ['/schemes'], adminOnly: true },
+  { label: 'Worksheets', to: '/gallery', under: ['/gallery', '/booklet', '/books', '/editor', '/exam'] },
+  { label: 'Follow ups', to: '/follow-ups', under: ['/follow-ups', '/quiz'] },
+  { label: 'Library', to: '/library', under: ['/library'] },
+  { label: 'Insights', to: '/insights', under: ['/insights'] },
+]
+
 interface TopbarProps {
+  /** Only for account-level prompts such as "Log in". A page's own buttons go in its PageBar. */
   actions?: React.ReactNode
 }
 
 export function Topbar({ actions }: TopbarProps) {
   const { pathname } = useLocation()
-  const { profile } = useProfileContext()
+  const { profile, signOut } = useProfileContext()
+  const navigate = useNavigate()
   const initial = (profile?.name ?? 'T').charAt(0).toUpperCase()
   // Phone layout only: the nav and page actions fold into a menu behind this toggle.
   // On desktop the toggle is hidden and the class has no styles, so nothing changes there.
@@ -17,53 +28,22 @@ export function Topbar({ actions }: TopbarProps) {
   const [menuOpenOn, setMenuOpenOn] = useState<string | null>(null)
   const menuOpen = menuOpenOn === pathname
   const setMenuOpen = (open: boolean) => setMenuOpenOn(open ? pathname : null)
-  const hasMenu = Boolean((profile && pathname !== '/editor') || actions)
+  const hasMenu = Boolean(profile || actions)
 
   return (
-    <header className={`topbar${menuOpen ? ' topbar--menu-open' : ''}`}>
+    <header className={`topbar topbar--app${menuOpen ? ' topbar--menu-open' : ''}`}>
       <Link to="/" className="topbar-brand">
         <span className="topbar-logo-clip">
           <img src="/logo.svg" className="topbar-logo" alt="The Worksheet Project" />
         </span>
       </Link>
 
-      {profile && pathname !== '/editor' && (
+      {profile && (
         <nav className="topbar-nav">
-          {profile?.is_admin && (
-            <Link className={`topbar-nav-link${pathname.startsWith('/schemes') ? ' topbar-nav-link--active' : ''}`} to="/schemes">
-              Schemes
-            </Link>
-          )}
-          {profile?.is_admin && (
-            <Link className={`topbar-nav-link${pathname === '/books' ? ' topbar-nav-link--active' : ''}`} to="/books">
-              Books
-            </Link>
-          )}
-          <Link className={`topbar-nav-link${pathname === '/gallery' ? ' topbar-nav-link--active' : ''}`} to="/gallery">
-            My Worksheets
-          </Link>
-          <Link className={`topbar-nav-link${pathname === '/insights' ? ' topbar-nav-link--active' : ''}`} to="/insights">
-            Insights
-          </Link>
-          <Link className={`topbar-nav-link${pathname === '/booklet' ? ' topbar-nav-link--active' : ''}`} to="/booklet">
-            Booklet
-          </Link>
-          <Link className={`topbar-nav-link${pathname === '/library' ? ' topbar-nav-link--active' : ''}`} to="/library">
-            Public Library
-          </Link>
-          <Link className={`topbar-nav-link${pathname === '/follow-ups' ? ' topbar-nav-link--active' : ''}`} to="/follow-ups">
-            Follow ups
-          </Link>
-          {profile?.is_admin && (
-            <Link className={`topbar-nav-link${pathname === '/oak' ? ' topbar-nav-link--active' : ''}`} to="/oak">
-              Oak
-            </Link>
-          )}
-          {profile?.is_admin && (
-            <Link className={`topbar-nav-link topbar-nav-link--admin${pathname === '/admin' ? ' topbar-nav-link--active' : ''}`} to="/admin">
-              Admin
-            </Link>
-          )}
+          {NAV.filter(n => !n.adminOnly || profile.is_admin).map(n => {
+            const active = n.under.some(u => pathname === u || pathname.startsWith(`${u}/`))
+            return <Link key={n.to} className={`topbar-nav-link${active ? ' topbar-nav-link--active' : ''}`} to={n.to}>{n.label}</Link>
+          })}
         </nav>
       )}
 
@@ -81,13 +61,17 @@ export function Topbar({ actions }: TopbarProps) {
         )}
         {actions && <div className="topbar-actions" onClick={() => setMenuOpen(false)}>{actions}</div>}
         {profile && (
-          <Link
-            to="/profile"
-            className={`topbar-avatar${pathname === '/profile' ? ' topbar-avatar--active' : ''}`}
-            title="Your profile"
-          >
-            {initial}
-          </Link>
+          <Menu
+            trigger={initial}
+            triggerClass={`topbar-avatar${pathname === '/profile' ? ' topbar-avatar--active' : ''}`}
+            label="Your account"
+            heading={profile.name}
+            items={[
+              { label: 'Your profile', to: '/profile' },
+              ...(profile.is_admin ? [{ label: 'Oak lessons', to: '/oak' }, { label: 'Admin', to: '/admin' }] : []),
+              { label: 'Sign out', onClick: async () => { await signOut(); navigate('/onboarding', { replace: true }) } },
+            ]}
+          />
         )}
       </div>
     </header>
