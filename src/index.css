@@ -34,13 +34,14 @@
 }
 
 :root {
-  --sans: system-ui, 'Segoe UI', Arial, sans-serif;
   --mono: ui-monospace, Consolas, monospace;
   /* Printed worksheet font: Atkinson Hyperlegible Next with an unslashed 0
      (built by scripts/build-worksheet-font.py). It has a serifed capital I and
      a tailed lowercase l, and its letter widths are within 1% of Arial, so
      lines wrap and pages break where they did before. */
   --worksheet-font: 'Worksheet Sans', Arial, 'Helvetica Neue', sans-serif;
+  /* The site uses the same font as the sheets. It has two weights, 400 and 700. */
+  --sans: var(--worksheet-font);
 
   /* Editor UI colours */
   --ui-bg: #f8f7fb;
