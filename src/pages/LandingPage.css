@@ -2,14 +2,16 @@
 
 .landing {
   font-family: system-ui, -apple-system, sans-serif;
+  /* Height of the sticky top bar: everything that pins or scrolls under it uses this */
+  --landing-bar: 56px;
 }
 
 .landing-hero,
 .landing-context,
 .problem,
 .landing-why,
-.landing-showcase {
-  scroll-margin-top: 88px;
+.landing-example {
+  scroll-margin-top: var(--landing-bar);
 }
 
 /* Top bar reuses the main app's .topbar / .topbar-* classes (Topbar.css)
@@ -20,6 +22,28 @@
   position: sticky;
   top: 0;
   z-index: 100;
+}
+
+.landing-login {
+  padding: 7px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #e2e8f0;
+  text-decoration: none;
+  border-radius: 6px;
+  transition: background 0.15s;
+}
+.landing-login:hover { background: rgba(255, 255, 255, 0.08); }
+
+/* The phone top bar is taller than 56px when it wraps, so measure from its own min-height */
+@media screen and (max-width: 760px) {
+  .landing .topbar {
+    flex-wrap: nowrap;
+    padding: 0 12px;
+  }
+  .landing .topbar-right {
+    gap: 4px;
+  }
 }
 
 /* The in-page links don't fit beside the logo and sign-up button on a phone */
@@ -48,10 +72,10 @@
 
 .landing-hero-bg-pin {
   position: fixed;
-  top: 88px;
+  top: var(--landing-bar);
   left: 0;
   right: 0;
-  height: calc(100vh - 88px);
+  height: calc(100vh - var(--landing-bar));
   background: #fff;
 }
 
@@ -104,7 +128,7 @@
 }
 
 .landing-hero {
-  min-height: calc(100vh - 88px);
+  min-height: calc(100vh - var(--landing-bar));
   /* copy sits between the paper aeroplane (left) and the rocket (right) */
   padding: 96px 24px 120px 31vw;
   display: flex;
@@ -168,7 +192,8 @@
 
 @media (max-width: 900px) {
   .landing-hero {
-    padding: 64px 24px 72px;
+    min-height: 0;
+    padding: 72px 24px 96px;
   }
   .landing-hero-copy {
     max-width: 560px;
@@ -178,14 +203,40 @@
 /* ════════════════════════════════════════════
    Showcase: PDF preview + philosophy, side by side
 ════════════════════════════════════════════ */
-.landing-showcase {
-  padding: 56px 0 0;
-  display: grid;
-  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
-  gap: 48px;
-  align-items: center;
+.landing-example {
+  background: #f8fafc;
+  border-top: 1px solid #eef0f4;
+  border-bottom: 1px solid #eef0f4;
+  padding: 80px 24px;
+}
+
+.landing-example-inner {
   max-width: 1080px;
   margin: 0 auto;
+}
+
+.landing-section-title {
+  font-family: 'Aileron', system-ui, sans-serif;
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 800;
+  color: #111827;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin: 0 0 8px;
+}
+
+.landing-section-sub {
+  font-size: 15.5px;
+  color: #6b7280;
+  line-height: 1.6;
+  margin: 0 0 40px;
+}
+
+.landing-showcase {
+  display: grid;
+  grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
+  gap: 56px;
+  align-items: center;
 }
 
 @media (max-width: 760px) {
@@ -202,7 +253,7 @@
   align-items: center;
   gap: 12px;
   position: sticky;
-  top: 90px;
+  top: calc(var(--landing-bar) + 24px);
 }
 
 /* Stacked above the philosophy text on narrow screens, so it mustn't pin over it */
@@ -315,13 +366,6 @@
   margin: 0;
 }
 
-.philosophy-intro {
-  font-size: 13.5px;
-  color: #374151;
-  line-height: 1.5;
-  margin: 0;
-}
-
 .philosophy-list {
   list-style: none;
   margin: 0;
@@ -334,23 +378,23 @@
 .philosophy-item {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 10px 12px;
+  gap: 4px;
+  padding: 14px 16px;
   background: #fff;
   border: 1px solid #e5e7eb;
   border-radius: 10px;
 }
 
 .philosophy-item-title {
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 700;
   color: #4338ca;
 }
 
 .philosophy-item-body {
-  font-size: 11.5px;
+  font-size: 13px;
   color: #6b7280;
-  line-height: 1.45;
+  line-height: 1.5;
 }
 
 @media (max-width: 760px) {
@@ -458,6 +502,41 @@
   margin-top: 8px;
 }
 
+.landing-hero-points {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.landing-hero-points li {
+  position: relative;
+  padding-left: 26px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #374151;
+  line-height: 1.5;
+}
+
+.landing-hero-points li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  border-radius: 50%;
+  background: #eef2ff;
+  color: #4f46e5;
+  font-size: 11px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .landing-hero-link {
   font-size: 14.5px;
   font-weight: 600;
@@ -473,7 +552,7 @@
 ════════════════════════════════════════════ */
 .landing-context {
   background: #fff;
-  padding: 24px 24px 72px;
+  padding: 88px 24px 24px;
 }
 
 .landing-context-inner {
@@ -558,7 +637,7 @@
 /* Copy stays in view while the taller screenshot column scrolls past */
 .problem-copy {
   position: sticky;
-  top: 112px;
+  top: calc(var(--landing-bar) + 32px);
 }
 
 .problem-number {
@@ -738,4 +817,60 @@
   color: #111827;
   letter-spacing: -0.02em;
   margin: 0;
+}
+
+.landing-close-login {
+  font-size: 14px;
+  color: #6b7280;
+  margin: 0;
+}
+.landing-close-login a {
+  color: #4338ca;
+  font-weight: 600;
+}
+
+/* ════════════════════════════════════════════
+   Footer
+════════════════════════════════════════════ */
+.landing-footer {
+  position: relative;
+  z-index: 1;
+  background: #1a1a2e;
+  color: #9ca3af;
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+/* Same clip as the top bar logo: the SVG has wide margins built in */
+.landing-footer-brand {
+  height: 48px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+
+.landing-footer-logo {
+  height: calc(48px / 0.6);
+  display: block;
+  filter: invert(1);
+  opacity: 0.85;
+}
+
+.landing-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+
+.landing-footer-links a {
+  font-size: 13px;
+  color: #9ca3af;
+  text-decoration: none;
+}
+.landing-footer-links a:hover {
+  color: #e2e8f0;
 }

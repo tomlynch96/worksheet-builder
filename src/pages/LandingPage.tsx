@@ -102,7 +102,7 @@ function Shot({ src, alt, caption, crop, maxWidth }: { src: string; alt: string;
   return (
     <figure className="shot" style={maxWidth ? { maxWidth } : undefined}>
       <div className="shot-frame" style={crop ? { aspectRatio: crop } : undefined}>
-        <img src={src} alt={alt} className={`shot-img${crop ? ' shot-img--crop' : ''}`} />
+        <img src={src} alt={alt} loading="lazy" decoding="async" className={`shot-img${crop ? ' shot-img--crop' : ''}`} />
       </div>
       {caption && <figcaption className="shot-caption">{caption}</figcaption>}
     </figure>
@@ -197,6 +197,57 @@ function HeroBackground() {
   )
 }
 
+// ── Top bar: in-page links, with the one for the section in view highlighted ──
+
+const NAV_LINKS = [
+  { id: 'example', label: 'Example' },
+  { id: 'problems', label: 'The problems' },
+  { id: 'experiments', label: 'Experiments' },
+  { id: 'why', label: 'Why paper' },
+]
+
+// Sections that belong to each nav link (the problems run from the contents list to problem 4)
+const NAV_SECTIONS: Record<string, string> = {
+  example: 'example',
+  problems: 'problems',
+  formatting: 'problems',
+  sharing: 'problems',
+  learning: 'problems',
+  quality: 'problems',
+  experiments: 'experiments',
+  why: 'why',
+}
+
+function useActiveSection() {
+  const [active, setActive] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return
+    const visible = new Map<string, number>()
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) visible.set(entry.target.id, entry.boundingClientRect.top)
+        else visible.delete(entry.target.id)
+      }
+      // The topmost section crossing the band in the middle of the screen wins
+      let best: string | null = null
+      let bestTop = Infinity
+      for (const [id, top] of visible) {
+        if (top < bestTop) { best = id; bestTop = top }
+      }
+      setActive(best ? NAV_SECTIONS[best] ?? null : null)
+    }, { rootMargin: '-45% 0px -50% 0px' })
+
+    for (const id of Object.keys(NAV_SECTIONS)) {
+      const el = document.getElementById(id)
+      if (el) observer.observe(el)
+    }
+    return () => observer.disconnect()
+  }, [])
+
+  return active
+}
+
 // ── Landing page ─────────────────────────────────────────────────────────────
 
 const PROBLEMS = [
@@ -208,23 +259,33 @@ const PROBLEMS = [
 ]
 
 export function LandingPage() {
+  const activeSection = useActiveSection()
+
   return (
     <div className="landing" id="top">
 
       {/* ── Top bar: same as the main app's topbar, different links ── */}
-      <header className="topbar">
+      <header className="topbar topbar--app">
         <a href="#top" className="topbar-brand">
           <span className="topbar-logo-clip">
             <img src="/logo.svg" className="topbar-logo" alt="The Worksheet Project" />
           </span>
         </a>
-        <nav className="topbar-nav">
-          <a className="topbar-nav-link" href="#problems">The problems</a>
-          <a className="topbar-nav-link" href="#experiments">Experiments</a>
-          <a className="topbar-nav-link" href="#why">Why paper</a>
+        <nav className="topbar-nav" aria-label="On this page">
+          {NAV_LINKS.map(link => (
+            <a
+              key={link.id}
+              className={`topbar-nav-link${activeSection === link.id ? ' topbar-nav-link--active' : ''}`}
+              href={`#${link.id}`}
+              aria-current={activeSection === link.id ? 'location' : undefined}
+            >
+              {link.label}
+            </a>
+          ))}
         </nav>
         <div className="topbar-right">
-          <a className="btn-download" href="/onboarding">Log in / Sign up</a>
+          <a className="landing-login" href="/onboarding">Log in</a>
+          <a className="btn-download" href="/onboarding">Sign up</a>
         </div>
       </header>
 
@@ -239,9 +300,28 @@ export function LandingPage() {
             The Worksheet Project is my open experiment in AI-assisted resource creation.
             It builds on teachers' work instead of throwing it away.
           </p>
+          <ul className="landing-hero-points">
+            <li>Build science worksheets block by block, with AI help on each one</li>
+            <li>Mark schemes, diagrams and graphs included, tagged to your exam spec</li>
+            <li>Prints cleanly to A4, and is shared so others can improve it</li>
+          </ul>
           <div className="landing-hero-actions">
             <a className="landing-cta" href="/onboarding">Sign up</a>
-            <a className="landing-hero-link" href="#problems">Read what I'm trying ↓</a>
+            <a className="landing-hero-link" href="#example">See an example worksheet ↓</a>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Example output: what it actually makes ── */}
+      <section className="landing-example" id="example">
+        <div className="landing-example-inner">
+          <h2 className="landing-section-title">Here's what it makes</h2>
+          <p className="landing-section-sub">
+            A real worksheet built in the tool. Click through the pages, or open the full PDF.
+          </p>
+          <div className="landing-showcase">
+            <PdfClickThrough />
+            <PhilosophySummary />
           </div>
         </div>
       </section>
@@ -343,12 +423,7 @@ export function LandingPage() {
             <Shot src="/features/numerical-answers.png" alt="A numerical answers box with a scrambled list of possible answers" caption="Numerical answers for pupils to check against." crop="1378 / 300" />
           </div>
         }
-      >
-        <div className="landing-showcase" id="example">
-          <PdfClickThrough />
-          <PhilosophySummary />
-        </div>
-      </ProblemSection>
+      />
 
       <ProblemSection
         id="experiments"
@@ -378,6 +453,7 @@ export function LandingPage() {
                   title="Graph features"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                   allowFullScreen
+                  loading="lazy"
                 />
               </div>
               <p className="landing-video-card-title">Graph features</p>
@@ -389,6 +465,7 @@ export function LandingPage() {
                   title="Follow-up quizzes"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                   allowFullScreen
+                  loading="lazy"
                 />
               </div>
               <p className="landing-video-card-title">Follow-up quizzes</p>
@@ -423,7 +500,20 @@ export function LandingPage() {
       <section className="landing-close">
         <h2 className="landing-close-title">Try it, and help shape what it becomes.</h2>
         <a className="landing-cta" href="/onboarding">Sign up</a>
+        <p className="landing-close-login">
+          Already have an account? <a href="/onboarding">Log in</a>
+        </p>
       </section>
+
+      <footer className="landing-footer">
+        <a href="#top" className="landing-footer-brand">
+          <img src="/logo.svg" className="landing-footer-logo" alt="The Worksheet Project" />
+        </a>
+        <nav className="landing-footer-links" aria-label="Footer">
+          {NAV_LINKS.map(link => <a key={link.id} href={`#${link.id}`}>{link.label}</a>)}
+          <a href="#top">Back to top ↑</a>
+        </nav>
+      </footer>
 
     </div>
   )
