@@ -1164,6 +1164,7 @@ export function WorksheetPreview({ worksheet, selectedId, onSelect, onAttach, mo
           heights reflect real text-wrapped sizes including collapsed margins. */}
       <div
         ref={containerRef}
+        className="ws-measure"
         aria-hidden
         style={{
           position: 'fixed',

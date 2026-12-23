@@ -85,6 +85,13 @@
   position: relative;
 }
 
+/* Paper has a fixed size, so a phone's larger-text setting mustn't enlarge the
+   words on it: less would fit on each page than when it prints. */
+.a4-page,
+.ws-measure {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
 
 /* ── Page number (booklet mode) ─────────────────────────── */
 .a4-page-number {

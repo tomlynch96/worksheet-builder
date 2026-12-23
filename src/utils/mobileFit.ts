@@ -5,7 +5,8 @@ const A4_WIDTH = 794
 const SIDE_GUTTER = 16
 
 function update() {
-  const fit = Math.min(1, (window.innerWidth - SIDE_GUTTER) / A4_WIDTH)
+  // clientWidth, not innerWidth: a phone's innerWidth grows when anything on the page is too wide
+  const fit = Math.min(1, (document.documentElement.clientWidth - SIDE_GUTTER) / A4_WIDTH)
   document.documentElement.style.setProperty('--a4-fit', fit.toFixed(4))
 }
 
