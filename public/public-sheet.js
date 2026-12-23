@@ -8,7 +8,8 @@
   const PAGE_HEIGHT = 987
   const blocks = [...all.children]
 
-  const fit = () => document.documentElement.style.setProperty('--a4-fit', Math.min(1, (window.innerWidth - 16) / 794).toFixed(4))
+  // clientWidth, not innerWidth: a phone's innerWidth grows to fit the full-size sheet
+  const fit = () => document.documentElement.style.setProperty('--a4-fit', Math.min(1, (document.documentElement.clientWidth - 16) / 794).toFixed(4))
   fit()
   window.addEventListener('resize', fit)
 
